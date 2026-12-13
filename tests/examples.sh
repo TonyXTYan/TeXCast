@@ -20,5 +20,7 @@ build examples/demo/demo.tex handout
 build examples/sample-deck/deck.tex slides
 build examples/sample-deck/deck.tex handout
 build examples/sample-article/article.tex print
+build examples/media/media.tex slides
+build examples/media/media.tex handout
 if [ "${1:-}" = --save ]; then cp "$got" "$root/tests/expected.txt"; cat "$got"; exit 0; fi
 if diff -u "$root/tests/expected.txt" "$got"; then echo "All example builds match."; else echo "Example builds differ from tests/expected.txt."; exit 1; fi

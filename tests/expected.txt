@@ -3,3 +3,5 @@ examples/demo/demo.tex handout pages=1 anim=3 page=1 slide=1 texcast=1
 examples/sample-deck/deck.tex slides pages=9 anim=4 page=9 slide=5 texcast=1 
 examples/sample-deck/deck.tex handout pages=5 anim=4 page=5 slide=5 texcast=1 
 examples/sample-article/article.tex print pages=1 slide=1 texcast=1 
+examples/media/media.tex slides pages=5 anim=1 embed=1 page=5 slide=2 texcast=1 
+examples/media/media.tex handout pages=2 anim=1 embed=1 page=2 slide=2 texcast=1 

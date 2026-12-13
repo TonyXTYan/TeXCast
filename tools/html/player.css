@@ -6,4 +6,6 @@ html,body{margin:0;height:100%;background:#111;}
 .slide.on{opacity:1;pointer-events:auto;}
 .step{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease;}
 .step.on{opacity:1;}
+/* a live embed sits over its still, above every step */
+.slide iframe{position:absolute;border:0;z-index:2;background:#fff;}
 @media (prefers-reduced-motion:reduce){.slide,.step{transition:none;}}

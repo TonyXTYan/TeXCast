@@ -8,15 +8,16 @@ usage: texcast [options] FILE.tex
   -o DIR    output folder (default: build/ beside FILE)
   -f NAMES  only these slides (comma list of slide names): a fast partial build
   -e ENGINE lualatex (default) | pdflatex
+  -S        strict: fail when content does not fit (any "fit:" line)
   -h        this help
 Needs latexmk and a TeX distribution; -H also needs Python 3 and pdftocairo (Poppler).
 U
 }
 set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-mode= html= out= only= engine=lualatex
-while getopts m:Ho:f:e:h o; do case $o in
-  m) mode=$OPTARG;; H) html=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
+mode= html= out= only= engine=lualatex strict=
+while getopts m:Ho:f:e:Sh o; do case $o in
+  m) mode=$OPTARG;; H) html=1;; S) strict=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
   h) usage; exit 0;; *) usage >&2; exit 2;; esac; done
 shift $((OPTIND - 1))
 [ $# = 1 ] || { usage >&2; exit 2; }
@@ -37,6 +38,9 @@ one() { # mode
     cp "$aux/$job.pdf" "$aux/$job.texcast.jsonl" "$out/"
     echo "ok      $out/$job.pdf"
     grep -h '^TeXCast \(fit\|ref\):' "$aux/$job.log" | sort -u | sed 's/^TeXCast /  /' || true
+    if [ -n "$strict" ] && grep -q '^TeXCast fit:' "$aux/$job.log"; then
+      echo "FAILED  $job: content does not fit (strict mode, -S)"; return 1
+    fi
   else
     echo "FAILED  $job (log: $aux/$job.log)"; grep -A4 '^!' "$aux/out.txt" | head -6 | sed 's/^/    /'; return 1
   fi

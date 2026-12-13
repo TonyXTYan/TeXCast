@@ -1,0 +1,22 @@
+% TeXCast media example: an image sequence and a live embed.
+%   tools/texcast -m all -H examples/media/media.tex
+% The live page, live.html, has to sit beside the HTML player (build/ by default):
+%   cp examples/media/live.html examples/media/build/
+\documentclass[aspectratio=169]{beamer}
+\usepackage{texcast}
+\begin{document}
+\begin{tcslide}[steps=3,credit={TeXCast media example}]{Three pictures, one place}
+  \tcFrames[in=figure,align=center,graphics={width=70mm}]{example-image-}{a,b,c}
+  \tcColumn{Each step shows the next picture in the same place. The handout shows the last one.}
+\end{tcslide}
+\begin{tcslide}[steps=2,credit={TeXCast media example}]{A live figure}
+  \tcEmbed[in=figure,align=center,url=live.html,title={A dot on a circle},from=2]{%
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \draw[tcRule] (0,0) rectangle (80,50);
+      \draw[tcMuted] (40,25) circle (15);
+      \fill[tcInk] (55,25) circle (2);
+    \end{tikzpicture}}
+  \tcColumn{\tcAnim{In a PDF this is a picture.}\par\medskip
+    \tcAnim[from=2]{In the HTML player the page itself runs here.}}
+\end{tcslide}
+\end{document}

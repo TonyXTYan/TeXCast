@@ -2,6 +2,18 @@
 
 All notable changes. Dates are the LaTeX release dates used for rollback.
 
+## Unreleased
+
+New features only; existing documents build and look the same.
+
+- `\tcFrames[keys]{prefix}{list}`: a sequence of images, one per build step, in one place
+  (new file `texcast-media.sty`).
+- `\tcEmbed[keys]{still}`: a live web page over a still. PDFs show the still as a link;
+  the HTML player loads the page in a frame while its slide is on screen. The manifest
+  gains `{"embed":..}` records with the embed's place on the canvas in mm.
+- `tools/texcast -S`: strict mode, fails when any content does not fit.
+- Example `examples/media`, built by `tests/examples.sh` and published on the Pages site.
+
 ## 0.1.0 (2026-12-13)
 
 First public scaffold.

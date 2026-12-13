@@ -1,0 +1,104 @@
+%% texcast-media.sty
+%% TeXCast media: image sequences (\tcFrames) and live embeds (\tcEmbed).
+%% Copyright (C) 2026 TonyXTYan and the TeXCast contributors
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   https://www.latex-project.org/lppl.txt
+%% and version 1.3c or later is part of all distributions of LaTeX
+%% version 2008 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is TonyXTYan.
+%%
+%% This work consists of the files listed in MANIFEST.md.
+\NeedsTeXFormat{LaTeX2e}[2022-11-01]
+\DeclareCurrentRelease{}{2026-12-13}
+\ProvidesPackage{texcast-media}[2026-12-13 v0.2.0-dev TeXCast image sequences and live embeds]
+\RequirePackage{graphicx}
+%
+% Keys that a command here does not know are passed on to \tcPut (in=, align=, col=, ..).
+\newcommand\texcast@passputkey[1]{%
+  \ifx\pgfkeysnovalue#1\edef\texcast@m@put{\unexpanded\expandafter{\texcast@m@put},\pgfkeyscurrentname}%
+  \else\edef\texcast@m@put{\unexpanded\expandafter{\texcast@m@put},\pgfkeyscurrentname={\unexpanded{#1}}}\fi}
+%
+% ---------------------------------------------------------------- image sequences
+% \tcFrames[keys]{<prefix>}{<list>}: images shown one after another, one per build step,
+% in the same place. <list> is what follows the prefix in each file name, as a comma list
+% (a,b,c) or a range (1,...,6). The last image stays to the end of the slide, and it is the
+% one shown in the handout and in print.
+%   from=<step>         step on which the first image shows (default 1)
+%   suffix=<text>       after the list item in the file name (default empty)
+%   graphics=<options>  options for \includegraphics (width=, height=, ..)
+%   id=<name>           the images get the ids <name>-1, <name>-2, .. (manifest, below=)
+%   any \tcPut key      where to put them (in=, align=, col=, ..)
+\pgfkeys{/texcast/frames/.is family,/texcast/frames/.cd,
+  from/.store in=\texcast@f@from, suffix/.store in=\texcast@f@suffix,
+  graphics/.store in=\texcast@f@gfx, id/.store in=\texcast@f@id,
+  .unknown/.code={\texcast@passputkey{#1}}}
+\NewDocumentCommand\tcFrames{O{} m m}{\begingroup
+  \def\texcast@f@from{1}\def\texcast@f@suffix{}\def\texcast@f@gfx{}%
+  \def\texcast@f@id{}\def\texcast@m@put{}%
+  \pgfkeys{/texcast/frames/.cd,#1}%
+  \foreach\texcast@f@item[count=\texcast@f@i] in {#3}{\xdef\texcast@f@n{\texcast@f@i}}%
+  \foreach\texcast@f@item[count=\texcast@f@i] in {#3}{%
+    \edef\texcast@f@step{\the\numexpr\texcast@f@from+\texcast@f@i-1\relax}%
+    \edef\texcast@tmpa{\noexpand\tcPut[\unexpanded\expandafter{\texcast@m@put},preset=only,from=\texcast@f@step
+      \ifnum\texcast@f@i<\texcast@f@n\space,until=\texcast@f@step\fi
+      \ifx\texcast@f@id\@empty\else,id=\texcast@f@id-\texcast@f@i\fi]%
+      {\noexpand\includegraphics[\unexpanded\expandafter{\texcast@f@gfx}]{#2\texcast@f@item\texcast@f@suffix}}}%
+    \texcast@tmpa}%
+  \endgroup}
+%
+% ---------------------------------------------------------------- live embeds
+% \tcEmbed[keys]{<still>}: a live web page (an interactive figure, a simulation) over a
+% still picture. PDFs show the still, as a link to the page. The HTML player puts the
+% page itself in a frame over the still, while the slide is on screen.
+%   url=<address>       the page for the HTML player; may be relative to the HTML file
+%   link=<address>      the page that the still links to in PDFs (default: url); give a
+%                       full address here when url is relative
+%   from=<step>         first step on which it shows (default 1)
+%   title=<text>        a short name for screen readers (default: Live figure)
+%   id=<name>           its name (default tc-embed-<n>)
+%   any \tcPut key      where to put it (in=, align=, col=, ..)
+% Addresses are written as they are: use plain URL characters (no #, %, & or quotes;
+% a query such as ?preset=2 works).
+\newcounter{texcastembed}
+\pgfkeys{/texcast/embed/.is family,/texcast/embed/.cd,
+  url/.store in=\texcast@e@url, link/.store in=\texcast@e@link, from/.store in=\texcast@e@from,
+  title/.store in=\texcast@e@title, id/.store in=\texcast@e@id,
+  .unknown/.code={\texcast@passputkey{#1}}}
+% \texcast@mmof\macro{<length in pt>}: the length in mm, to 0.01 mm
+\newcommand\texcast@mmof[2]{\pgfmathtruncatemacro\texcast@tmpa{round((#2)/2.845274*100)}%
+  \ifnum\texcast@tmpa<0 \edef\texcast@tmpb{-}\edef\texcast@tmpa{\the\numexpr-\texcast@tmpa}\else\def\texcast@tmpb{}\fi
+  \count@=\texcast@tmpa\divide\count@ 100
+  \edef#1{\texcast@tmpb\the\count@.\ifnum\numexpr\texcast@tmpa-100*\count@<10 0\fi\the\numexpr\texcast@tmpa-100*\count@\relax}}
+\NewDocumentCommand\tcEmbed{O{} +m}{\begingroup
+  \def\texcast@e@url{}\def\texcast@e@link{}\def\texcast@e@from{1}\def\texcast@e@title{Live figure}%
+  \def\texcast@e@id{}\def\texcast@m@put{}%
+  \pgfkeys{/texcast/embed/.cd,#1}%
+  \ifx\texcast@e@url\@empty\PackageError{texcast}{\string\tcEmbed\space needs url=}{Give the address of the page to embed.}\fi
+  \ifx\texcast@e@link\@empty\let\texcast@e@link\texcast@e@url\fi
+  \texcast@iffirststep{\stepcounter{texcastembed}}%
+  \ifx\texcast@e@id\@empty\edef\texcast@e@id{tc-embed-\arabic{texcastembed}}\fi
+  \edef\texcast@tmpa{\noexpand\tcPut[\unexpanded\expandafter{\texcast@m@put},id=\texcast@e@id
+    \ifnum\texcast@e@from>1 ,from=\texcast@e@from\fi]}%
+  \texcast@tmpa{\texcast@embedlink{#2}}%
+  \texcast@iffirststep{%
+    \pgfpointanchor{\texcast@e@id}{south west}\pgfgetlastxy\texcast@xa\texcast@ya
+    \pgfpointanchor{\texcast@e@id}{north east}\pgfgetlastxy\texcast@xb\texcast@yb
+    \texcast@mmof\texcast@e@x{\texcast@xa}\texcast@mmof\texcast@e@y{\texcast@ya}%
+    \texcast@mmof\texcast@e@w{\texcast@xb-\texcast@xa}\texcast@mmof\texcast@e@h{\texcast@yb-\texcast@ya}%
+    \texcast@writenow{{"embed":"\texcast@str\texcast@e@id","slide":"\texcast@str\tcSlideName",%
+      "url":"\texcast@str\texcast@e@url","title":"\texcast@str\texcast@e@title","from":\texcast@e@from,%
+      "x":\texcast@e@x,"y":\texcast@e@y,"w":\texcast@e@w,"h":\texcast@e@h,%
+      "canvas":[\tcCanvasWidth,\tcCanvasHeight]}}}%
+  \endgroup}
+% the still: a link where hyperref is loaded (beamer always loads it)
+\newcommand\texcast@embedlink[1]{\ifdefined\href\expandafter\href\expandafter{\texcast@e@link}{#1}\else#1\fi}
+%
+\texcast@addshort\Frames\tcFrames
+\texcast@addshort\Embed\tcEmbed
+\endinput

@@ -11,6 +11,8 @@ Poppler, run as an external program); the steps of a slide are stacked, and the 
 cross-fades from one step to the next. Version 0.1 animates whole steps: per-object
 motion is on the roadmap. Objects with an id are listed on their slide (data-anims), and
 an object with script=<name> calls window.TeXCast.scripts[name](slideElement, step).
+Live embeds (\tcEmbed) are listed on their slide (data-embeds); the player puts each page
+in a frame over its still while the slide is on screen.
 Needs: Python 3.8+, pdftocairo.
 """
 import argparse, base64, html, json, os, shutil, subprocess, sys, tempfile
@@ -19,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def read_manifest(path):
-    pages, slides, anims = {}, [], {}
+    pages, slides, anims, embeds = {}, [], {}, {}
     with open(path, encoding='utf-8') as f:
         for line in f:
             line = line.strip()
@@ -30,9 +32,11 @@ def read_manifest(path):
                 pages[int(rec['page'])] = rec
             elif 'anim' in rec:
                 anims.setdefault(rec['slide'], []).append(rec)
+            elif 'embed' in rec:
+                embeds.setdefault(rec['slide'], []).append(rec)
             elif 'slide' in rec:
                 slides.append(rec)
-    return pages, slides, anims
+    return pages, slides, anims, embeds
 
 
 def page_svgs(pdf, n, tmp):
@@ -55,7 +59,7 @@ def main():
     if not shutil.which('pdftocairo'):
         sys.exit('steps2html: pdftocairo (Poppler) is needed')
     manifest = a.manifest or os.path.splitext(a.pdf)[0] + '.texcast.jsonl'
-    pages, slides, anims = read_manifest(manifest)
+    pages, slides, anims, embeds = read_manifest(manifest)
     if not pages:
         sys.exit('steps2html: the manifest lists no pages; build in slides mode first')
     n = max(pages)
@@ -74,7 +78,9 @@ def main():
         meta = info.get(name, {})
         imgs = ''.join(f'<img class="step" alt="" src="data:image/svg+xml;base64,{b}">' for b in steps[name])
         parts.append(f'<section class="slide" id="{html.escape(name)}" data-number="{html.escape(str(meta.get("number", "")))}" '
-                     f'data-anims="{html.escape(json.dumps(anims.get(name, [])))}">{imgs}</section>')
+                     f'data-anims="{html.escape(json.dumps(anims.get(name, [])))}"'
+                     + (f' data-embeds="{html.escape(json.dumps(embeds[name]))}"' if name in embeds else '')
+                     + f'>{imgs}</section>')
     with open(os.path.join(HERE, 'player.css'), encoding='utf-8') as f:
         css = f.read()
     with open(os.path.join(HERE, 'player.js'), encoding='utf-8') as f:

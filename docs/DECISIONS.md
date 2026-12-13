@@ -47,3 +47,30 @@ Regression tests and example builds must pass before every release.
 
 The demo and sample talk are built from source by CI and published with GitHub
 Actions as the Pages source, so the published pages always match the code.
+
+## 8. Image sequences pick files by a list, not a pattern
+
+`\tcFrames{prefix}{list}` builds each file name as prefix + item, with the list written
+the way TikZ's `\foreach` reads it (`a,b,c` or `1,...,6`). A pattern with a placeholder
+(`plot-#1`) cannot be typed inside a LaTeX argument, and a plain count cannot name files
+like `a`, `b`, `c`. Each image is a `\tcPut` with the `only` preset on its own step, so
+images take no space when hidden; the last image stays, so handouts and print show it.
+
+## 9. Live embeds: a still in PDFs, the page in HTML
+
+A PDF cannot run a web page, so `\tcEmbed` always has a still, and PDFs link the still
+to the page (`link=`, so the HTML can use a relative `url=`). The HTML player loads the
+page in a frame over the still only while its slide is on screen and removes it when the
+slide is left: a page that animates never runs in the background, at the cost of
+restarting when the slide is shown again. The frame has no sandbox, because an embed is
+a page the author chose, like a link, and many interactive pages need scripts and their
+own storage. The embed's place is written to the manifest in canvas millimetres, so the
+player needs no knowledge of the layout. Keys typed inside an embed go to the page;
+clicking outside it steps the slides on.
+
+## 10. Strict fit check is a build option
+
+Content that does not fit is logged (`TeXCast fit:`), and by default the build goes on,
+so a draft always builds. `tools/texcast -S` turns those lines into a failed build, for
+CI and for finished decks. It is a build option rather than a package option so the same
+source builds both ways.

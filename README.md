@@ -57,6 +57,15 @@ with `latexmk -lualatex`.
   [`examples/sample-deck`](examples/sample-deck), and an article that reuses one of
   those slides as a figure in [`examples/sample-article`](examples/sample-article).
 
+## New on main (not yet released)
+
+- **Image sequences**: `\tcFrames[in=figure]{plot-}{1,...,6}` shows `plot-1` to `plot-6`
+  one per step in the same place; the last one is the final state.
+- **Live embeds**: `\tcEmbed[in=figure,url=sim.html,link=https://example.org/sim.html]{still}`
+  shows the still (as a link) in PDFs, and the page itself over the still in the HTML player.
+  See [`examples/media`](examples/media).
+- **Strict fit check**: `tools/texcast -S` fails the build when content does not fit.
+
 ## Tests
 
 ```sh

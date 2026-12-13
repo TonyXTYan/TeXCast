@@ -9,6 +9,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `texcast-layout.sty`: canvas, regions, `\tcPut`, `\tcColumn`
 - `texcast-anim.sty`: steps and animation presets
 - `texcast-slides.sty`: `tcslide`, deck parts, references
+- `texcast-media.sty`: image sequences (`\tcFrames`) and live embeds (`\tcEmbed`)
 - `texcast-style-default.tex`: default colours and fonts
 
 ## Tools (`tools/`)
