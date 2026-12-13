@@ -72,9 +72,9 @@ one() { # mode
   fi
   if [ -n "$html" ] && [ "$1" = slides ]; then
     hjob=$job; hpre=$pre
-    # anything tweened: the HTML is built from a layers build, where moving objects and
+    # anything tweened or morphed: the HTML is built from a layers build, where moving objects and
     # components are left off the pages (the player draws them) and in-between pages are off
-    if grep -q '^{"tween"' "$aux/$job.texcast.jsonl"; then
+    if grep -q '^{"\(tween\|morph\)"' "$aux/$job.texcast.jsonl"; then
       hjob=$job-layers; hpre="\\def\\TeXCastLayers{}"; [ -n "$only" ] && hpre="$hpre\\def\\TeXCastOnly{$only}"
       latex "$hjob" "$hpre" || { failed "$hjob"; return 1; }
     fi

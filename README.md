@@ -73,6 +73,10 @@ with `latexmk -lualatex`.
   in-between pages per change to the slides PDF. See [`examples/tween`](examples/tween)
   and decisions 12 to 18 in [`docs/DECISIONS.md`](docs/DECISIONS.md). Component stills
   need Node and `rsvg-convert`.
+- **Morphs** ("magic move"): give versions of an object the same name,
+  `\tcPut[morph=box, until=1]{..}` and `\tcPut[morph=box, in=column, from=2]{..}`, and the
+  HTML player glides one into the next, moving, scaling and cross-fading. PDFs are
+  unchanged. See [`examples/morph`](examples/morph).
 - **Presenting from the browser** (opt-in): `tools/texcast -P` adds remote-friendly keys,
   an overview, a presenter window with notes, next step and timer, black screen, links and
   more to the HTML; `-N` adds speaker notes written with `\tcNote`. See

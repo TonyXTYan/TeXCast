@@ -84,6 +84,7 @@ links. Other addresses (`javascript:`, `file:`, absolute paths) are dropped.
 ## For add-on authors
 
 `player.js` exposes `window.TeXCast.deck` (`slides`, `pos`, `steps(i)`, `show(i, step,
-instant)`, `next(instant)`, `prev(instant)`, `find(id)`) and fires a `texcast:show` event
+instant)`, `next(instant)`, `prev(instant)`, `find(id)`, and `layersAt(i, step)`, the tweened and morphed layers
+to draw over a still of that step) and fires a `texcast:show` event
 on every move. An add-on listed in `window.TeXCast.addons` before `player.js` runs can
 take over keys and clicks; see `tools/html/present.js`.

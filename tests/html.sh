@@ -1,7 +1,8 @@
 #!/bin/sh
 # HTML tests: the plain player stays as it was, backdrops (behind) work, and the
 # presenting add-on (-P, -N) adds what it should and keeps speaker notes out of the PDF,
-# the manifest and plain builds.
+# the manifest and plain builds. Also: morph versions become layers, and morph= leaves
+# the slides PDF as it would be without.
 # Run from anywhere:  sh tests/html.sh
 # Part of TeXCast. LPPL 1.3c or later (see LICENSE).
 set -eu
@@ -67,6 +68,15 @@ white='rgb\(100%, ?100%, ?100%\)'   # cairo writes the spaces in some versions, 
 if grep -Eq "$white" "$tmp/B-pdf.svg" && ! grep -Eq "$white" "$tmp/B-layers.svg"; then
   ok "backdrop pages are see-through in HTML only"; else bad "backdrop pages are see-through in HTML only"
   for f in "$tmp/B-pdf.svg" "$tmp/B-layers.svg"; do echo "  $f: $(grep -Ec "$white" "$f") lines with white fills"; done; fi
+# morphs: versions are layers in HTML, and the slides PDF is the same as without morph=
+m=examples/morph/morph.tex
+sh "$root/tools/texcast" -H -o "$tmp/M" "$root/$m" >"$tmp/log-M.txt" 2>&1 || { cat "$tmp/log-M.txt"; exit 1; }
+mkdir -p "$tmp/plain"; sed -E 's/morph=[a-z]+,//; s/,morph time=[0-9.]+//' "$root/$m" >"$tmp/plain/morph.tex"
+sh "$root/tools/texcast" -o "$tmp/P0" "$tmp/plain/morph.tex" >"$tmp/log-P0.txt" 2>&1 || { cat "$tmp/log-P0.txt"; exit 1; }
+if has "$tmp/M/morph.html" 'data-morphs=' && [ "$(grep -o 'class="layer"' "$tmp/M/morph.html" | wc -l)" -eq 11 ]; then ok "morph HTML lists its versions as layers"; else bad "morph HTML lists its versions as layers"; fi
+pdftoppm -r 30 -png "$tmp/M/morph.pdf" "$tmp/M/p"; pdftoppm -r 30 -png "$tmp/P0/morph.pdf" "$tmp/P0/p"
+same=1; for f in "$tmp"/M/p-*.png; do cmp -s "$f" "$tmp/P0/$(basename "$f")" || same=0; done
+if [ $same = 1 ] && [ "$(ls "$tmp"/M/p-*.png | wc -l)" = "$(ls "$tmp"/P0/p-*.png | wc -l)" ]; then ok "morph= leaves the slides PDF unchanged"; else bad "morph= leaves the slides PDF unchanged"; fi
 if command -v node >/dev/null 2>&1; then
   for f in player.js present.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi

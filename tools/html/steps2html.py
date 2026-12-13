@@ -20,6 +20,8 @@ a layers build (tools/texcast does): there a moving object is left off the step 
 drawn alone on a page of its own (a "layer" record), which becomes an image the player
 moves; a component is drawn live by its script, which is copied into the HTML file
 (--srcdir: where the scripts' paths start). Sampled pages (-T) are skipped.
+Morph versions (\\tcPut[morph=..]) are layers too, listed on their slide (data-morphs); the
+player shows the version of each step and glides one into the next.
 --present adds the presenting add-on (present.js, present.css): remote and keyboard keys, an
 overview grid, a filmstrip, black and white screens, full screen, a presenter window with the
 next step, a clock and a timer, a menu, touch gestures and a help overlay. Without --present
@@ -36,7 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def read_manifest(path):
-    pages, slides, anims, embeds, tweens, layers = {}, [], {}, {}, {}, {}
+    pages, slides, anims, embeds, tweens, layers, morphs = {}, [], {}, {}, {}, {}, {}
     with open(path, encoding='utf-8') as f:
         for line in f:
             line = line.strip()
@@ -47,6 +49,8 @@ def read_manifest(path):
                 layers[int(rec['page'])] = rec
             elif 'tween' in rec:
                 tweens.setdefault(rec['slide'], []).append(rec)
+            elif 'morph' in rec:
+                morphs.setdefault(rec['slide'], []).append(rec)
             elif 'page' in rec:
                 if not rec.get('sample'):
                     pages[int(rec['page'])] = rec
@@ -56,7 +60,7 @@ def read_manifest(path):
                 embeds.setdefault(rec['slide'], []).append(rec)
             elif 'slide' in rec:
                 slides.append(rec)
-    return pages, slides, anims, embeds, tweens, layers
+    return pages, slides, anims, embeds, tweens, layers, morphs
 
 
 def read_decklinks(path):
@@ -215,7 +219,7 @@ def main():
     if not shutil.which('pdftocairo'):
         sys.exit('steps2html: pdftocairo (Poppler) is needed')
     manifest = a.manifest or os.path.splitext(a.pdf)[0] + '.texcast.jsonl'
-    pages, slides, anims, embeds, tweens, layers = read_manifest(manifest)
+    pages, slides, anims, embeds, tweens, layers, morphs = read_manifest(manifest)
     if not pages:
         sys.exit('steps2html: the manifest lists no pages; build in slides mode first')
     n = len(pages)
@@ -247,6 +251,7 @@ def main():
                      f'data-anims="{html.escape(json.dumps(anims.get(name, [])))}"'
                      + (f' data-embeds="{html.escape(json.dumps(embeds[name]))}"' if name in embeds else '')
                      + (f' data-tweens="{html.escape(json.dumps(tweens[name]))}"' if name in tweens else '')
+                     + (f' data-morphs="{html.escape(json.dumps(morphs[name]))}"' if name in morphs else '')
                      + f'>{imgs}{links_html(links.get(name, []))}</section>')
     with open(os.path.join(HERE, 'player.css'), encoding='utf-8') as f:
         css = f.read()

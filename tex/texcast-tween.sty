@@ -1,7 +1,8 @@
 %% texcast-tween.sty
 %% TeXCast tweening: values that move smoothly from one build step to the next. The source
 %% holds only key steps; the HTML player moves between them live, and PDFs show the key
-%% steps (or, with tools/texcast -T <n>, n sampled pages between them).
+%% steps (or, with tools/texcast -T <n>, n sampled pages between them). Morphs (morph=) glide
+%% one version of an object into the next in HTML; PDFs show each step as it is.
 %% Copyright (C) 2026 TonyXTYan and the TeXCast contributors
 %%
 %% This work may be distributed and/or modified under the
@@ -184,6 +185,53 @@
     \node[#3] at (#4,#5) {#6};
   \end{tikzpicture}\end{frame}}}
 \AtEndDocument{\iftexcast@layers\texcast@layerqueue\fi}
+%
+% ---------------------------------------------------------------- morphs
+% \tcPut[morph=<name>, ..]{content}: one version of a morphing object. Put several versions,
+% each shown on its own steps (from=, until=), under the same name. In the HTML player,
+% stepping from one version to the next glides it: the new version starts where the old
+% one was, at its size, and moves and scales into its own place while the two cross-fade
+% ("magic move"). A version with no partner on the step before or after fades in or out.
+%   morph=<name>       the object's name, the same for all its versions on a slide
+%   morph time=<s>     how long the glide into this version lasts (default 0.6 s)
+% PDFs show each step as it is: the versions appear and disappear with their steps.
+\pgfkeys{/texcast/put/.cd,morph/.store in=\texcast@p@morph,morph time/.store in=\texcast@p@morphtime}
+\newcounter{texcastmorph}
+% called by \tcPut when it has morph=; #1 is the content
+\newcommand\texcast@morphput[1]{%
+  \ifx\texcast@p@keys\@empty\else\PackageError{texcast}{morph= and at= cannot be used together}
+    {Put each place as its own version with morph=, or move one object with at=.}\fi
+  \ifx\texcast@p@rel\@empty\else\PackageError{texcast}{morph= needs in= placement}
+    {A morph version is placed in a region (in=, align=, col=), not next to another item.}\fi
+  \texcast@iffirststep{\stepcounter{texcastmorph}}%
+  \edef\texcast@m@v{tc-morph-\thetexcastmorph}%
+  \ifx\texcast@p@id\@empty\edef\texcast@name{(\texcast@m@v)}\let\texcast@m@node\texcast@m@v
+  \else\let\texcast@m@node\texcast@p@id\fi
+  \path ($(\texcast@at)+(\texcast@shift)$) coordinate (tcmorph-base);
+  \pgfpointanchor{tcmorph-base}{center}\texcast@mmof\texcast@bx{\pgf@x}\texcast@mmof\texcast@by{\pgf@y}%
+  \iftexcast@layers
+    % as for a moving object: an empty node of the same size here, the content on a page
+    % of its own at the end, which the player shows and moves
+    \edef\texcast@tmpb{\noexpand\texcast@measurenode{\unexpanded\expandafter{\texcast@nodeopts}}}%
+    \texcast@tmpb{#1}%
+    \edef\texcast@tmpb{\noexpand\node[anchor=\texcast@anchor,inner sep=0pt,minimum width=\the\wd\texcast@measurebox,
+      minimum height=\the\dimexpr\ht\texcast@measurebox+\dp\texcast@measurebox\relax] \texcast@name at (\texcast@bx,\texcast@by) {};}%
+    \texcast@tmpb
+    \texcast@iffirststep{\xdef\texcast@layerqueue{\unexpanded\expandafter{\texcast@layerqueue}%
+      \noexpand\texcast@layerpage{\texcast@m@v}{\tcSlideName}{\unexpanded\expandafter{\texcast@nodeopts}}%
+      {\texcast@bx}{\texcast@by}{\unexpanded{#1}}}}%
+  \else
+    \edef\texcast@tmpb{\noexpand\node[\unexpanded\expandafter{\texcast@nodeopts}] \texcast@name at ($(\texcast@at)+(\texcast@shift)$)}%
+    \expandafter\texcast@tmpb\expandafter{\texcast@body};%
+  \fi
+  \texcast@iffirststep{%
+    \pgfpointanchor{\texcast@m@node}{south west}\texcast@mmof\texcast@ex{\pgf@x}\texcast@mmof\texcast@ey{\pgf@y}%
+    \pgfpointanchor{\texcast@m@node}{north east}%
+    \texcast@mmof\texcast@ew{\dimexpr\pgf@x-\texcast@ex mm\relax}\texcast@mmof\texcast@eh{\dimexpr\pgf@y-\texcast@ey mm\relax}%
+    \texcast@writenow{{"morph":"\texcast@str\texcast@p@morph","version":"\texcast@m@v","slide":"\texcast@str\tcSlideName",%
+      "from":\ifx\texcast@p@from\@empty1\else\texcast@p@from\fi,"until":\ifx\texcast@p@until\@empty null\else\texcast@p@until\fi,%
+      "x":\texcast@ex,"y":\texcast@ey,"w":\texcast@ew,"h":\texcast@eh,"canvas":[\tcCanvasWidth,\tcCanvasHeight],%
+      "duration":\ifx\texcast@p@morphtime\@empty0.6\else\texcast@p@morphtime\fi}}}}
 %
 % ---------------------------------------------------------------- components
 \providecommand\TeXCastComponentDir{texcast-stills}

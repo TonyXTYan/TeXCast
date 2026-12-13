@@ -1,0 +1,32 @@
+% morph.tex: TeXCast example of morphs ("magic move"). Made-up content.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+% Build: tools/texcast -m all -H examples/morph/morph.tex
+% Each morph= name is one object; its versions, shown on neighbouring steps, glide into
+% each other in the HTML player. PDFs show each step as it is.
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\tcDefineRole{Box}{2A78D6}
+\tcDefineRole{Alt}{D55181}
+\begin{document}
+
+\begin{tcslide}[steps=3,layout=full]{One object, three places}
+  \Put[morph=box,in=body,align=center,until=1]{%
+    \tikz[x=1mm,y=1mm]\fill[tcBox] (0,0) rectangle (40,20);}
+  \Put[morph=box,in=body,align=north east,from=2,until=2]{%
+    \tikz[x=1mm,y=1mm]\fill[tcBox] (0,0) rectangle (16,8);}
+  \Put[morph=box,in=body,align=south west,from=3,morph time=1.2]{%
+    \tikz[x=1mm,y=1mm]\fill[tcAlt] (0,0) rectangle (30,30);}
+  \Put[morph=label,in=body,align=south,until=2]{The box is large.}
+  \Put[morph=label,in=body,align=south east,from=3]{\tcRole{Alt}{Now it is square.}}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,layout=full]{A list that reorders}
+  \Put[morph=a,in=body,align=north west,until=1]{First}
+  \Put[morph=b,in=body,align=west,until=1]{Second}
+  \Put[morph=c,in=body,align=south west,until=1]{Third}
+  \Put[morph=c,in=body,align=north west,from=2]{\tcRole{Box}{Third}}
+  \Put[morph=a,in=body,align=west,from=2]{First}
+  \Put[morph=b,in=body,align=south west,from=2]{Second}
+\end{tcslide}
+
+\end{document}

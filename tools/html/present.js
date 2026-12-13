@@ -35,7 +35,13 @@
   const mmss = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const name = i => (backup(i) ? 'backup ' : 'slide ') + LBL[i];
   const stepImg = (i, k) => { const st = S[i].querySelectorAll('.step'); return st[clamp(k, 1, st.length) - 1]; };
-  const thumb = i => { const st = S[i].querySelectorAll('.step'); return st.length ? st[st.length - 1].getAttribute('src') : ''; };
+  // a still picture of slide i at step k: the step's page with the layers (moving objects,
+  // morph versions) shown there drawn over it
+  const pic = (i, k) => { const st = stepImg(i, k); if (!st) return '';
+    const ly = D.layersAt ? D.layersAt(i, clamp(k, 1, D.steps(i))) : [];
+    return `<span class="tc-pic"><img alt="" loading="lazy" src="${esc(st.getAttribute('src'))}">` + ly.map(l =>
+      `<img class="tc-pl" alt="" src="${esc(l.src)}" style="transform:${esc(l.transform)};transform-origin:${esc(l.origin)};opacity:${+l.opacity}">`).join('') + '</span>'; };
+  const thumb = i => pic(i, D.steps(i));
 
   // ---- keys. Remotes are keyboards: most send PageDown / PageUp, some arrows, F5 / Shift+F5 / Esc for
   // start and stop, B or . to blank; older browsers use other names. Missing names fall back to code and keyCode.
@@ -156,7 +162,7 @@
   let gridSel = 0;
   function buildGrid() {
     const tiles = S.map((s, i) => `${i && backup(i) && !backup(i - 1) ? '<div class="gsep">Backup</div>' : ''}<button class="tile" data-i="${i}">` +
-      `<img alt="" loading="lazy" src="${esc(thumb(i))}"><span>${esc(LBL[i])} <i>· ${D.steps(i)} step${D.steps(i) > 1 ? 's' : ''}</i></span></button>`).join('');
+      `${thumb(i)}<span>${esc(LBL[i])} <i>· ${D.steps(i)} step${D.steps(i) > 1 ? 's' : ''}</i></span></button>`).join('');
     grid.innerHTML = `<button class="x" aria-label="Close">×</button><div class="tiles">${tiles}</div>`;
   }
   function fitGrid() {
@@ -190,7 +196,7 @@
   const strip = el('div', {id: 'tc-strip', role: 'navigation', 'aria-label': 'Slides'}, body);
   function buildStrip() {
     strip.innerHTML = S.map((s, i) => `${i && backup(i) && !backup(i - 1) ? '<div class="fsep"><span>Backup</span></div>' : ''}` +
-      `<button class="ft" data-i="${i}" tabindex="-1"><img alt="" loading="lazy" src="${esc(thumb(i))}"><span>${esc(LBL[i])}</span></button>`).join('');
+      `<button class="ft" data-i="${i}" tabindex="-1">${thumb(i)}<span>${esc(LBL[i])}</span></button>`).join('');
   }
   function openStrip(on) { if (on && !strip.firstChild) buildStrip(); body.classList.toggle('tc-strip', on); if (on) markStrip(true); }
   function markStrip(jump) {
@@ -413,7 +419,7 @@
     const q = s => pv.querySelector(s);
     function put(box, i, k) {
       if (i == null) { box.innerHTML = '<div class="end">End of the deck</div>'; return; }
-      const img = stepImg(i, k); box.innerHTML = img ? `<img alt="" src="${esc(img.getAttribute('src'))}">` : '';
+      box.innerHTML = pic(i, k);
     }
     let I = 0, K = 1, blankS = '', got = false, last = 0, t0 = null, held = null, size = 18, pbuf = '', lastB = 0, lastRep = 0;
     const elapsed = () => t0 == null ? 0 : ((held || Date.now()) - t0) / 1000;

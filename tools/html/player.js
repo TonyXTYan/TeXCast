@@ -9,6 +9,9 @@
    Moving objects are layer images; components are drawn by their scripts, live. A component
    marked behind is put under the slide's pages, which are see-through on such a slide (tc-clear).
    Links (.tc-link, from the PDF's links) show only on the steps whose pages carry them.
+   Morphs (data-morphs): each name has versions, each a layer image shown on its own steps;
+   stepping by one glides the old step's version into the new one's place and size while
+   the two cross-fade, and fades in or out a version with no partner.
    Add-ons (window.TeXCast.addons, set by steps2html before this script) build on
    TeXCast.deck below; with the "present" add-on, it handles keys, clicks and the hash. */
 (function(){
@@ -36,7 +39,7 @@
     const glide=!instant&&!root.classList.contains('tc-static')&&ns===s&&Math.abs(nk-k)===1;
     if(ns!==s){embeds(slides[s],-1);tweens(slides[s],null);}
     const was={slide:s,step:k+1};
-    s=ns;k=nk;embeds(slides[ns],k+1);tweens(slides[ns],k+1,glide);
+    s=ns;k=nk;embeds(slides[ns],k+1);tweens(slides[ns],k+1,glide);morphs(slides[ns],k+1,glide?was.step:null);
     const anims=JSON.parse(slides[ns].dataset.anims||'[]');
     anims.forEach(a=>{if(a.script&&TeXCast.scripts[a.script])TeXCast.scripts[a.script](slides[ns],k+1,a);});
     slides[ns].querySelectorAll('.tc-link').forEach(a=>{a.hidden=!(' '+a.dataset.steps+' ').includes(' '+(k+1)+' ');});
@@ -101,11 +104,57 @@
         try{if(x.inst&&x.inst.update)x.inst.update(v);else if(c.svg)x.node.innerHTML=c.svg(v,box);}catch(e){console.error(e);}
       }});
   }
+  // ---------------------------------------------------------------- morphs
+  const ease=p=>p<.5?4*p*p*p:1-Math.pow(2-2*p,3)/2;
+  function vbox(v){const W=(v.canvas||[160,90])[0],H=(v.canvas||[160,90])[1]; // fractions of the slide
+    return {cx:(v.x+v.w/2)/W,cy:(H-v.y-v.h/2)/H,a:(v.w/W)*(v.h/H)};}
+  function morphAt(list,step){ // name -> the version shown on this step (the last one given, if several)
+    const on={};list.forEach(v=>{if(step>=(v.from||1)&&(v.until==null||step<=v.until))on[v.morph]=v;});return on;}
+  // the transform that makes version p's image cover version q's box, f of the way there
+  function toward(p,q,f){const P=vbox(p),Q=vbox(q),sc=P.a>0&&Q.a>0?Math.sqrt(Q.a/P.a):1;
+    return {o:100*P.cx+'% '+100*P.cy+'%',t:'translate('+100*(Q.cx-P.cx)*f+'%,'+100*(Q.cy-P.cy)*f+'%) scale('+(1+(sc-1)*f)+')'};}
+  function morphs(el,step,from){
+    if(!el.dataset.morphs)return;
+    const m=el._tcm||(el._tcm={list:JSON.parse(el.dataset.morphs),raf:0});
+    cancelAnimationFrame(m.raf);m.raf=0;
+    const img=v=>v&&el.querySelector('img.layer[data-layer="'+CSS.escape(v.version)+'"]');
+    const set=(i,t,o)=>{if(!i)return;i.style.transformOrigin=t?t.o:'';i.style.transform=t?t.t:'';i.style.opacity=o;};
+    const now=morphAt(m.list,step);
+    const rest=()=>m.list.forEach(v=>set(img(v),null,now[v.morph]===v?1:0));
+    rest();
+    if(from==null||still)return;
+    const was=morphAt(m.list,from),names=new Set([...Object.keys(was),...Object.keys(now)]),moves=[];
+    names.forEach(n=>{const a=was[n],b=now[n];if(a===b)return;
+      // the glide into the later version sets the time, both ways
+      const later=step>from?b:a,d=+((later||a||b).duration)||0.6;moves.push({a,b,d});});
+    if(!moves.length)return;
+    const t0=performance.now(),D=Math.max(...moves.map(x=>x.d));
+    const frame=now=>{const T=(now-t0)/1000;
+      moves.forEach(({a,b,d})=>{const e=ease(Math.min(1,T/d));
+        if(a&&b){set(img(b),toward(b,a,1-e),Math.min(1,2*e));set(img(a),toward(a,b,e),Math.min(1,2-2*e));}
+        else if(b)set(img(b),null,e);else set(img(a),null,1-e);});
+      if(T<D)m.raf=requestAnimationFrame(frame);else{m.raf=0;rest();}};
+    frame(t0);
+  }
+  // what the layers of slide i look like at a step, for still pictures (overview, presenter window):
+  // [{src, transform, origin, opacity}] for moving objects and morph versions shown there
+  function layersAt(i,step){
+    const el=slides[i],out=[],pic=(id,t,o)=>{const im=el.querySelector('img.layer[data-layer="'+CSS.escape(id)+'"]');
+      if(im&&o>0)out.push({src:im.getAttribute('src'),transform:t?t.t:'',origin:t?t.o:'',opacity:o});};
+    if(el.dataset.morphs)Object.values(morphAt(JSON.parse(el.dataset.morphs),step)).forEach(v=>pic(v.version,null,1));
+    if(el.dataset.tweens&&Tween){const list=JSON.parse(el.dataset.tweens),
+      D=Tween.durations(list.flatMap(t=>Object.values(t.tracks||{})));
+      list.forEach(t=>{if(t.kind!=='move')return;const v=Tween.values(t.tracks||{},step,D),W=t.canvas[0],H=t.canvas[1];
+        pic(t.tween,{o:100*t.anchor[0]/W+'% '+100*(H-t.anchor[1])/H+'%',
+          t:'translate('+100*(v.x||0)/W+'%,'+(-100*(v.y||0)/H)+'%) rotate('+(-(v.rotate||0))+'deg) scale('+(v.scale==null?1:v.scale)+')'},
+          shown(t,step)?(v.opacity==null?1:v.opacity):0);});}
+    return out;
+  }
   function next(instant){const n=stepsOf(s);if(k<n-1)show(s,k+1,1,instant);else if(s<slides.length-1)show(s+1,0,1,instant);}
   function prev(instant){if(k>0)show(s,k-1,1,instant);else if(s>0)show(s-1,stepsOf(s-1)-1,1,instant);}
   // for add-ons: slide i counts from 0, step from 1
   TeXCast.deck={slides,get pos(){return{slide:s,step:k+1};},steps:stepsOf,
-    show:(i,step,instant)=>show(i,step-1,1,instant),next,prev,
+    show:(i,step,instant)=>show(i,step-1,1,instant),next,prev,layersAt,
     find:id=>slides.findIndex(x=>x.id===id)};
   if(!addons.includes('present')){
     document.addEventListener('keydown',e=>{

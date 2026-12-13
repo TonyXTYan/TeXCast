@@ -237,6 +237,32 @@ scheme, no leading `/` and no backslash or quotes, so it cannot run script or re
 outside the site any more than a link on the same page could. `http`, `https` and `mailto`
 links are kept as before; anything else is still dropped.
 
+## 27. Morphs match versions by name, not by comparing drawings
+
+`\tcPut[morph=<name>]` marks one version of an object; versions with the same name on
+neighbouring steps glide into each other in the HTML player ("magic move"). The player
+these presenting features came from instead guessed pairs by comparing the SVG of each
+page, which needed size and distance thresholds and still paired the wrong pieces in big
+re-layouts. Naming the object makes the match exact and keeps it in the source, like
+tweening (decision 25). Versions are layers, as moving objects are (decision 15): each is
+drawn alone on a page of the layers build, so the glide is a CSS transform and text stays
+sharp. The new version starts at the old one's centre and size (a uniform scale, so text
+that changes length is not squashed) and the two cross-fade, the new one coming in over
+the first half and the old one leaving over the second, so the object never looks faint.
+A name with no version on the step before or after fades in or out. Colour and content
+changes show through the cross-fade; rotation is left to `at=`. The glide runs one step
+forward or back; jumps, slide changes, Shift and the presenting add-on's no-fade mode are
+instant. Slides PDFs are exactly what they would be without `morph=` (checked by
+`tests/html.sh`); handouts and print show the final state.
+
+## 28. Still pictures include the layers
+
+Overview tiles, the filmstrip and the presenter window show a slide at a step. With
+moving objects and morph versions drawn as layers, a step's page alone misses them, so
+the player gives add-ons `TeXCast.deck.layersAt(slide, step)`, the layers shown there
+and where, and the add-on draws them over the page. Components (decision 16) still show
+as their empty box there, because they are drawn live by their scripts.
+
 ## 29. Backdrops: the pages go see-through, not the component under them
 
 A live picture behind text (a sky, a field, a moving diagram under its own derivation)

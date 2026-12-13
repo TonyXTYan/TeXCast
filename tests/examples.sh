@@ -29,5 +29,7 @@ build examples/media/media.tex handout
 build examples/tween/tween.tex slides -H
 build examples/tween/tween.tex handout
 build examples/tween/tween.tex slides "-T 3"
+build examples/morph/morph.tex slides -H
+build examples/morph/morph.tex handout
 if [ "${1:-}" = --save ]; then cp "$got" "$root/tests/expected.txt"; cat "$got"; exit 0; fi
 if diff -u "$root/tests/expected.txt" "$got"; then echo "All example builds match."; else echo "Example builds differ from tests/expected.txt."; exit 1; fi

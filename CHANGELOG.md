@@ -65,6 +65,15 @@ New features only; existing documents build and look the same.
 - New default region `page`: the whole canvas (0, 0 to 160, 90 mm).
 - Example `examples/backdrop`; `tests/html.sh` checks it.
 
+- Morphs ("magic move"): `\tcPut[morph=<name>, morph time=<s>]` marks one version of an
+  object; versions with the same name on neighbouring steps glide into each other in the
+  HTML player (position and size, with a cross-fade for colour and content), and a version
+  without a partner fades in or out. Slides PDFs are unchanged. The manifest gains
+  `{"morph":..}` records. Example `examples/morph`, built by `tests/examples.sh` and
+  published on the Pages site.
+- The presenting add-on's overview, filmstrip and presenter window now show moving objects
+  and morph versions (new `TeXCast.deck.layersAt`).
+
 ## 0.1.0 (2026-12-13)
 
 First public scaffold.

@@ -30,6 +30,7 @@ jobs:
           tools/texcast -m all -H -o site/media examples/media/media.tex
           cp examples/media/live.html site/media/
           tools/texcast -m all -H -o site/tween examples/tween/tween.tex
+          tools/texcast -m all -H -o site/morph examples/morph/morph.tex
           rm -rf site/*/aux
           cp docs/site-index.html site/index.html
       - uses: actions/upload-pages-artifact@v3
