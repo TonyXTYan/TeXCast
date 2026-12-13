@@ -145,7 +145,10 @@ like embeds (decision 9). The component is placed by `\tcPut`, so it takes every
 PDFs get one still per key step, made by the same script and the same tween code
 (`tools/html/tween.js`), so a still is exactly what the player shows at that step.
 `tools/html/stills.js` runs `svg()` in Node and converts it with `rsvg-convert`; a script
-with only `mount()` is drawn by headless Chrome, when one is installed. Stills are made
+with only `mount()`, or one that needs a browser to load at all (it fails in Node, as a script
+built on WebAssembly or the page's document does), is drawn by headless Chrome, when one is
+installed; such a still is remade only when its scripts, size or values change, and a
+component that fails there shows its error in the still rather than a blank box. Stills are made
 between LaTeX runs and kept when unchanged, so rebuilding is quick. When a still is missing
 (no Node yet, or a first run), the PDF shows a labelled placeholder and the log has a
 `TeXCast component:` line, so a draft always builds. A script that draws only live, on a

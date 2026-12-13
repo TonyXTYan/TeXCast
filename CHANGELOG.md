@@ -33,7 +33,8 @@ New features only; existing documents build and look the same.
   - The manifest gains `{"tween":..}` records, and `{"layer":..}` records in the HTML build.
   - Example `examples/tween`; `tests/tween.test.js` tests the tween maths.
   - Without Chrome, a still that only draws live is a placeholder with a note; `-S` fails
-    when any component still is missing.
+    when any component still is missing. Scripts that need a browser to load (WebAssembly,
+    the page's document) are drawn in Chrome, and such stills are kept when unchanged.
 
 ## 0.1.0 (2026-12-13)
 
