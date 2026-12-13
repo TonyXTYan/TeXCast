@@ -56,8 +56,11 @@ function chromeStill(chrome, rec, params, srcdir, outPng) {
 <script>window.TeXCast={components:{},component(n,c){this.components[n]=c;}};</script>
 <script>${fs.readFileSync(path.join(__dirname, 'tween.js'), 'utf8')}</script>${scripts}</head>
 <body><div id="c"></div><script>
-const c=TeXCast.components[${JSON.stringify(rec.component)}];
-c.mount(document.getElementById('c'),${JSON.stringify(params)},{width:${rec.w},height:${rec.h}});
+const el=document.getElementById('c');
+try{const c=TeXCast.components[${JSON.stringify(rec.component)}];
+if(!c)throw new Error('no component called '+${JSON.stringify(JSON.stringify(rec.component))});
+c.mount(el,${JSON.stringify(params)},{width:${rec.w},height:${rec.h}});}
+catch(e){el.style.cssText+=';color:#b00;font:16px sans-serif';el.textContent='TeXCast still: '+e.message;}
 </script></body></html>`;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'texcast-still-'));
   const html = path.join(tmp, 'still.html');
