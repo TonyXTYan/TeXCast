@@ -9,15 +9,19 @@ usage: texcast [options] FILE.tex
   -f NAMES  only these slides (comma list of slide names): a fast partial build
   -e ENGINE lualatex (default) | pdflatex
   -S        strict: fail when content does not fit (any "fit:" line)
+  -T N      N sampled pages between build steps in the slides PDF, for anything tweened
   -h        this help
 Needs latexmk and a TeX distribution; -H also needs Python 3 and pdftocairo (Poppler).
+Decks with components (\tcComponent) also need Node.js and rsvg-convert (librsvg) for
+their PDF stills, and Chrome for components that draw only in a browser.
 U
 }
 set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-mode= html= out= only= engine=lualatex strict=
-while getopts m:Ho:f:e:Sh o; do case $o in
+mode= html= out= only= engine=lualatex strict= samples=0
+while getopts m:Ho:f:e:ST:h o; do case $o in
   m) mode=$OPTARG;; H) html=1;; S) strict=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
+  T) samples=$OPTARG;;
   h) usage; exit 0;; *) usage >&2; exit 2;; esac; done
 shift $((OPTIND - 1))
 [ $# = 1 ] || { usage >&2; exit 2; }
@@ -29,24 +33,46 @@ max_print_line=10000; export max_print_line   # keep each "TeXCast fit:" line wh
 if grep -q '\\documentclass[^{]*{beamer}' "$src"; then beamer=1; else beamer=; fi
 [ -n "$mode" ] || { [ -n "$beamer" ] && mode=slides || mode=print; }
 case $mode in all) modes="slides handout";; slides|handout|print) modes=$mode;; *) usage >&2; exit 2;; esac
+stills="$out/aux/stills"
+latex() { # job pretex: one LaTeX build into $out/aux/<job>; extra latexmk options follow
+  _j=$1; _p=$2; shift 2
+  mkdir -p "$out/aux/$_j"
+  ( cd "$dir" && latexmk -"$engine" -interaction=nonstopmode -halt-on-error -outdir="$out/aux/$_j" -jobname="$_j" \
+      -usepretex="\\def\\TeXCastComponentDir{$stills}$_p" "$@" "$base.tex" >"$out/aux/$_j/out.txt" 2>&1 )
+}
+failed() { echo "FAILED  $1 (log: $out/aux/$1/$1.log)"; grep -A4 '^!' "$out/aux/$1/out.txt" | head -6 | sed 's/^/    /'; }
+# components: make their stills, then build again so the PDF shows them
+withstills() { # job pretex
+  grep -q '"kind":"component"' "$out/aux/$1/$1.texcast.jsonl" 2>/dev/null || return 0
+  command -v node >/dev/null && command -v rsvg-convert >/dev/null || {
+    echo "FAILED  $1: components need Node.js and rsvg-convert for their stills"; return 1; }
+  made=$(node "$here/html/stills.js" "$out/aux/$1/$1.texcast.jsonl" "$dir" "$stills") || { echo "$made"; return 1; }
+  case $made in *" 0 made"*) ;; *) latex "$1" "$2" -g || { failed "$1"; return 1; };; esac
+}
 one() { # mode
   pre=; job=$base
   case $1 in handout) pre='\PassOptionsToClass{handout}{beamer}'; job=$base-handout;; esac
+  [ "$1" = slides ] && [ "$samples" != 0 ] && pre="$pre\\def\\TeXCastSamples{$samples}"
   [ -n "$only" ] && { pre="$pre\\def\\TeXCastOnly{$only}"; job=$job-part; }
-  aux="$out/aux/$job"; mkdir -p "$aux"
-  if ( cd "$dir" && latexmk -"$engine" -interaction=nonstopmode -halt-on-error -outdir="$aux" -jobname="$job" \
-         ${pre:+-usepretex="$pre"} "$base.tex" >"$aux/out.txt" 2>&1 ); then
-    cp "$aux/$job.pdf" "$aux/$job.texcast.jsonl" "$out/"
-    echo "ok      $out/$job.pdf"
-    grep -h '^TeXCast \(fit\|ref\):' "$aux/$job.log" | sort -u | sed 's/^TeXCast /  /' || true
-    if [ -n "$strict" ] && grep -q '^TeXCast fit:' "$aux/$job.log"; then
-      echo "FAILED  $job: content does not fit (strict mode, -S)"; return 1
-    fi
-  else
-    echo "FAILED  $job (log: $aux/$job.log)"; grep -A4 '^!' "$aux/out.txt" | head -6 | sed 's/^/    /'; return 1
+  aux="$out/aux/$job"
+  latex "$job" "$pre" || { failed "$job"; return 1; }
+  withstills "$job" "$pre" || return 1
+  cp "$aux/$job.pdf" "$aux/$job.texcast.jsonl" "$out/"
+  echo "ok      $out/$job.pdf"
+  grep -h '^TeXCast \(fit\|ref\|component\):' "$aux/$job.log" | sort -u | sed 's/^TeXCast /  /' || true
+  if [ -n "$strict" ] && grep -q '^TeXCast fit:' "$aux/$job.log"; then
+    echo "FAILED  $job: content does not fit (strict mode, -S)"; return 1
   fi
   if [ -n "$html" ] && [ "$1" = slides ]; then
-    python3 -I "$here/html/steps2html.py" "$out/$job.pdf" "$out/$job.html" --manifest "$out/$job.texcast.jsonl" --title "$base"
+    hjob=$job; hpre=$pre
+    # anything tweened: the HTML is built from a layers build, where moving objects and
+    # components are left off the pages (the player draws them) and in-between pages are off
+    if grep -q '^{"tween"' "$aux/$job.texcast.jsonl"; then
+      hjob=$job-layers; hpre="\\def\\TeXCastLayers{}"; [ -n "$only" ] && hpre="$hpre\\def\\TeXCastOnly{$only}"
+      latex "$hjob" "$hpre" || { failed "$hjob"; return 1; }
+    fi
+    python3 -I "$here/html/steps2html.py" "$out/aux/$hjob/$hjob.pdf" "$out/$job.html" \
+      --manifest "$out/aux/$hjob/$hjob.texcast.jsonl" --srcdir "$dir" --title "$base"
   fi
 }
 status=0

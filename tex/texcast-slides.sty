@@ -71,7 +71,7 @@
   \let\texcast@canvashook\texcast@slidecanvas
   \gdef\texcast@pendingname{}%
   \iftexcast@beamer\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
-  {\edef\texcast@tmpa{\noexpand\begin{frame}<1-\texcast@s@steps|handout:1>[plain,label=\tcSlideName]}%
+  {\edef\texcast@tmpa{\noexpand\begin{frame}<1-\texcast@ov\texcast@s@steps|handout:1>[plain,label=\tcSlideName]}%
    \texcast@tmpa\begin{tccanvas}#3\end{tccanvas}\end{frame}}%
   {\begin{tccanvas}#3\end{tccanvas}}}{}
 \newcommand\texcast@slidestart{%
@@ -84,7 +84,7 @@
 % drawn first on every page of a slide
 \newcommand\texcast@slidecanvas{%
   \iftexcast@beamer\edef\texcast@tmpa{\noexpand\texcast@writeatshipout{{"page":\noexpand\thepage,%
-    "slide":"\tcSlideName","step":\tcThisStep}}}\texcast@tmpa\fi
+    "slide":"\tcSlideName","step":\tcThisStep\ifnum\texcast@samples>0 ,"sample":\texcast@thissub\fi}}}\texcast@tmpa\fi
   \tcStyleBackdrop
   \def\texcast@tmpa{plain}\ifx\texcast@s@layout\texcast@tmpa\else
     \texcast@measure{\tcTitleFont\tcSlideTitle}%

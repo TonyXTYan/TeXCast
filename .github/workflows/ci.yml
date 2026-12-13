@@ -15,9 +15,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
-            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils
+            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin
       - name: Unit tests
-        run: l3build check
+        run: |
+          l3build check
+          node tests/tween.test.js
       - name: Example builds
         run: sh tests/examples.sh
       - name: Upload failed test logs

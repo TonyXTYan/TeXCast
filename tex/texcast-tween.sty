@@ -1,0 +1,237 @@
+%% texcast-tween.sty
+%% TeXCast tweening: values that move smoothly from one build step to the next. The source
+%% holds only key steps; the HTML player moves between them live, and PDFs show the key
+%% steps (or, with tools/texcast -T <n>, n sampled pages between them).
+%% Copyright (C) 2026 TonyXTYan and the TeXCast contributors
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   https://www.latex-project.org/lppl.txt
+%% and version 1.3c or later is part of all distributions of LaTeX
+%% version 2008 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is TonyXTYan.
+%%
+%% This work consists of the files listed in MANIFEST.md.
+\NeedsTeXFormat{LaTeX2e}[2022-11-01]
+\ProvidesPackage{texcast-tween}[2026-12-13 v0.2.0-dev TeXCast tweening]
+%
+% A key step: at={<step>}{<name>=<value>, .., ease=<ease>, duration=<seconds>}
+%   The values hold from that step on. The change happens on that step: it takes
+%   <duration> seconds (default 1) with the easing <ease>: linear, ease-in, ease-out or
+%   ease-in-out (default). Several at= keys make a sequence.
+%
+% Moving an object: \tcPut[.., at={3}{x=40, rotate=15}, at={5}{opacity=0}]{content}
+%   x, y      shift in mm (default 0)          rotate   degrees, anticlockwise (default 0)
+%   scale     size factor (default 1)          opacity  0 to 1 (default 1)
+%   Rotation and scaling are about the object's alignment point. In the HTML player the
+%   object is its own layer, drawn above the rest of the slide.
+%
+% A component: \tcComponent[keys]{<name>}: a figure drawn by JavaScript from a few
+% parameters. In HTML it runs live and its parameters tween; PDFs show a still of each
+% step, made by tools/texcast from the same code (see tools/html/stills.js).
+%   script=<files>       the script(s) that define <name>, relative to this .tex file
+%                        (a comma list; give it in braces)
+%   width=<mm>, height=<mm>   its size (required)
+%   params={<name>=<value>, ..}   starting values; a parameter without one starts at
+%                        the value of its first key
+%   types={<name>=<type>, ..}     number (default), speed, log, color, discrete
+%                        (see tools/html/tween.js); a color is six hex digits, RRGGBB
+%   at={<step>}{..}      key steps, as above
+%   id=<name>            its name (default tc-component-<n>)
+%   any \tcPut key       in=, align=, from=, until=, ..
+% Still files are looked for in \TeXCastComponentDir (default texcast-stills), named
+% <id>-<step>.pdf and, for sampled pages, <id>-<step>-<k>.pdf.
+%
+% ---------------------------------------------------------------- key steps
+\pgfkeys{/texcast/tweenkey/.is family,/texcast/tweenkey/.cd,
+  ease/.store in=\texcast@k@ease, duration/.store in=\texcast@k@duration,
+  .unknown/.code={\expandafter\def\csname texcast@k@v@\pgfkeyscurrentname\endcsname{#1}%
+    \edef\texcast@k@names{\texcast@k@names,\pgfkeyscurrentname}}}
+% \texcast@readkeys{<list of {step}{values} pairs>}{<allowed names, or empty for any>}
+% builds, for each name, \texcast@tr@<name> as a list of \texcast@trkey{step}{value}{ease}{duration}
+% and \texcast@trnames (comma list, in order of first use)
+\newcommand\texcast@readkeys[2]{\def\texcast@trnames{}\def\texcast@allowed{#2}%
+  \texcast@keyloop#1\texcast@end\texcast@end}
+\def\texcast@keyloop#1#2{\ifx\texcast@end#1\expandafter\@gobble\else\expandafter\@firstofone\fi
+  {\texcast@onekey{#1}{#2}\texcast@keyloop}}
+\def\texcast@end{\texcast@end}
+\newcommand\texcast@onekey[2]{%
+  \def\texcast@k@ease{ease-in-out}\def\texcast@k@duration{1}\def\texcast@k@names{}%
+  \pgfkeys{/texcast/tweenkey/.cd,#2}%
+  \@ifundefined{texcast@ease@\texcast@k@ease}{\PackageError{texcast}{Unknown ease `\texcast@k@ease'}
+    {Use linear, ease-in, ease-out or ease-in-out.}}{}%
+  \@for\texcast@n:=\texcast@k@names\do{\ifx\texcast@n\@empty\else
+    \ifx\texcast@allowed\@empty\else\texcast@checkname\fi
+    \@ifundefined{texcast@tr@\texcast@n}{\expandafter\def\csname texcast@tr@\texcast@n\endcsname{}%
+      \ifx\texcast@trnames\@empty\edef\texcast@trnames{\texcast@n}\else\edef\texcast@trnames{\texcast@trnames,\texcast@n}\fi}{}%
+    \edef\texcast@tmpa{\noexpand\texcast@trkey{#1}%
+      {\unexpanded\expandafter\expandafter\expandafter{\csname texcast@k@v@\texcast@n\endcsname}}%
+      {\texcast@k@ease}{\texcast@k@duration}}%
+    \expandafter\let\expandafter\texcast@old\csname texcast@tr@\texcast@n\endcsname
+    \expandafter\edef\csname texcast@tr@\texcast@n\endcsname{\unexpanded\expandafter{\texcast@old}\unexpanded\expandafter{\texcast@tmpa}}%
+    \texcast@noteduration{#1}{\texcast@k@duration}\fi}}
+\newcommand\texcast@checkname{\edef\texcast@tmpa{\noexpand\in@{,\texcast@n,}{,\texcast@allowed,}}\texcast@tmpa
+  \ifin@\else\PackageError{texcast}{`\texcast@n' cannot be tweened here}{Moving objects take x, y, rotate, scale and opacity.}\fi}
+\@namedef{texcast@ease@linear}{\pgfmathsetmacro\texcast@e{\texcast@u}}
+\@namedef{texcast@ease@ease-in}{\pgfmathsetmacro\texcast@e{\texcast@u^3}}
+\@namedef{texcast@ease@ease-out}{\pgfmathsetmacro\texcast@e{1-(1-\texcast@u)^3}}
+\@namedef{texcast@ease@ease-in-out}{\pgfmathsetmacro\texcast@e{ifthenelse(\texcast@u<0.5,4*\texcast@u^3,1-(2-2*\texcast@u)^3/2)}}
+%
+% How long the change into a step lasts: the longest duration of any key on it, over the
+% whole slide. Sampled pages need it before the slide is done, so it goes through the .aux.
+\newcommand\texcast@noteduration[2]{\ifnum\texcast@samples>0 \texcast@iffirststep{%
+  \immediate\write\@auxout{\string\texcast@segdur{\tcSlideName}{#1}{#2}}}\fi}
+\newcommand\texcast@segdur[3]{\@ifundefined{texcast@D@#1@#2}{\expandafter\xdef\csname texcast@D@#1@#2\endcsname{#3}}
+  {\pgfmathsetmacro\texcast@tmpa{max(\csname texcast@D@#1@#2\endcsname,#3)}%
+   \expandafter\xdef\csname texcast@D@#1@#2\endcsname{\texcast@tmpa}}}
+%
+% \texcast@valueat{<name>}{<default>}: the value on this page, in \texcast@val. Numbers only.
+% The value holds at its latest key; on a sampled page after step s it is part way to a
+% key on step s+1, as tools/html/tween.js computes it.
+\newcommand\texcast@valueat[2]{%
+  \edef\texcast@s{\tcThisStep}\edef\texcast@r{\texcast@thissub}%
+  \def\texcast@cur{#2}\def\texcast@curstep{0}\let\texcast@nxt\relax
+  \def\texcast@trkey##1##2##3##4{%
+    \ifnum##1>\texcast@s\relax
+      \ifnum##1=\numexpr\texcast@s+1\relax\def\texcast@nxt{##2}\def\texcast@nxtease{##3}\def\texcast@nxtdur{##4}\fi
+    \else\ifnum##1<\texcast@curstep\else\def\texcast@cur{##2}\def\texcast@curstep{##1}\fi\fi}%
+  \@nameuse{texcast@tr@#1}%
+  \let\texcast@val\texcast@cur
+  \ifnum\texcast@r>0 \ifx\texcast@nxt\relax\else
+    \@ifundefined{texcast@D@\tcSlideName @\the\numexpr\texcast@s+1\relax}{\let\texcast@D\texcast@nxtdur}
+      {\edef\texcast@D{\csname texcast@D@\tcSlideName @\the\numexpr\texcast@s+1\endcsname}}%
+    \pgfmathsetmacro\texcast@u{\texcast@nxtdur>0 ? min(1,\texcast@r/(\texcast@samples+1)*\texcast@D/\texcast@nxtdur) : 1}%
+    \csname texcast@ease@\texcast@nxtease\endcsname
+    \pgfmathsetmacro\texcast@val{\texcast@cur+(\texcast@nxt-\texcast@cur)*\texcast@e}%
+  \fi\fi}
+%
+% JSON for the manifest: "name":{"type":..,"initial":..,"keys":[..]} for every track
+% \texcast@jsontracks{<type of a name: macro taking the name>}{<initial: macro taking the name>}
+\newcommand\texcast@jsontracks{\def\texcast@json{}%
+  \@for\texcast@n:=\texcast@trnames\do{%
+    \edef\texcast@ty{\texcast@typeof\texcast@n}%
+    \def\texcast@keys{}%
+    \def\texcast@trkey##1##2##3##4{\edef\texcast@keys{\texcast@keys\ifx\texcast@keys\@empty\else,\fi
+      {"step":##1,"value":\texcast@jsonval{##2},"ease":"##3","duration":##4}}}%
+    \@nameuse{texcast@tr@\texcast@n}%
+    \edef\texcast@json{\texcast@json\ifx\texcast@json\@empty\else,\fi
+      "\texcast@n":{"type":"\texcast@ty","initial":\texcast@initialof\texcast@n,"keys":[\texcast@keys]}}}}
+% a value as JSON: numbers as they are, everything else as a string
+\newcommand\texcast@jsonval[1]{\ifnum0\ifx\texcast@ty\texcast@t@color1\fi\ifx\texcast@ty\texcast@t@discrete1\fi>0
+  "\texcast@str{#1}"\else#1\fi}
+\def\texcast@t@color{color}\def\texcast@t@discrete{discrete}
+%
+% ---------------------------------------------------------------- moving objects
+\pgfkeys{/texcast/put/.cd,at/.code 2 args={\expandafter\def\expandafter\texcast@p@keys\expandafter{\texcast@p@keys{#1}{#2}}}}
+\def\texcast@moveprops{x,y,rotate,scale,opacity}
+\def\texcast@movedefault@x{0}\def\texcast@movedefault@y{0}\def\texcast@movedefault@rotate{0}
+\def\texcast@movedefault@scale{1}\def\texcast@movedefault@opacity{1}
+\newcounter{texcastmove}
+\newif\iftexcast@layers
+\ifdefined\TeXCastLayers\iftexcast@beamer\texcast@layerstrue\fi\fi
+\def\texcast@moveone#1{\texcast@valueat{#1}{\csname texcast@movedefault@#1\endcsname}%
+  \expandafter\let\csname texcast@mv@#1\endcsname\texcast@val}
+% called by \tcPut when it has at= keys; #1 is the content
+\newcommand\texcast@moveput[1]{%
+  \texcast@iffirststep{\stepcounter{texcastmove}}%
+  \ifx\texcast@p@id\@empty\edef\texcast@p@id{tc-move-\thetexcastmove}\edef\texcast@name{(\texcast@p@id)}\fi
+  \expandafter\texcast@readkeys\expandafter{\texcast@p@keys}{\texcast@moveprops}%
+  \path ($(\texcast@at)+(\texcast@shift)$) coordinate (tcmove-base);
+  \pgfpointanchor{tcmove-base}{center}\texcast@mmof\texcast@bx{\pgf@x}\texcast@mmof\texcast@by{\pgf@y}%
+  \texcast@iffirststep{%
+    \def\texcast@typeof##1{number}\def\texcast@initialof##1{\csname texcast@movedefault@##1\endcsname}%
+    \texcast@jsontracks
+    \texcast@writenow{{"tween":"\texcast@str\texcast@p@id","slide":"\texcast@str\tcSlideName","kind":"move",%
+      "from":\ifx\texcast@p@from\@empty1\else\texcast@p@from\fi,"until":\ifx\texcast@p@until\@empty null\else\texcast@p@until\fi,%
+      "anchor":[\texcast@bx,\texcast@by],"canvas":[\tcCanvasWidth,\tcCanvasHeight],"tracks":{\texcast@json}}}}%
+  \iftexcast@layers
+    % the page keeps an empty node of the same size, for below= and friends; the object
+    % itself goes on a page of its own at the end, for the HTML player
+    \edef\texcast@tmpb{\noexpand\texcast@measurenode{\unexpanded\expandafter{\texcast@nodeopts}}}%
+    \texcast@tmpb{#1}%
+    \edef\texcast@tmpb{\noexpand\node[anchor=\texcast@anchor,inner sep=0pt,minimum width=\the\wd\texcast@measurebox,
+      minimum height=\the\dimexpr\ht\texcast@measurebox+\dp\texcast@measurebox\relax] \texcast@name at (\texcast@bx,\texcast@by) {};}%
+    \texcast@tmpb
+    \texcast@iffirststep{\xdef\texcast@layerqueue{\unexpanded\expandafter{\texcast@layerqueue}%
+      \noexpand\texcast@layerpage{\texcast@p@id}{\tcSlideName}{\unexpanded\expandafter{\texcast@nodeopts}}%
+      {\texcast@bx}{\texcast@by}{\unexpanded{#1}}}}%
+  \else
+    \texcast@moveone{x}\texcast@moveone{y}\texcast@moveone{rotate}\texcast@moveone{scale}\texcast@moveone{opacity}%
+    \edef\texcast@tmpb{\noexpand\node[\unexpanded\expandafter{\texcast@nodeopts},rotate=\texcast@mv@rotate,
+      scale=\texcast@mv@scale,transform shape] \texcast@name at (\texcast@bx+\texcast@mv@x,\texcast@by+\texcast@mv@y)}%
+    % opacity is set on the node, not as a transparency group: groups have no size in
+    % the overlay picture and come out empty
+    \pgfmathtruncatemacro\texcast@tmpa{\texcast@mv@opacity<1 ? 1 : 0}%
+    \ifnum\texcast@tmpa=1
+      \begin{scope}[opacity=\texcast@mv@opacity]\expandafter\texcast@tmpb\expandafter{\texcast@body};\end{scope}%
+    \else\expandafter\texcast@tmpb\expandafter{\texcast@body};\fi
+  \fi}
+% the layer pages, one per moving object, after the last slide (layers builds only)
+\let\texcast@layerqueue\@empty
+\newcommand\texcast@layerpage[6]{% id slide node-options x y content
+  {\setbeamercolor{background canvas}{bg=}\setbeamertemplate{background}{}%
+  \begin{frame}[plain]\texcast@writeatshipout{{"layer":"#1","slide":"#2","page":\thepage}}%
+  \begin{tikzpicture}[remember picture,overlay,texcast canvas,shift={(current page.south west)}]
+    \node[#3] at (#4,#5) {#6};
+  \end{tikzpicture}\end{frame}}}
+\AtEndDocument{\iftexcast@layers\texcast@layerqueue\fi}
+%
+% ---------------------------------------------------------------- components
+\providecommand\TeXCastComponentDir{texcast-stills}
+\newcounter{texcastcomponent}
+\pgfkeys{/texcast/component/.is family,/texcast/component/.cd,
+  script/.store in=\texcast@c@script, width/.store in=\texcast@c@w, height/.store in=\texcast@c@h,
+  id/.store in=\texcast@c@id,
+  params/.code={\pgfkeys{/texcast/cparam/.cd,#1}},
+  types/.code={\pgfkeys{/texcast/ctype/.cd,#1}},
+  at/.code 2 args={\expandafter\def\expandafter\texcast@c@keys\expandafter{\texcast@c@keys{#1}{#2}}},
+  from/.code={\def\texcast@c@from{#1}\edef\texcast@m@put{\unexpanded\expandafter{\texcast@m@put},from=#1}},
+  until/.code={\def\texcast@c@until{#1}\edef\texcast@m@put{\unexpanded\expandafter{\texcast@m@put},until=#1}},
+  .unknown/.code={\texcast@passputkey{#1}}}
+\pgfkeys{/texcast/cparam/.unknown/.code={\expandafter\def\csname texcast@init@\pgfkeyscurrentname\endcsname{#1}%
+    \edef\texcast@c@inits{\texcast@c@inits,\pgfkeyscurrentname}},
+  /texcast/ctype/.unknown/.code={\expandafter\edef\csname texcast@ty@\pgfkeyscurrentname\endcsname{#1}}}
+\NewDocumentCommand\tcComponent{O{} m}{\begingroup
+  \def\texcast@c@script{}\def\texcast@c@w{}\def\texcast@c@h{}\def\texcast@c@keys{}\def\texcast@c@inits{}%
+  \def\texcast@c@from{}\def\texcast@c@until{}\def\texcast@m@put{}%
+  \texcast@iffirststep{\stepcounter{texcastcomponent}}%
+  \edef\texcast@c@id{tc-component-\thetexcastcomponent}%
+  \pgfkeys{/texcast/component/.cd,#1}%
+  \ifx\texcast@c@w\@empty\PackageError{texcast}{\string\tcComponent\space needs width= and height=}{Give its size in mm.}\fi
+  \expandafter\texcast@readkeys\expandafter{\texcast@c@keys}{}%
+  % parameters that only have a starting value still go to the manifest
+  \@for\texcast@n:=\texcast@c@inits\do{\ifx\texcast@n\@empty\else\@ifundefined{texcast@tr@\texcast@n}{%
+    \expandafter\def\csname texcast@tr@\texcast@n\endcsname{}%
+    \ifx\texcast@trnames\@empty\edef\texcast@trnames{\texcast@n}\else\edef\texcast@trnames{\texcast@trnames,\texcast@n}\fi}{}\fi}%
+  % which still: this step (the last one in handouts and print), and the sampled page after it
+  \edef\texcast@s{\tcThisStep}\ifnum\texcast@s=99 \edef\texcast@s{\ifdefined\texcast@s@steps\texcast@s@steps\else1\fi}\fi
+  \edef\texcast@still{\TeXCastComponentDir/\texcast@c@id-\texcast@s\ifnum\texcast@thissub>0 -\texcast@thissub\fi}%
+  \iftexcast@layers\edef\texcast@tmpb{\hbox to \texcast@c@w mm{\vrule width 0pt height \texcast@c@h mm\hfil}}%
+  \else\IfFileExists{\texcast@still.pdf}
+    {\edef\texcast@tmpb{\noexpand\includegraphics[width=\texcast@c@w mm,height=\texcast@c@h mm]{\texcast@still}}}
+    {\texcast@log{component}{slide \tcSlideNumber\space(\tcSlideName): no still \texcast@still.pdf yet (tools/texcast makes it)}%
+     \edef\texcast@tmpb{\noexpand\parbox[c][\texcast@c@h mm][c]{\texcast@c@w mm}{\noexpand\centering
+       \noexpand\color{tcMuted}\noexpand\scriptsize\noexpand\texttt{\texcast@c@id}, step \texcast@s}}}\fi
+  \edef\texcast@tmpa{\noexpand\tcPut[\unexpanded\expandafter{\texcast@m@put},id=\texcast@c@id]}%
+  \expandafter\texcast@tmpa\expandafter{\texcast@tmpb}%
+  \texcast@iffirststep{%
+    \pgfpointanchor{\texcast@c@id}{south west}\texcast@mmof\texcast@ex{\pgf@x}\texcast@mmof\texcast@ey{\pgf@y}%
+    \pgfpointanchor{\texcast@c@id}{north east}%
+    \texcast@mmof\texcast@ew{\dimexpr\pgf@x-\texcast@ex mm\relax}\texcast@mmof\texcast@eh{\dimexpr\pgf@y-\texcast@ey mm\relax}%
+    \def\texcast@typeof##1{\@ifundefined{texcast@ty@##1}{number}{\csname texcast@ty@##1\endcsname}}%
+    \def\texcast@initialof##1{\@ifundefined{texcast@init@##1}{null}{\expandafter\expandafter\expandafter\texcast@jsonval\expandafter\expandafter\expandafter{\csname texcast@init@##1\endcsname}}}%
+    \texcast@jsontracks
+    \texcast@writenow{{"tween":"\texcast@str\texcast@c@id","slide":"\texcast@str\tcSlideName","kind":"component",%
+      "component":"\texcast@str{#2}","script":"\texcast@str\texcast@c@script","steps":\ifdefined\texcast@s@steps\texcast@s@steps\else1\fi,%
+      "samples":\texcast@samples,"from":\ifx\texcast@c@from\@empty1\else\texcast@c@from\fi,%
+      "until":\ifx\texcast@c@until\@empty null\else\texcast@c@until\fi,%
+      "x":\texcast@ex,"y":\texcast@ey,"w":\texcast@ew,"h":\texcast@eh,"canvas":[\tcCanvasWidth,\tcCanvasHeight],%
+      "tracks":{\texcast@json}}}}%
+  \endgroup}
+%
+\texcast@addshort\Component\tcComponent
+\endinput

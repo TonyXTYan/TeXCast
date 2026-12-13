@@ -1,0 +1,27 @@
+% tween.tex: TeXCast example of tweening: a moving object and a component.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE). Made-up content.
+% Build: tools/texcast -m all -H examples/tween/tween.tex   (add -T 3 for in-between pages)
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\tcDefineRole{Box}{2A78D6}
+\begin{document}
+
+\begin{tcslide}[steps=3,layout=full]{A box that moves}
+  \Put[in=body,align=west,id=box,
+    at={2}{x=90, rotate=90},
+    at={3}{x=60, y=-15, scale=1.5, opacity=0.4, ease=linear, duration=2}]{%
+    \tikz[x=1mm,y=1mm]\fill[tcBox] (0,0) rectangle (20,10);}
+  \Put[in=body,align=south east]{Steps 2 and 3 move the box; nothing else changes.}
+\end{tcslide}
+
+\begin{tcslide}[steps=3]{A component with tweened parameters}
+  \Component[in=figure,align=center,script=wave.js,width=88,height=50,
+    params={phase=0,amplitude=0.3,colour=2A78D6,label=Step 1},
+    types={colour=color,label=discrete},
+    at={2}{phase=180,amplitude=1},
+    at={3}{phase=540,colour=D55181,label=Step 3,duration=2}]{wave}
+  \Column{The wave is drawn by \texttt{wave.js}. In HTML it moves between steps; in the
+    PDF each step is a still drawn by the same script.}
+\end{tcslide}
+
+\end{document}

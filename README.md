@@ -66,12 +66,20 @@ with `latexmk -lualatex`.
   See [`examples/media`](examples/media).
 - **Fit checks**: `\tcPut` now reports content wider or taller than its region, and
   `tools/texcast -S` fails the build when anything does not fit.
+- **Tweening**: give key steps and the player moves between them smoothly:
+  `\tcPut[in=body, at={2}{x=90,rotate=90}, at={3}{opacity=0.4,duration=2}]{...}` moves
+  placed content, and `\tcComponent` puts in a figure drawn by your own script whose
+  parameters are tweened, with a still per step in PDFs. `tools/texcast -T 3` adds three
+  in-between pages per change to the slides PDF. See [`examples/tween`](examples/tween)
+  and decisions 12 to 18 in [`docs/DECISIONS.md`](docs/DECISIONS.md). Component stills
+  need Node and `rsvg-convert`.
 
 ## Tests
 
 ```sh
 l3build check          # unit tests in testfiles/
 sh tests/examples.sh   # builds every example in every mode and checks the results
+node tests/tween.test.js  # the tween maths shared by the player and the stills
 ```
 
 ## Collaborate

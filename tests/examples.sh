@@ -8,12 +8,15 @@ set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 got="$tmp/got.txt"; : >"$got"
-build() { # file mode
-  sh "$root/tools/texcast" -m "$2" -o "$tmp/$2" "$root/$1" >"$tmp/log.txt" 2>&1 || { cat "$tmp/log.txt"; exit 1; }
+build() { # file mode [extra options for tools/texcast]
+  out="$tmp/$2$(echo "${3:-}" | tr -dc 'A-Za-z0-9')"
+  # shellcheck disable=SC2086
+  sh "$root/tools/texcast" -m "$2" ${3:-} -o "$out" "$root/$1" >"$tmp/log.txt" 2>&1 || { cat "$tmp/log.txt"; exit 1; }
   job=$(basename "$1" .tex); [ "$2" = handout ] && job=$job-handout
-  pages=$(pdfinfo "$tmp/$2/$job.pdf" | awk '/^Pages:/{print $2}')
-  kinds=$(sed -n 's/^{"\([a-z]*\)".*/\1/p' "$tmp/$2/$job.texcast.jsonl" | sort | uniq -c | awk '{printf "%s=%s ", $2, $1}')
-  echo "$1 $2 pages=$pages $kinds" >>"$got"
+  pages=$(pdfinfo "$out/$job.pdf" | awk '/^Pages:/{print $2}')
+  kinds=$(sed -n 's/^{"\([a-z]*\)".*/\1/p' "$out/$job.texcast.jsonl" | sort | uniq -c | awk '{printf "%s=%s ", $2, $1}')
+  html=""; [ -f "$out/$job.html" ] && html="layers=$(grep -o 'class="layer"' "$out/$job.html" | wc -l | tr -d ' ') "
+  echo "$1 $2${3:+ $3} pages=$pages $kinds$html" >>"$got"
 }
 build examples/demo/demo.tex slides
 build examples/demo/demo.tex handout
@@ -22,5 +25,9 @@ build examples/sample-deck/deck.tex handout
 build examples/sample-article/article.tex print
 build examples/media/media.tex slides
 build examples/media/media.tex handout
+# tweening needs Node and rsvg-convert (component stills)
+build examples/tween/tween.tex slides -H
+build examples/tween/tween.tex handout
+build examples/tween/tween.tex slides "-T 3"
 if [ "${1:-}" = --save ]; then cp "$got" "$root/tests/expected.txt"; cat "$got"; exit 0; fi
 if diff -u "$root/tests/expected.txt" "$got"; then echo "All example builds match."; else echo "Example builds differ from tests/expected.txt."; exit 1; fi

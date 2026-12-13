@@ -82,3 +82,78 @@ when it is wider or taller than that box, with 0.1 mm of slack for rounding. Con
 next to another item (`below=` and friends) is not checked, because its box is the other
 item's neighbourhood, not a region. The check only logs, so existing documents still build
 and look the same; `-S` makes it fail a build.
+
+## 12. Tweening stores key steps, not frames
+
+A slide holds only its key steps and how each value moves between them
+(`at={<step>}{name=value, ..., ease=, duration=}`). Storing every frame does not scale:
+values can be large (a whole sky, a boost) and motions long. The HTML player computes the
+in-between values when it plays; PDFs show the key steps, because a PDF page cannot move.
+A value holds at its latest key and moves only on the step where its next key is reached,
+so a key step is always an exact, printable state.
+
+## 13. How long a change takes, and easing
+
+The change into step s lasts as long as the longest `duration` of any key on that step on
+the slide (default 1 s), so everything on a slide arrives together or earlier, never
+later. A key with a shorter duration finishes early. There are four easings, `linear`,
+`ease-in`, `ease-out` and `ease-in-out` (cubic, the default): enough for talks, and each
+has a closed form that LaTeX and JavaScript compute the same way. Stepping forward one step
+plays the change; jumping, going back, changing slide or a reader who asked for reduced
+motion (`prefers-reduced-motion`) shows the end state at once.
+
+## 14. Value types
+
+Each tweened value has a type, which says how it moves:
+
+- `number`: a straight line (positions, angles in degrees, sizes). Positions move per
+  coordinate.
+- `speed`: a speed as a fraction of c, moved evenly in rapidity, so a boost from 0 to 0.9c
+  turns at a steady rate rather than rushing at the end, and never reaches c.
+- `log`: a positive number moved evenly in its logarithm, for scales and distances that span
+  orders of magnitude.
+- `color`: six hex digits, moved in OKLab, where the middle of a change looks halfway
+  between its ends (sRGB mixes go grey or dark).
+- `discrete`: anything that cannot be mixed (text, flags, choices) switches when the change
+  has finished. A type that cannot be interpolated is never guessed at.
+
+A value with no starting value takes its first key's value.
+
+## 15. Moving placed content
+
+`\tcPut` takes `at=` keys for `x`, `y` (mm from where it was placed), `rotate` (degrees,
+anticlockwise), `scale` and `opacity`. It turns and scales about its alignment point, so
+`align=center` spins in place. In PDFs it is drawn at each key step's values; opacity is set
+on the content rather than through a transparency group, which has no size inside the
+slide's overlay picture. In the HTML build the object is left off the slide pages and drawn
+alone on a page of its own, which the player puts over the slide as a layer and moves with
+CSS transforms, so the motion is smooth at any frame rate and the text stays sharp.
+
+## 16. Components: a figure drawn by the author's script
+
+`\tcComponent[script=..., width=, height=, params={..}, types={..}, at=..]{name}` places a
+figure drawn by a plain script that registers `TeXCast.component(name, {svg, mount})`:
+`svg(params, box)` returns an SVG string, `mount(el, params, box)` draws into an element
+and returns `{update, destroy}`; `box` is the size in mm. TeXCast tweens the parameters and
+calls the script; it knows nothing about what is drawn, so subject-specific figures (sky
+views, light cones, plots) live in their own libraries. The HTML player inlines the script,
+mounts the component while its slide is on screen and destroys it when the slide is left,
+like embeds (decision 9). The component is placed by `\tcPut`, so it takes every layout key.
+
+## 17. Component stills for PDFs
+
+PDFs get one still per key step, made by the same script and the same tween code
+(`tools/html/tween.js`), so a still is exactly what the player shows at that step.
+`tools/html/stills.js` runs `svg()` in Node and converts it with `rsvg-convert`; a script
+with only `mount()` is drawn by headless Chrome, when one is installed. Stills are made
+between LaTeX runs and kept when unchanged, so rebuilding is quick. When a still is missing
+(no Node yet, or a first run), the PDF shows a labelled placeholder and the log has a
+`TeXCast component:` line, so a draft always builds.
+
+## 18. In-between pages are a build option
+
+`tools/texcast -T N` puts N pages between key steps in the slides PDF, sampled with the
+same timing and easings, for printing a motion or for a viewer without the HTML player.
+Only values that tween move on those pages; everything else stays at the step before. It
+applies to the slides PDF only: handouts and print show the final state, and the HTML
+player tweens itself. Without `-T`, every existing document builds as before.

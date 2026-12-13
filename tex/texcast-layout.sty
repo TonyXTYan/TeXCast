@@ -78,6 +78,7 @@
 %                      keeping the vertical or horizontal part of align; gap=<mm> (default 2)
 %   id=<name>          name it (a TikZ node), for below= and friends and for the manifest
 %   from=, until=, preset=, script=   animate it (texcast-anim.sty)
+%   at={<step>}{x=.., y=.., rotate=.., scale=.., opacity=..}   move it (texcast-tween.sty)
 %   node=<tikz options> anything else for the node
 % Content placed in a region (no below= and friends) is measured, and a "TeXCast fit:"
 % line is logged when it is wider or taller than the region or grid cell.
@@ -102,15 +103,15 @@
   above/.code={\def\texcast@p@rel{above}\def\texcast@p@ref{#1}},
   left/.code={\def\texcast@p@rel{left}\def\texcast@p@ref{#1}},
   right/.code={\def\texcast@p@rel{right}\def\texcast@p@ref{#1}},
-  from/.code={\def\texcast@p@anim{1}\edef\texcast@p@animkeys{\texcast@p@animkeys,from=#1}},
-  until/.code={\def\texcast@p@anim{1}\edef\texcast@p@animkeys{\texcast@p@animkeys,until=#1}},
+  from/.code={\def\texcast@p@anim{1}\def\texcast@p@from{#1}\edef\texcast@p@animkeys{\texcast@p@animkeys,from=#1}},
+  until/.code={\def\texcast@p@anim{1}\def\texcast@p@until{#1}\edef\texcast@p@animkeys{\texcast@p@animkeys,until=#1}},
   preset/.code={\def\texcast@p@anim{1}\edef\texcast@p@animkeys{\texcast@p@animkeys,preset=#1}},
   script/.code={\edef\texcast@p@animkeys{\texcast@p@animkeys,script=#1}},
 }
 \newcommand\texcast@putdefaults{\def\texcast@p@in{body}\def\texcast@p@align{north west}%
   \def\texcast@p@width{}\def\texcast@p@id{}\def\texcast@p@gap{2}\def\texcast@p@gutter{4}%
   \def\texcast@p@span{1}\def\texcast@p@node{}\def\texcast@p@col{}\def\texcast@p@rel{}%
-  \def\texcast@p@anim{}\def\texcast@p@animkeys{}}
+  \def\texcast@p@anim{}\def\texcast@p@animkeys{}\def\texcast@p@from{}\def\texcast@p@until{}\def\texcast@p@keys{}}
 \NewDocumentCommand\tcPut{O{} +m}{\begingroup\texcast@putdefaults\pgfkeys{/texcast/put/.cd,#1}%
   \texcast@anchorparts{\texcast@p@align}%
   % the target box: the region, or a grid cell in it
@@ -159,8 +160,10 @@
     \texcast@fit{\texcast@tmpb\space width}{\wd\texcast@measurebox}{\dimexpr\texcast@xb mm-\texcast@xa mm+.1mm\relax}%
     \texcast@fit{\texcast@tmpb\space height}{\dimexpr\ht\texcast@measurebox+\dp\texcast@measurebox\relax}{\dimexpr\texcast@yb mm-\texcast@ya mm+.1mm\relax}%
   \fi\fi
-  \edef\texcast@tmpb{\noexpand\node[\unexpanded\expandafter{\texcast@nodeopts}] \texcast@name at ($(\texcast@at)+(\texcast@shift)$)}%
-  \texcast@tmpb{\texcast@body};%
+  \ifx\texcast@p@keys\@empty
+    \edef\texcast@tmpb{\noexpand\node[\unexpanded\expandafter{\texcast@nodeopts}] \texcast@name at ($(\texcast@at)+(\texcast@shift)$)}%
+    \texcast@tmpb{\texcast@body};%
+  \else\texcast@moveput{#2}\fi
   \endgroup}
 \newcommand\texcast@measurenode[2]{\texcast@measure{\tikz\node[#1]{#2};}}
 \def\texcast@getregion#1#2#3#4{\def\texcast@xa{#1}\def\texcast@ya{#2}\def\texcast@xb{#3}\def\texcast@yb{#4}}

@@ -10,16 +10,20 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `texcast-anim.sty`: steps and animation presets
 - `texcast-slides.sty`: `tcslide`, deck parts, references
 - `texcast-media.sty`: image sequences (`\tcFrames`) and live embeds (`\tcEmbed`)
+- `texcast-tween.sty`: tweened values, moving content and components (`\tcComponent`)
 - `texcast-style-default.tex`: default colours and fonts
 
 ## Tools (`tools/`)
 
 - `texcast`: build script
 - `html/steps2html.py`, `html/player.css`, `html/player.js`: HTML player
+- `html/tween.js`: how values move between key steps (player and stills)
+- `html/stills.js`: PDF stills of components
 
 ## Tests
 
-- `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`
+- `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`,
+  `tests/tween.test.js`
 
 ## Examples and documentation
 

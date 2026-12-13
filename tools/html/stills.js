@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+/* stills.js: make the PDF stills of a deck's components (\tcComponent).
+   Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+
+     node stills.js DECK.texcast.jsonl SOURCE-DIR OUT-DIR
+
+   For every component in the manifest it computes the parameters of each build step (and
+   of each sampled page between steps, when the deck was built with -T), with tween.js, the
+   same code the HTML player uses, and asks the component for a picture:
+     - a component with svg(params, box) is drawn here, in Node, as SVG;
+     - a component with only mount(el, params, box) is drawn in a headless Chrome, when one
+       is found (CHROME, google-chrome, chromium), and saved as PNG inside an SVG.
+   Each SVG is turned into PDF with rsvg-convert. Files that are already up to date are left
+   alone. Prints "stills: <made> made, <kept> kept"; exits 1 if a still could not be made.
+
+   A component script is a plain script (not a module) that registers itself:
+     TeXCast.component('name', {svg(params, box) {..}, mount(el, params, box) {..}})
+   box is {width, height} in mm. svg returns an SVG string that fills the box. mount draws
+   into the element el and returns {update(params), destroy()}. */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), cp = require('child_process'), os = require('os');
+const Tween = require('./tween.js');
+
+function readManifest(file) {
+  return fs.readFileSync(file, 'utf8').split('\n').filter(l => l.trim()).map(l => JSON.parse(l));
+}
+function scriptsOf(rec) { return String(rec.script || '').split(',').map(s => s.trim()).filter(Boolean); }
+function loadComponents(files, srcdir) {
+  const comps = {};
+  const sandbox = {TeXCast: {component: (n, c) => { comps[n] = c; }}, TeXCastTween: Tween, console, Math};
+  sandbox.window = sandbox; sandbox.globalThis = sandbox; sandbox.self = sandbox;
+  vm.createContext(sandbox);
+  for (const f of files) vm.runInContext(fs.readFileSync(path.resolve(srcdir, f), 'utf8'), sandbox, {filename: f});
+  return comps;
+}
+function findChrome() {
+  const names = [process.env.CHROME, 'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome'].filter(Boolean);
+  for (const n of names) { try { cp.execFileSync('sh', ['-c', 'command -v "$1"', 'sh', n], {stdio: 'pipe'}); return n; } catch (e) { /* next */ } }
+  return null;
+}
+const PX_PER_MM = 8;  // stills drawn in a browser: 8 px per mm (about 200 dpi)
+function chromeStill(chrome, rec, params, srcdir, outPng) {
+  const W = Math.round(rec.w * PX_PER_MM), H = Math.round(rec.h * PX_PER_MM);
+  const scripts = scriptsOf(rec).map(f => '<script>' + fs.readFileSync(path.resolve(srcdir, f), 'utf8').replace(/<\/script/gi, '<\\/script') + '</script>').join('');
+  const page = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}#c{width:${W}px;height:${H}px}</style>
+<script>window.TeXCast={components:{},component(n,c){this.components[n]=c;}};</script>
+<script>${fs.readFileSync(path.join(__dirname, 'tween.js'), 'utf8')}</script>${scripts}</head>
+<body><div id="c"></div><script>
+const c=TeXCast.components[${JSON.stringify(rec.component)}];
+c.mount(document.getElementById('c'),${JSON.stringify(params)},{width:${rec.w},height:${rec.h}});
+</script></body></html>`;
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'texcast-still-'));
+  const html = path.join(tmp, 'still.html');
+  fs.writeFileSync(html, page);
+  cp.execFileSync(chrome, ['--headless=new', '--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+    '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${W},${H}`, '--virtual-time-budget=3000',
+    `--screenshot=${outPng}`, 'file://' + html], {stdio: 'pipe'});
+  fs.rmSync(tmp, {recursive: true, force: true});
+  const b64 = fs.readFileSync(outPng).toString('base64');
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${rec.w}mm" height="${rec.h}mm" viewBox="0 0 ${W} ${H}"><image width="${W}" height="${H}" xlink:href="data:image/png;base64,${b64}"/></svg>`;
+}
+
+function main() {
+  const [manifest, srcdir, outdir] = process.argv.slice(2);
+  if (!outdir) { console.error('usage: node stills.js DECK.texcast.jsonl SOURCE-DIR OUT-DIR'); process.exit(2); }
+  fs.mkdirSync(outdir, {recursive: true});
+  const recs = readManifest(manifest);
+  const tweens = recs.filter(r => 'tween' in r);
+  let made = 0, kept = 0, failed = 0, chrome;
+  for (const rec of tweens.filter(r => r.kind === 'component')) {
+    const comps = loadComponents(scriptsOf(rec), srcdir), comp = comps[rec.component];
+    if (!comp) { console.error(`stills: ${rec.tween}: no component called "${rec.component}" in ${rec.script}`); failed++; continue; }
+    // the change into each step lasts as long as its longest key on the whole slide
+    const D = Tween.durations(tweens.filter(t => t.slide === rec.slide).flatMap(t => Object.values(t.tracks || {})));
+    const n = +rec.samples || 0, box = {width: rec.w, height: rec.h};
+    for (let s = 1; s <= rec.steps; s++) {
+      for (let j = 0; j <= (s < rec.steps ? n : 0); j++) {
+        const name = `${rec.tween}-${s}${j ? '-' + j : ''}`;
+        const params = Tween.values(rec.tracks, s + j / (n + 1), D);
+        const svgFile = path.join(outdir, name + '.svg'), pdfFile = path.join(outdir, name + '.pdf');
+        let svg;
+        try {
+          if (typeof comp.svg === 'function') svg = String(comp.svg(params, box));
+          else if (typeof comp.mount === 'function') {
+            if (chrome === undefined) chrome = findChrome();
+            if (!chrome) { console.error(`stills: ${name}: "${rec.component}" draws only in a browser, and no Chrome was found (set CHROME)`); failed++; continue; }
+            svg = chromeStill(chrome, rec, params, srcdir, path.join(outdir, name + '.png'));
+          } else { console.error(`stills: "${rec.component}" has neither svg() nor mount()`); failed++; continue; }
+        } catch (e) { console.error(`stills: ${name}: ${e.message}`); failed++; continue; }
+        if (fs.existsSync(pdfFile) && fs.existsSync(svgFile) && fs.readFileSync(svgFile, 'utf8') === svg) { kept++; continue; }
+        fs.writeFileSync(svgFile, svg);
+        cp.execFileSync('rsvg-convert', ['-f', 'pdf', '-o', pdfFile, svgFile]);
+        made++;
+      }
+    }
+  }
+  console.log(`stills: ${made} made, ${kept} kept`);
+  process.exit(failed ? 1 : 0);
+}
+main();

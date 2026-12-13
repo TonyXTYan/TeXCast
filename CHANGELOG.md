@@ -16,6 +16,22 @@ New features only; existing documents build and look the same.
   line when it is wider or taller (the PDF is unchanged).
 - Fit lines give lengths to 0.1 mm and are no longer cut in two by the log's line length.
 - Example `examples/media`, built by `tests/examples.sh` and published on the Pages site.
+- Tweening (new file `texcast-tween.sty`, `tools/html/tween.js`): the source holds key
+  steps and how each value moves between them; the HTML player moves them smoothly, and
+  PDFs show the key steps.
+  - `\tcPut[..., at={2}{x=90,rotate=90}, at={3}{x=60,opacity=0.4,ease=linear,duration=2}]`
+    moves, turns, scales and fades placed content. Keys: `x`, `y` (mm), `rotate` (degrees),
+    `scale`, `opacity`, plus `ease` and `duration` (seconds) for that key step.
+  - `\tcComponent[script=wave.js, params={phase=0}, types={colour=color}, at=..]{wave}`
+    (`\Component` with `short`): a figure drawn by a script, whose parameters are
+    tweened. The HTML player draws it live; PDFs get a still per step made by
+    `tools/html/stills.js` (Node, and `rsvg-convert`; Chrome for scripts that only draw
+    live). Value types: `number`, `speed` (moves evenly in rapidity), `log`, `color`
+    (moves in OKLab), `discrete`.
+  - `tools/texcast -T N`: N in-between pages between key steps in the slides PDF, for
+    printing a motion or for viewers without the HTML player. Without it, PDFs are as before.
+  - The manifest gains `{"tween":..}` records, and `{"layer":..}` records in the HTML build.
+  - Example `examples/tween`; `tests/tween.test.js` tests the tween maths.
 
 ## 0.1.0 (2026-12-13)
 

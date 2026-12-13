@@ -78,10 +78,35 @@
 % are written on its first step only.
 \newcommand\texcast@iffirststep[1]{\iftexcast@beamer
   \ifnum\beamer@slideinframe=1 #1\fi\else#1\fi}
-% the current build step: 1, 2, .. on slides; 99 (everything) in handout and print
+% ---------------------------------------------------------------- steps and pages
+% In-between pages: tools/texcast -T <n> sets \TeXCastSamples, and the slides PDF then has n
+% pages between one build step and the next, sampling whatever is tweened (texcast-tween.sty).
+% Without it (the default) every page is one step, as before. Step s starts on page
+% \texcast@ov{s} of its frame; \texcast@ovend{s} is the last page that still shows step s
+% (its in-between pages hold everything that does not tween).
+\def\texcast@samples{0}
+\def\texcast@tmp{slides}
+\ifx\texcast@mode\texcast@tmp\iftexcast@beamer\ifdefined\TeXCastSamples
+  \edef\texcast@samples{\the\numexpr\TeXCastSamples\relax}\fi\fi\fi
+\newcommand\texcast@ov[1]{\the\numexpr(#1-1)*(\texcast@samples+1)+1\relax}
+\newcommand\texcast@ovend[1]{\the\numexpr(#1)*(\texcast@samples+1)\relax}
+% a beamer overlay range in steps (n, n-, n-m or -m) as a range of pages, in \texcast@mapped
+\def\texcast@mapspec#1{\texcast@mapspec@i#1-\@nil}
+\def\texcast@mapspec@i#1-#2\@nil{%
+  \def\texcast@tmpa{#2}%
+  \ifx\texcast@tmpa\@empty\edef\texcast@mapped{\texcast@ov{#1}-\texcast@ovend{#1}}\else
+  \def\texcast@tmpb{-}\ifx\texcast@tmpa\texcast@tmpb\edef\texcast@mapped{\texcast@ov{#1}-}\else
+  \edef\texcast@mapped{\if\relax\detokenize{#1}\relax1\else\texcast@ov{#1}\fi-\texcast@ovend{\texcast@chop#2}}\fi\fi}
+\def\texcast@chop#1-{#1}
+% the current build step: 1, 2, .. on slides; 99 (everything) in handout and print.
+% \texcast@thissub is the in-between page after that step (0 on the step's own page).
 \def\texcast@tmp{handout}
 \ifx\texcast@mode\texcast@tmp\def\tcThisStep{99}
-\else\iftexcast@beamer\def\tcThisStep{\the\beamer@slideinframe}\else\def\tcThisStep{99}\fi\fi
+\else\iftexcast@beamer
+  \def\tcThisStep{\the\numexpr(2*\beamer@slideinframe-\texcast@samples-2)/(2*\texcast@samples+2)+1\relax}
+\else\def\tcThisStep{99}\fi\fi
+\def\texcast@thissub{\iftexcast@beamer\ifnum\tcThisStep=99 0\else
+  \the\numexpr\beamer@slideinframe-1-(\texcast@samples+1)*(\tcThisStep-1)\relax\fi\else0\fi}
 %
 % ---------------------------------------------------------------- fit checks
 % \texcast@fit{what}{needed}{limit}: logs "TeXCast fit: slide <n> (<name>) <what> needs X mm, limit Y mm"
