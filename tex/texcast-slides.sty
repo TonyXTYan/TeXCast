@@ -88,6 +88,9 @@
   \iftexcast@beamer\edef\texcast@tmpa{\noexpand\texcast@writeatshipout{{"page":\noexpand\thepage,%
     "slide":"\tcSlideName","step":\tcThisStep\ifnum\texcast@samples>0 ,"sample":\texcast@thissub\fi}}}\texcast@tmpa\fi
   \tcStyleBackdrop
+  \texcast@iflatehead{\let\texcast@canvasend\texcast@slidehead}{\texcast@slidehead}}
+% the title, credit and meta line
+\newcommand\texcast@slidehead{%
   \def\texcast@tmpa{plain}\ifx\texcast@s@layout\texcast@tmpa\else
     \texcast@measure{\tcTitleFont\tcSlideTitle}%
     \expandafter\expandafter\expandafter\texcast@getregion\csname texcast@region@title\endcsname
@@ -95,6 +98,8 @@
     \tcStyleHead{\tcSlideTitle}{\texcast@s@credit}{\tcStepLabel}%
     \tcStyleMeta{\tcPartStrip}{\tcStatusBadge}%
   \fi}
+% set by texcast-tween.sty: on a slide with a backdrop the head is drawn last, over it
+\newcommand\texcast@iflatehead[2]{#2}
 % "Slide 4 · Step 2 of 3" (the step only in slides mode, and only when there are steps)
 \newcommand\tcStepLabel{Slide \tcSlideNumber\tcIfMode{slides}{\ifnum\texcast@s@steps>1 \ \textperiodcentered\ Step \tcThisStep\ of \texcast@s@steps\fi}{}}
 % the parts of the talk, the current one marked

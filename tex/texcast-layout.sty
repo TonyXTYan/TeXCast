@@ -57,15 +57,16 @@
 \NewDocumentEnvironment{tccanvas}{+b}{%
   \iftexcast@beamer\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
   {\begin{tikzpicture}[remember picture,overlay,texcast canvas,shift={(current page.south west)}]
-     \texcast@makeregions\texcast@canvashook #1%
+     \texcast@makeregions\texcast@canvashook #1\texcast@canvasend
    \end{tikzpicture}}%
   {\par\noindent\resizebox{\linewidth}{!}{\begin{tikzpicture}[texcast canvas]
      \useasboundingbox (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);
      \fill[tcCanvas] (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);
-     \texcast@makeregions\texcast@canvashook #1%
+     \texcast@makeregions\texcast@canvashook #1\texcast@canvasend
      \draw[tcRule,line width=.4pt] (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);
    \end{tikzpicture}}\par}}{}
 \let\texcast@canvashook\@empty
+\let\texcast@canvasend\@empty   % drawn last on the canvas (a slide's head, over a backdrop)
 %
 % ---------------------------------------------------------------- placement
 % \tcPut[keys]{content}: put content in a region, by alignment.

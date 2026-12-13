@@ -47,7 +47,8 @@
 %                        backdrop): the slide's HTML pages are then made without the
 %                        background canvas, so the component shows through. In PDFs a
 %                        component is always drawn where it stands in the source, so put
-%                        a backdrop first on its slide.
+%                        a backdrop first on its slide; the slide's title, credit and meta
+%                        line are then drawn last, over it.
 %   any \tcPut key       in=, align=, from=, until=, ..
 % Still files are looked for in \TeXCastComponentDir (default texcast-stills), named
 % <id>-<step>.pdf and, for sampled pages, <id>-<step>-<k>.pdf.
@@ -295,6 +296,8 @@
 % are made without the background canvas and the style's backdrop, so the player can put
 % the component under them. Which slides these are comes from the .aux file of the run before.
 \newcommand\texcast@backdropslide[1]{\expandafter\gdef\csname texcast@backdrop@#1\endcsname{}}
+% the backdrop is the slide's first content, so the head is drawn after the slide's content
+\renewcommand\texcast@iflatehead[2]{\@ifundefined{texcast@backdrop@\tcSlideName}{#2}{#1}}
 \renewcommand\texcast@slidebg{\iftexcast@layers\@ifundefined{texcast@backdrop@\tcSlideName}{}{%
   \setbeamercolor{background canvas}{bg=}\setbeamertemplate{background}{}\let\tcStyleBackdrop\relax}\fi}
 % \texcast@chex: the canvas colour as six hex digits, for the HTML player's slide background

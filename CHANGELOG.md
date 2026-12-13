@@ -10,6 +10,8 @@ New features only; existing documents build and look the same.
   morphs or embeds), every page after the first used the last one's id, so the PDF showed
   the last component's still in each one's place. Ids now count from the slide's start
   on every page. `tests/html.sh` checks it.
+- Fixed: on a slide with a backdrop (`behind`), the PDF drew the backdrop's still over the
+  slide's title, credit and meta line. These are now drawn last on such slides.
 - `\tcFrames[keys]{prefix}{list}`: a sequence of images, one per build step, in one place
   (new file `texcast-media.sty`).
 - `\tcEmbed[keys]{still}`: a live web page over a still. PDFs show the still as a link;

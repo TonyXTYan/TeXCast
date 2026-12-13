@@ -90,6 +90,10 @@ white='rgb\(100%, ?100%, ?100%\)'   # cairo writes the spaces in some versions, 
 if grep -Eq "$white" "$tmp/B-pdf.svg" && ! grep -Eq "$white" "$tmp/B-layers.svg"; then
   ok "backdrop pages are see-through in HTML only"; else bad "backdrop pages are see-through in HTML only"
   for f in "$tmp/B-pdf.svg" "$tmp/B-layers.svg"; do echo "  $f: $(grep -Ec "$white" "$f") lines with white fills"; done; fi
+# the head of a backdrop slide is drawn after its content, so the backdrop does not hide it
+if pdftotext -raw -f 1 -l 1 "$tmp/B/backdrop.pdf" - | python3 -c 'import sys
+t=sys.stdin.read(); a=t.find("The bands are drawn"); b=t.find("Text over a live backdrop")
+assert 0<=a<b, (a, b)'; then ok "backdrop slide's title is drawn over it"; else bad "backdrop slide's title is drawn over it"; fi
 # morphs: versions are layers in HTML, and the slides PDF is the same as without morph=
 m=examples/morph/morph.tex
 sh "$root/tools/texcast" -H -o "$tmp/M" "$root/$m" >"$tmp/log-M.txt" 2>&1 || { cat "$tmp/log-M.txt"; exit 1; }
