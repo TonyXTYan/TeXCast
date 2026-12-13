@@ -63,10 +63,10 @@ if has "$H" 'class="slide tc-clear"'; then bad "other slides keep their backgrou
 # the HTML pages of a backdrop slide have no background fill; the PDF's pages keep theirs
 pdftocairo -svg -f 1 -l 1 "$tmp/B/aux/backdrop-layers/backdrop-layers.pdf" "$tmp/B-layers.svg"
 pdftocairo -svg -f 1 -l 1 "$tmp/B/backdrop.pdf" "$tmp/B-pdf.svg"
-if has "$tmp/B-pdf.svg" 'rgb(100%,100%,100%)' && ! has "$tmp/B-layers.svg" 'rgb(100%,100%,100%)'; then
+white='rgb\(100%, ?100%, ?100%\)'   # cairo writes the spaces in some versions, not in others
+if grep -Eq "$white" "$tmp/B-pdf.svg" && ! grep -Eq "$white" "$tmp/B-layers.svg"; then
   ok "backdrop pages are see-through in HTML only"; else bad "backdrop pages are see-through in HTML only"
-  for f in "$tmp/B-pdf.svg" "$tmp/B-layers.svg"; do echo "  $f: $(grep -c 'rgb(100%,100%,100%)' "$f") white fills"; grep -o '<path[^>]*rgb(100%,100%,100%)[^>]*>' "$f" | head -3 | cut -c1-300; done
-  pdfinfo "$tmp/B/aux/backdrop-layers/backdrop-layers.pdf" | grep -E 'Pages|Page size'; fi
+  for f in "$tmp/B-pdf.svg" "$tmp/B-layers.svg"; do echo "  $f: $(grep -Ec "$white" "$f") lines with white fills"; done; fi
 if command -v node >/dev/null 2>&1; then
   for f in player.js present.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi
