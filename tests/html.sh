@@ -2,7 +2,7 @@
 # HTML tests: the plain player stays as it was, backdrops (behind) work, and the
 # presenting add-on (-P, -N) adds what it should and keeps speaker notes out of the PDF,
 # the manifest and plain builds. Also: morph versions become layers, and morph= leaves
-# the slides PDF as it would be without.
+# the slides PDF as it would be without; two components on one slide keep their own stills.
 # Run from anywhere:  sh tests/html.sh
 # Part of TeXCast. LPPL 1.3c or later (see LICENSE).
 set -eu
@@ -55,6 +55,28 @@ assert any(str(x.get("/F",""))=="../two/two.pdf" for x in a), a' "$tmp/decks/out
 else
   echo "skip  deck links (pypdf is not installed)"
 fi
+# two components on one slide: every page of the slide uses each one's own stills
+mkdir -p "$tmp/two"
+cat >"$tmp/two/two.tex" <<'TEX'
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\begin{document}
+\begin{tcslide}[steps=3]{Two components}
+  \Component[in=body,align=west,script=tag.js,width=40,height=20,params={n=1},at={2}{n=2},at={3}{n=3}]{tag}
+  \Component[in=body,align=east,script=tag.js,width=40,height=20,params={n=10}]{tag}
+\end{tcslide}
+\end{document}
+TEX
+cat >"$tmp/two/tag.js" <<'JS'
+TeXCast.component('tag', {svg(p, b) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b.width} ${b.height}" width="${b.width}mm" height="${b.height}mm"><rect width="${b.width}" height="${b.height}" fill="#${(p.n * 20).toString(16).padStart(2, '0')}0000"/></svg>`; }});
+JS
+sh "$root/tools/texcast" -o "$tmp/two/out" "$tmp/two/two.tex" >"$tmp/log-two.txt" 2>&1 || { cat "$tmp/log-two.txt"; exit 1; }
+fls=$tmp/two/out/aux/two/two.fls
+if [ -f "$fls" ] && python3 -c 'import re,sys
+got=set(re.findall(r"tc-component-(\d+)-(\d+)\.pdf", open(sys.argv[1]).read()))
+want={(str(c),str(s)) for c in (1,2) for s in (1,2,3)}
+assert want<=got, sorted(got)' "$fls"; then ok "two components on a slide keep their own stills on every step"
+else bad "two components on a slide keep their own stills on every step"; grep -o 'tc-component-[0-9]*-[0-9]*' "$fls" 2>/dev/null | sort -u | tr '\n' ' '; echo; fi
 # a backdrop component (behind): see-through pages, the component first in its slide
 sh "$root/tools/texcast" -H -o "$tmp/B" "$root/examples/backdrop/backdrop.tex" >"$tmp/log-B.txt" 2>&1 || { cat "$tmp/log-B.txt"; exit 1; }
 B=$tmp/B/backdrop.html

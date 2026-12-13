@@ -66,7 +66,7 @@
 %   any \tcPut key      where to put it (in=, align=, col=, ..)
 % Addresses are written as they are: use plain URL characters (no #, %, & or quotes;
 % a query such as ?preset=2 works).
-\newcounter{texcastembed}
+\texcast@idcounter{texcastembed}
 \pgfkeys{/texcast/embed/.is family,/texcast/embed/.cd,
   url/.store in=\texcast@e@url, link/.store in=\texcast@e@link, from/.store in=\texcast@e@from,
   title/.store in=\texcast@e@title, id/.store in=\texcast@e@id,
@@ -82,8 +82,8 @@
   \pgfkeys{/texcast/embed/.cd,#1}%
   \ifx\texcast@e@url\@empty\PackageError{texcast}{\string\tcEmbed\space needs url=}{Give the address of the page to embed.}\fi
   \ifx\texcast@e@link\@empty\let\texcast@e@link\texcast@e@url\fi
-  \texcast@iffirststep{\stepcounter{texcastembed}}%
-  \ifx\texcast@e@id\@empty\edef\texcast@e@id{tc-embed-\arabic{texcastembed}}\fi
+  \texcast@nextid{texcastembed}%
+  \ifx\texcast@e@id\@empty\edef\texcast@e@id{tc-embed-\texcast@idnum}\fi
   \edef\texcast@tmpa{\noexpand\tcPut[\unexpanded\expandafter{\texcast@m@put},id=\texcast@e@id
     \ifnum\texcast@e@from>1 ,from=\texcast@e@from\fi]}%
   \texcast@tmpa{\texcast@embedlink{#2}}%
