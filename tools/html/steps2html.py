@@ -148,7 +148,9 @@ def pdf_links(pdf, pages, decks=()):
     for n, page in enumerate(reader.pages, 1):
         box = [float(v) for v in page.mediabox]
         W, H = box[2] - box[0], box[3] - box[1]
-        for a in page.get('/Annots') or []:
+        annots = page.get('/Annots')
+        annots = annots.get_object() if hasattr(annots, 'get_object') else annots   # older pypdf
+        for a in annots or []:
             a = a.get_object()
             if a.get('/Subtype') != '/Link' or '/Rect' not in a:
                 continue
