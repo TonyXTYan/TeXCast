@@ -1,0 +1,18 @@
+% A made-up sample deck: why the sky is blue. Build with ../../tools/texcast build deck.tex
+% Every slide lives in slides/<name>.tex; the order, numbers and parts come from here.
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\tcDefineRole{Sun}{B87900}
+\tcDefineRole{Sky}{1F5FBF}
+\tcDeckParts{Question,Scattering,Answer}
+\begin{document}
+\Slide{title}
+\Part{Question}
+\Slide{why-blue}
+\Part{Scattering}
+\Slide{rayleigh}
+\Part{Answer}
+\Slide{summary}
+\Backup
+\Slide{sunset}
+\end{document}

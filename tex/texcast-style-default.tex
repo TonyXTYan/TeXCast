@@ -1,0 +1,59 @@
+%% texcast-style-default.tex
+%% The default TeXCast style: neutral colours, type sizes and the slide furniture.
+%% A style changes colours, type and decoration; it never changes geometry, so content
+%% placed on the canvas stays where it is under every style.
+%% Copyright (C) 2026 TonyXTYan and the TeXCast contributors
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   https://www.latex-project.org/lppl.txt
+%% and version 1.3c or later is part of all distributions of LaTeX
+%% version 2008 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is TonyXTYan.
+%%
+%% This work consists of the files listed in MANIFEST.md.
+% ---------------------------------------------------------------- colours
+\definecolor{tcCanvas}{HTML}{FFFFFF}   % slide background
+\definecolor{tcInk}{HTML}{13232C}      % text and main lines
+\definecolor{tcMuted}{HTML}{51646E}    % secondary text (4.5:1 on tcCanvas)
+\definecolor{tcRule}{HTML}{C3CDD2}     % hairlines, axes
+\definecolor{tcPale}{HTML}{E9EEF1}     % quiet fill
+\definecolor{tcPanel}{HTML}{F4F7F8}    % boxes and backdrop panels
+\definecolor{tcAccent}{HTML}{13232C}   % chrome only: the current part. Carries no meaning.
+\definecolor{tcKey}{HTML}{FFF0BF}      % highlight and takeaway fill
+\definecolor{tcKeyLine}{HTML}{51646E}
+% ---------------------------------------------------------------- type (the canvas is 160 mm
+% wide, so 8.8 pt here is about 18 pt on a 13.3 inch screen)
+\providecommand\tcTitleFont{\fontsize{16.5}{19}\selectfont\bfseries}
+\providecommand\tcBodyFont{\fontsize{8.8}{10.9}\selectfont}
+\providecommand\tcSmallFont{\fontsize{7}{8.6}\selectfont}
+\providecommand\tcMetaFont{\fontsize{5.6}{6.6}\selectfont}
+\providecommand\tcCreditFont{\fontsize{6.1}{7.4}\selectfont}
+% ---------------------------------------------------------------- furniture
+\providecommand\tcStyleBackdrop{}
+% #1 title, #2 credit, #3 slide and step label
+\providecommand\tcStyleHead[3]{%
+  \node[anchor=south west,text=tcInk,font=\tcTitleFont] at (tc-title.south west) {#1};
+  \draw[tcRule,line width=.4pt] (tc-foot.north west)--(tc-foot.north east);
+  \node[anchor=base west,text=tcMuted,font=\tcCreditFont] at ($(tc-foot.west)+(0,1)$) {#2};
+  \node[anchor=base east,text=tcMuted,font=\tcCreditFont] at ($(tc-foot.east)+(0,1)$) {#3};}
+% #1 part strip, #2 status badge
+\providecommand\tcStyleMeta[2]{%
+  \node[anchor=west,font=\tcMetaFont] at (tc-meta.west) {#1};
+  \node[anchor=east,font=\tcMetaFont] at (tc-meta.east) {#2};}
+\providecommand\tcStylePart[1]{\textcolor{tcMuted}{#1}}
+\providecommand\tcStylePartNow[1]{\textcolor{tcAccent}{\bfseries #1}}
+\providecommand\tcStylePartSep{\quad}
+% a takeaway box: \tcTakeaway{text}
+\providecommand\tcTakeaway[1]{{\fboxsep=1.6mm\fcolorbox{tcKeyLine}{tcKey}{\parbox{\dimexpr\linewidth-3.2mm-.8pt\relax}{\raggedright\bfseries #1}}}}
+% beamer: no navigation symbols, the style's background
+\iftexcast@beamer
+  \setbeamertemplate{navigation symbols}{}
+  \setbeamercolor{background canvas}{bg=tcCanvas}
+  \setbeamercolor{normal text}{fg=tcInk}
+\fi
+\endinput

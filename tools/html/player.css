@@ -1,0 +1,9 @@
+/* TeXCast player. LPPL 1.3c or later (see LICENSE). */
+html,body{margin:0;height:100%;background:#111;}
+#deck{position:relative;width:100vw;height:100vh;overflow:hidden;}
+.slide{position:absolute;inset:0;margin:auto;aspect-ratio:16/9;max-width:100vw;max-height:100vh;
+  opacity:0;transition:opacity .35s ease;pointer-events:none;background:#fff;}
+.slide.on{opacity:1;pointer-events:auto;}
+.step{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease;}
+.step.on{opacity:1;}
+@media (prefers-reduced-motion:reduce){.slide,.step{transition:none;}}

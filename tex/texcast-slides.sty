@@ -1,0 +1,117 @@
+%% texcast-slides.sty
+%% TeXCast slides: a deck made of named slide files, slide numbers and cross-references
+%% that come from the order of the deck, talk parts, and the tcslide environment.
+%% Copyright (C) 2026 TonyXTYan and the TeXCast contributors
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   https://www.latex-project.org/lppl.txt
+%% and version 1.3c or later is part of all distributions of LaTeX
+%% version 2008 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is TonyXTYan.
+%%
+%% This work consists of the files listed in MANIFEST.md.
+\NeedsTeXFormat{LaTeX2e}[2022-11-01]
+\DeclareCurrentRelease{}{2026-12-13}
+\ProvidesPackage{texcast-slides}[2026-12-13 v0.1.0 TeXCast slides]
+%
+% ---------------------------------------------------------------- the deck
+% A deck file lists slides in order; each slide is its own file, so one slide can serve
+% several decks (a short talk, a long one, a handout) and its number is never typed.
+%   \tcDeckParts{Intro,Method,Results}   the parts of the talk, shown in the top strip
+%   \tcPart{Method}                      the slides that follow belong to this part
+%   \tcSlide{name}                       the next slide: <slides-dir>/<name>.tex
+%   \tcBackup                            from here slides are numbered B1, B2, ..
+%   \tcSlideRef{name}                    the number of a slide (from the .aux file)
+\newcounter{texcastslide}
+\def\tcSlideName{}\def\tcSlideNumber{}
+\def\texcast@prefix{}\def\texcast@parts{}\def\texcast@nowpart{0}\def\texcast@nowpartname{}
+\def\texcast@pendingname{}
+\newif\iftexcast@backup
+\newcommand\tcDeckParts[1]{\gdef\texcast@parts{#1}}
+\newcommand\tcPart[1]{\gdef\texcast@nowpartname{#1}\gdef\texcast@nowpart{0}%
+  \begingroup\count@=0 \def\texcast@tmpa{#1}%
+  \@for\texcast@p:=\texcast@parts\do{\advance\count@ 1 \ifx\texcast@p\texcast@tmpa\xdef\texcast@nowpart{\the\count@}\fi}%
+  \endgroup
+  \ifnum\texcast@nowpart=0 \texcast@log{ref}{part "#1" is not in \string\tcDeckParts}\fi}
+\newcommand\tcBackup{\setcounter{texcastslide}{0}\gdef\texcast@prefix{B}\gdef\texcast@nowpart{0}%
+  \gdef\texcast@nowpartname{Backup}\global\texcast@backuptrue}
+\newcommand\tcSlide[1]{\gdef\texcast@pendingname{#1}\input{\texcast@slidesdir/#1}}
+\newcommand\texcast@slideis[2]{\expandafter\gdef\csname texcast@slideno@#1\endcsname{#2}}
+\newcommand\tcSlideRef[1]{\@ifundefined{texcast@slideno@#1}{??\texcast@log{ref}{no slide called #1}}{\csname texcast@slideno@#1\endcsname}}
+% partial builds: latexmk -usepretex='\def\TeXCastOnly{slide-a,slide-b}'
+\AddToHook{begindocument/end}{\iftexcast@beamer\ifdefined\TeXCastOnly
+  \expandafter\includeonlyframes\expandafter{\TeXCastOnly}\fi\fi}
+%
+% ---------------------------------------------------------------- one slide
+% \begin{tcslide}[keys]{Title} .. \end{tcslide}
+%   steps=<n>          number of build steps (default 1)
+%   layout=split|full|plain   split: figure left, column right (default); full: no column;
+%                      plain: no title, footer or top strip (a cover, a full-bleed image)
+%   credit={..}        the source line in the footer
+%   status=measured|analysis|model|proposed|none   how firm the slide's content is,
+%                      shown top right; status-text={..} says it in words
+%   name=<name>        the slide's name (default: the name given to \tcSlide, else slide-<n>)
+% Under beamer this is one frame with <steps> pages; in print it is the final state,
+% drawn as a box as wide as the line.
+\pgfkeys{/texcast/slide/.is family,/texcast/slide/.cd,
+  steps/.store in=\texcast@s@steps, layout/.store in=\texcast@s@layout,
+  credit/.store in=\texcast@s@credit, status/.store in=\texcast@s@status,
+  status-text/.store in=\texcast@s@statustext, name/.store in=\texcast@s@name}
+\NewDocumentEnvironment{tcslide}{O{} m +b}{%
+  \def\texcast@s@steps{1}\def\texcast@s@layout{split}\def\texcast@s@credit{}%
+  \def\texcast@s@status{none}\def\texcast@s@statustext{}\let\texcast@s@name\texcast@pendingname
+  \pgfkeys{/texcast/slide/.cd,#1}%
+  \texcast@slidestart
+  \def\tcSlideTitle{#2}%
+  \let\texcast@canvashook\texcast@slidecanvas
+  \gdef\texcast@pendingname{}%
+  \iftexcast@beamer\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+  {\edef\texcast@tmpa{\noexpand\begin{frame}<1-\texcast@s@steps|handout:1>[plain,label=\tcSlideName]}%
+   \texcast@tmpa\begin{tccanvas}#3\end{tccanvas}\end{frame}}%
+  {\begin{tccanvas}#3\end{tccanvas}}}{}
+\newcommand\texcast@slidestart{%
+  \stepcounter{texcastslide}%
+  \xdef\tcSlideNumber{\texcast@prefix\thetexcastslide}%
+  \ifx\texcast@s@name\@empty\xdef\tcSlideName{slide-\tcSlideNumber}\else\xdef\tcSlideName{\texcast@s@name}\fi
+  \immediate\write\@auxout{\string\texcast@slideis{\tcSlideName}{\tcSlideNumber}}%
+  \texcast@writenow{{"slide":"\texcast@str\tcSlideName","number":"\tcSlideNumber","steps":\texcast@s@steps,%
+    "layout":"\texcast@s@layout","status":"\texcast@s@status","part":"\texcast@str\texcast@nowpartname"}}}
+% drawn first on every page of a slide
+\newcommand\texcast@slidecanvas{%
+  \iftexcast@beamer\edef\texcast@tmpa{\noexpand\texcast@writeatshipout{{"page":\noexpand\thepage,%
+    "slide":"\tcSlideName","step":\tcThisStep}}}\texcast@tmpa\fi
+  \tcStyleBackdrop
+  \def\texcast@tmpa{plain}\ifx\texcast@s@layout\texcast@tmpa\else
+    \texcast@measure{\tcTitleFont\tcSlideTitle}%
+    \expandafter\expandafter\expandafter\texcast@getregion\csname texcast@region@title\endcsname
+    \texcast@fit{title}{\wd\texcast@measurebox}{\dimexpr\texcast@xb mm-\texcast@xa mm\relax}%
+    \tcStyleHead{\tcSlideTitle}{\texcast@s@credit}{\tcStepLabel}%
+    \tcStyleMeta{\tcPartStrip}{\tcStatusBadge}%
+  \fi}
+% "Slide 4 · Step 2 of 3" (the step only in slides mode, and only when there are steps)
+\newcommand\tcStepLabel{Slide \tcSlideNumber\tcIfMode{slides}{\ifnum\texcast@s@steps>1 \ \textperiodcentered\ Step \tcThisStep\ of \texcast@s@steps\fi}{}}
+% the parts of the talk, the current one marked
+\newcommand\tcPartStrip{\begingroup\count@=0
+  \@for\texcast@p:=\texcast@parts\do{\advance\count@ 1 \ifnum\count@>1 \tcStylePartSep\fi
+    \ifnum\count@=\texcast@nowpart\relax\tcStylePartNow{\texcast@p}\else\tcStylePart{\texcast@p}\fi}%
+  \iftexcast@backup\tcStylePartSep\tcStylePartNow{Backup}\fi\endgroup}
+% how firm the content is: the fuller the disc, the firmer the ground. Shape and word carry it.
+\newcommand\tcStatusIcon[1]{\begin{tikzpicture}[baseline=-.62mm,x=1mm,y=1mm]\csname texcast@status@#1\endcsname\end{tikzpicture}}
+\newcommand\texcast@status@measured{\fill[tcInk] (0,0) circle (.75);}
+\newcommand\texcast@status@analysis{\draw[tcInk,line width=.5pt] (0,0) circle (.7);\fill[tcInk] (0,-.7) arc[start angle=-90,end angle=90,radius=.7]--cycle;}
+\newcommand\texcast@status@model{\draw[tcInk,line width=.6pt] (0,0) circle (.7);}
+\newcommand\texcast@status@proposed{\draw[tcInk,line width=.6pt,dash pattern=on .7pt off .8pt] (0,0) circle (.7);}
+\newcommand\texcast@status@none{}
+\newcommand\tcStatusBadge{\def\texcast@tmpa{none}\ifx\texcast@s@status\texcast@tmpa\else
+  \tcStatusIcon{\texcast@s@status}\hspace{1mm}\textcolor{tcMuted}{\texcast@s@statustext}\fi}
+%
+\texcast@addshort\Slide\tcSlide
+\texcast@addshort\Part\tcPart
+\texcast@addshort\Backup\tcBackup
+\texcast@addshort\SlideRef\tcSlideRef
+\endinput

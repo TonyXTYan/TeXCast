@@ -1,0 +1,117 @@
+%% texcast-core.sty
+%% TeXCast core: output mode, shared configuration, ids, the build manifest,
+%% fit checks and colour roles. Loaded by texcast.sty; not meant to be loaded alone.
+%% Copyright (C) 2026 TonyXTYan and the TeXCast contributors
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   https://www.latex-project.org/lppl.txt
+%% and version 1.3c or later is part of all distributions of LaTeX
+%% version 2008 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is TonyXTYan.
+%%
+%% This work consists of the files listed in MANIFEST.md.
+\NeedsTeXFormat{LaTeX2e}[2022-11-01]
+\DeclareCurrentRelease{}{2026-12-13}
+\ProvidesPackage{texcast-core}[2026-12-13 v0.1.0 TeXCast core]
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+%
+% ---------------------------------------------------------------- output mode
+% Three modes. slides: every build step is a PDF page (beamer). handout: one page per
+% slide, in its final state (beamer, handout option). print: any other class; slides are
+% drawn in their final state wherever they appear (an article, a thesis, REVTeX).
+\newif\iftexcast@beamer
+\@ifclassloaded{beamer}{\texcast@beamertrue}{}
+\def\texcast@tmp{auto}
+\ifx\texcast@mode\texcast@tmp
+  \iftexcast@beamer
+    \@ifclasswith{beamer}{handout}{\def\texcast@mode{handout}}{\def\texcast@mode{slides}}
+  \else
+    \def\texcast@mode{print}
+  \fi
+\fi
+\iftexcast@beamer\else
+  \def\texcast@tmp{print}
+  \ifx\texcast@mode\texcast@tmp\else
+    \PackageWarningNoLine{texcast}{Mode `\texcast@mode' needs the beamer class; using print}
+    \def\texcast@mode{print}
+  \fi
+\fi
+\newcommand\TeXCastModeName{\texcast@mode}
+% \tcIfMode{mode}{true}{false}
+\newcommand\tcIfMode[3]{\def\texcast@tmpa{#1}%
+  \ifx\texcast@tmpa\texcast@mode\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi{#2}{#3}}
+% true when build steps exist (slides or handout under beamer)
+\newcommand\texcast@ifsteps[2]{\iftexcast@beamer#1\else#2\fi}
+%
+% ---------------------------------------------------------------- logging
+% Every line TeXCast writes to the log starts with "TeXCast <kind>:" so tools can grep it.
+\newcommand\texcast@log[2]{\typeout{TeXCast #1: #2}}
+%
+% ---------------------------------------------------------------- manifest
+% <jobname>.texcast.jsonl: one JSON object per line, read by the HTML and animation tools.
+%   {"texcast":..}                          header: version and mode
+%   {"page":n,"slide":name,"step":k}        which slide and step each PDF page shows
+%   {"slide":name,"number":..,"steps":n,..} each slide, once
+%   {"anim":id,"slide":name,"preset":..}    each animated object that has an id, once
+% Strings are written \detokenize'd; names should be plain (letters, digits, - and _).
+\newwrite\texcast@manifest
+\newif\iftexcast@manifestopen
+\AddToHook{begindocument/end}{%
+  \immediate\openout\texcast@manifest=\jobname.texcast.jsonl\relax
+  \global\texcast@manifestopentrue
+  \texcast@writenow{{"texcast":"\texcast@version","mode":"\texcast@mode","job":"\jobname"}}}
+\newif\iftexcast@measuring
+\newcommand\texcast@writenow[1]{\iftexcast@measuring\else\iftexcast@manifestopen\immediate\write\texcast@manifest{#1}\fi\fi}
+% written at shipout, so \thepage is the page the line sits on
+\newcommand\texcast@writeatshipout[1]{\iftexcast@manifestopen\write\texcast@manifest{#1}\fi}
+\newcommand\texcast@str[1]{\detokenize\expandafter{#1}}
+%
+% ---------------------------------------------------------------- first pass of a frame
+% beamer typesets a frame once per step. Records that belong to the frame, not the step,
+% are written on its first step only.
+\newcommand\texcast@iffirststep[1]{\iftexcast@beamer
+  \ifnum\beamer@slideinframe=1 #1\fi\else#1\fi}
+% the current build step: 1, 2, .. on slides; 99 (everything) in handout and print
+\def\texcast@tmp{handout}
+\ifx\texcast@mode\texcast@tmp\def\tcThisStep{99}
+\else\iftexcast@beamer\def\tcThisStep{\the\beamer@slideinframe}\else\def\tcThisStep{99}\fi\fi
+%
+% ---------------------------------------------------------------- fit checks
+% \texcast@fit{what}{needed}{limit}: logs "TeXCast fit: slide <n> (<name>) <what> needs X mm, limit Y mm"
+\newsavebox\texcast@measurebox
+\newcommand\texcast@measure[1]{\begin{pgfinterruptpicture}\texcast@measuringtrue
+  \global\setbox\texcast@measurebox\hbox{#1}\end{pgfinterruptpicture}}
+\newcommand\texcast@mm[1]{\strip@pt\dimexpr(#1)*100/285\relax}
+\newcommand\texcast@fit[3]{\ifdim#2>#3\relax
+  \texcast@log{fit}{slide \tcSlideNumber\space(\tcSlideName) page \the\c@page: #1 needs \texcast@mm{#2} mm, limit \texcast@mm{#3} mm}\fi}
+%
+% ---------------------------------------------------------------- colour roles
+% A role is a meaning that a colour carries through a whole document ("measured",
+% "alternative 1", "the reader's choice"). \tcDefineRole{Name}{HTML} defines the colours
+% tcName, tcNameInk (text, darker) and tcNameFill (pale area). A style may define
+% the Ink and Fill colours first; they are then kept.
+\newcommand\tcDefineRole[2]{%
+  \definecolor{tc#1}{HTML}{#2}%
+  \@ifundefined{\string\color@tc#1Ink}{\colorlet{tc#1Ink}{tc#1!85!black}}{}%
+  \@ifundefined{\string\color@tc#1Fill}{\colorlet{tc#1Fill}{tc#1!14!white}}{}%
+  \ifx\texcast@roles\@empty\xdef\texcast@roles{#1}\else\xdef\texcast@roles{\texcast@roles,#1}\fi}
+\let\texcast@roles\@empty
+% \tcRole{Name}{text}: text in the role's colour. A style may redefine \tcStyleRole.
+\newcommand\tcRole[2]{\tcStyleRole{#1}{#2}}
+\providecommand\tcStyleRole[2]{\textcolor{tc#1Ink}{\bfseries #2}}
+%
+% ---------------------------------------------------------------- short names
+% Option short=true defines short names for the commands people type most, but only
+% where the name is still free, so it cannot break a class or another package.
+\newcommand\texcast@short[2]{\ifdefined#1\PackageInfo{texcast}{\string#1 is taken; use \string#2}\else\let#1#2\fi}
+\newcommand\texcast@shortlist{}
+\newcommand\texcast@addshort[2]{\g@addto@macro\texcast@shortlist{\texcast@short#1#2}}
+\newcommand\texcast@defineshortnames{\texcast@shortlist}
+\endinput

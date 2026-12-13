@@ -1,0 +1,11 @@
+\begin{tcslide}[steps=2,layout=full,credit={Textbook result},status=analysis,status-text={textbook}]{Short waves scatter more}
+  \Put[in=body,col=1/2,align=north west,width=full,id=law]{Scattered power grows as $1/\lambda^4$, so blue light
+    (short $\lambda$) scatters about five times more than red.}
+  \Put[in=body,col=2/2,align=center]{%
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \draw[tcRule,->] (0,0)--(55,0) node[below left,text=tcMuted,font=\tcSmallFont] {$\lambda$};
+      \draw[tcRule,->] (0,0)--(0,35);
+      \draw[tcSky,line width=1.2pt,domain=12:55,samples=60,tc from=2] plot (\x,{35*(12/\x)^4});
+    \end{tikzpicture}}
+  \Put[below=law,gap=6,from=2,preset=highlight,until=2]{\tcSmallFont The curve: $1/\lambda^4$ from 400 to 700\,nm.}
+\end{tcslide}

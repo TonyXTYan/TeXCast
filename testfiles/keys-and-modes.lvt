@@ -1,0 +1,17 @@
+% Mode resolution, roles and the anchor parser outside Beamer (print mode).
+\input regression-test.tex\relax
+\documentclass{article}
+\usepackage[short]{texcast}
+\tcDefineRole{Sun}{B87900}
+\makeatletter
+\begin{document}
+\START
+\TEST{mode}{\TYPE{mode=\TeXCastModeName}}
+\TEST{step}{\TYPE{step=\tcThisStep}}
+\TEST{ifmode}{\tcIfMode{print}{\def\a{print-yes}}{\def\a{print-no}}\tcIfMode{slides}{\def\b{slides-yes}}{\def\b{slides-no}}\TYPE{\a\space\b}}
+\TEST{shortnames}{\TYPE{\ifdefined\Put Put-defined\else Put-missing\fi}}
+\TEST{region}{%
+  \expandafter\expandafter\expandafter\texcast@getregion\csname texcast@region@column\endcsname
+  \TYPE{column=\texcast@xa,\texcast@ya,\texcast@xb,\texcast@yb}}
+\TEST{role}{\TYPE{\ifcsname\string\color@tcSunInk\endcsname role-ok\else role-missing\fi}}
+\END

@@ -1,0 +1,17 @@
+# build outputs
+build/
+*.aux
+*.log
+*.nav
+*.snm
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.texcast.jsonl
+*.latexml.log
+examples/**/*.pdf
+examples/**/*.html
+# l3build
+/build/

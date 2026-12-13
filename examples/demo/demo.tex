@@ -1,0 +1,20 @@
+% The TeXCast demo: one slide, one animation.
+%   latexmk -lualatex demo.tex            slides: one PDF page per step
+%   latexmk -lualatex -usepretex='\PassOptionsToClass{handout}{beamer}' demo.tex   handout
+\documentclass[aspectratio=169]{beamer}
+\usepackage{texcast}
+\begin{document}
+\begin{tcslide}[steps=3,credit={TeXCast demo}]{One source, three steps}
+  \tcPut[in=figure,align=center]{%
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \draw[tcRule] (0,0) rectangle (60,40);
+      \fill[tcInk] (10,20) circle (3);
+      \fill[tcInk,tc from=2] (30,20) circle (3);
+      \fill[tcInk,tc from=3] (50,20) circle (3);
+    \end{tikzpicture}}
+  \tcColumn{%
+    \tcAnim[id=first,preset=fade,until=3]{A dot.}\par\medskip
+    \tcAnim[from=2,id=second]{A second dot.}\par\medskip
+    \tcAnim[from=3,id=third,preset=highlight,until=3]{And a third.}}
+\end{tcslide}
+\end{document}

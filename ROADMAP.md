@@ -1,0 +1,44 @@
+# TeXCast roadmap
+
+A plan, not a promise. Versions follow the rules in [CONTRIBUTING.md](CONTRIBUTING.md):
+minor and patch releases never break existing documents.
+
+## v0.1: scaffold (current)
+
+- Repository, LPPL 1.3c licence, versioning rules and LaTeX release dates for rollback.
+- Regression tests (`l3build check`) and example builds (`tests/examples.sh`) on a made-up sample.
+- A tiny demo: one slide, one animation, to PDF and HTML.
+- Early drafts of the layout and animation interfaces, so the demo and sample talk work.
+
+## v0.2: layout
+
+- Grid, columns, and `align` / `width` keys, settled and documented.
+- Works on top of Beamer, `article` and REVTeX.
+
+## v0.3: animation and a real talk
+
+- Animation presets plus per-animation script overrides.
+- PDF through LuaLaTeX as the reference output.
+- First real talk deck built with TeXCast.
+
+## v0.4: HTML
+
+- HTML through latexml-oxide, with a binding that reads the same shared configuration.
+- Tests that build every sample both ways (PDF and HTML).
+- Alt text for figures and slides.
+
+## v0.5: fast feedback
+
+- Watch mode with a browser preview.
+- Click a slide to jump to its source.
+- Compile caching so one changed slide rebuilds quickly.
+
+## v1.0: stable
+
+- Stable public interface.
+- Thesis support, including a lean book class in the spirit of kaobook.
+
+## Later, maybe
+
+- AI-ready output: source LaTeX kept with each equation, figure descriptions for agents.
+- Click-to-edit, or a small desktop editor.

@@ -1,0 +1,12 @@
+\begin{tcslide}[steps=3,credit={Sample text},status=measured,status-text={everyday observation}]{What we see}
+  % three equal cells across the figure region, aligned rather than placed by offsets
+  \Put[in=figure,col=1/3,align=center,id=noon]{\tikz\fill[tcSky] (0,0) circle (6mm);}
+  \Put[in=figure,col=2/3,align=center,from=2,id=dusk]{\tikz\fill[tcSun] (0,0) circle (6mm);}
+  \Put[in=figure,col=3/3,align=center,from=3]{\tikz\fill[tcInk] (0,0) circle (6mm);}
+  \Put[below=noon,gap=3]{\tcSmallFont noon}
+  \Put[below=dusk,gap=3,from=2]{\tcSmallFont sunset}
+  \Column{%
+    \Anim[id=noon-text]{At noon the sky is \tcRole{Sky}{blue}.}\par\medskip
+    \Anim[from=2,id=dusk-text]{At sunset it turns \tcRole{Sun}{orange}.}\par\medskip
+    \Anim[from=3,id=night-text]{At night it is dark.}}
+\end{tcslide}

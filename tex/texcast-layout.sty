@@ -1,0 +1,171 @@
+%% texcast-layout.sty
+%% TeXCast layout: a fixed canvas, named regions, a grid, and placement by alignment
+%% (\tcPut[in=figure, align=north west] ..) rather than by raw offsets.
+%% Copyright (C) 2026 TonyXTYan and the TeXCast contributors
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   https://www.latex-project.org/lppl.txt
+%% and version 1.3c or later is part of all distributions of LaTeX
+%% version 2008 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is TonyXTYan.
+%%
+%% This work consists of the files listed in MANIFEST.md.
+\NeedsTeXFormat{LaTeX2e}[2022-11-01]
+\DeclareCurrentRelease{}{2026-12-13}
+\ProvidesPackage{texcast-layout}[2026-12-13 v0.1.0 TeXCast layout]
+%
+% ---------------------------------------------------------------- canvas
+% Every slide is a fixed canvas, in millimetres, origin bottom left. Content never moves
+% between styles, because a style changes colours and type, not geometry.
+\newcommand\tcCanvasWidth{160}
+\newcommand\tcCanvasHeight{90}
+% Regions: \tcDefineRegion{name}{x0}{y0}{x1}{y1} (mm). Inside a canvas each region is a
+% TikZ node called tc-<name>, so (tc-figure.north west) and the like can be used directly.
+\let\texcast@regionlist\@empty
+\newcommand\tcDefineRegion[5]{%
+  \@ifundefined{texcast@region@#1}{%
+    \ifx\texcast@regionlist\@empty\xdef\texcast@regionlist{#1}\else\xdef\texcast@regionlist{\texcast@regionlist,#1}\fi}{}%
+  \expandafter\gdef\csname texcast@region@#1\endcsname{{#2}{#3}{#4}{#5}}}
+\newcommand\texcast@regionnode[5]{% name x0 y0 x1 y1
+  \path (#2,#3) coordinate (tc-#1-sw) (#4,#5) coordinate (tc-#1-ne);
+  \node[inner sep=0pt,outer sep=0pt,minimum width=#4mm-#2mm,minimum height=#5mm-#3mm,anchor=south west]
+    (tc-#1) at (#2,#3) {};}
+\newcommand\texcast@makeregions{\@for\texcast@r:=\texcast@regionlist\do{%
+  \edef\texcast@tmpa{\noexpand\texcast@regionnode{\texcast@r}\@nameuse{texcast@region@\texcast@r}}\texcast@tmpa}}
+% Default regions (a style may redefine any of them):
+%   meta   top strip (where we are, how firm it is)     title  slide title
+%   body   everything between title and footer          figure left part of a split slide
+%   column right-hand column of a split slide            foot   footer (credit, slide number)
+\tcDefineRegion{meta}{9}{84}{151}{89}
+\tcDefineRegion{title}{9}{77.5}{151}{84}
+\tcDefineRegion{body}{9}{10}{151}{75.2}
+\tcDefineRegion{figure}{9}{10}{100}{75.2}
+\tcDefineRegion{column}{104}{10}{151.5}{75.2}
+\tcDefineRegion{foot}{9}{2}{151}{8.6}
+%
+% \begin{tccanvas} .. \end{tccanvas}: a canvas. Under beamer it covers the page; in print it
+% is a box as wide as the line, showing the slide in its final state.
+\newif\iftexcast@framecanvas
+\tikzset{texcast canvas/.style={x=1mm,y=1mm,every node/.append style={inner sep=0pt}}}
+\NewDocumentEnvironment{tccanvas}{+b}{%
+  \iftexcast@beamer\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+  {\begin{tikzpicture}[remember picture,overlay,texcast canvas,shift={(current page.south west)}]
+     \texcast@makeregions\texcast@canvashook #1%
+   \end{tikzpicture}}%
+  {\par\noindent\resizebox{\linewidth}{!}{\begin{tikzpicture}[texcast canvas]
+     \useasboundingbox (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);
+     \fill[tcCanvas] (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);
+     \texcast@makeregions\texcast@canvashook #1%
+     \draw[tcRule,line width=.4pt] (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);
+   \end{tikzpicture}}\par}}{}
+\let\texcast@canvashook\@empty
+%
+% ---------------------------------------------------------------- placement
+% \tcPut[keys]{content}: put content in a region, by alignment.
+%   in=<region>        region to place in (default body)
+%   align=<anchor>     north west (default), north, north east, west, center, east,
+%                      south west, south, south east: the content's anchor goes on the
+%                      same anchor of the region (or grid cell)
+%   col=<i>/<n>        use column i of an n-column grid over the region; span=<k> columns;
+%                      gutter=<mm> between columns (default 4)
+%   width=<mm>|full    wrap text to this width (full: the region's or cell's width)
+%   below=<id>, above=<id>, left=<id>, right=<id>   place next to an earlier \tcPut,
+%                      keeping the vertical or horizontal part of align; gap=<mm> (default 2)
+%   id=<name>          name it (a TikZ node), for below= and friends and for the manifest
+%   from=, until=, preset=, script=   animate it (texcast-anim.sty)
+%   node=<tikz options> anything else for the node
+\def\texcast@anchorparts#1{% sets \texcast@v (north|south|) and \texcast@h (west|east|)
+  \def\texcast@v{}\def\texcast@h{}%
+  \edef\texcast@tmpa{#1\space}%
+  \expandafter\texcast@anchorword\texcast@tmpa\@nil}
+\def\texcast@anchorword#1 #2\@nil{\texcast@oneword{#1}\def\texcast@rest{#2}%
+  \ifx\texcast@rest\@empty\else\texcast@anchorword#2\@nil\fi}
+\def\texcast@oneword#1{\def\texcast@w{#1}%
+  \def\texcast@x{north}\ifx\texcast@w\texcast@x\def\texcast@v{north}\fi
+  \def\texcast@x{south}\ifx\texcast@w\texcast@x\def\texcast@v{south}\fi
+  \def\texcast@x{west}\ifx\texcast@w\texcast@x\def\texcast@h{west}\fi
+  \def\texcast@x{east}\ifx\texcast@w\texcast@x\def\texcast@h{east}\fi}
+\def\texcast@join#1#2{\ifx#1\@empty\ifx#2\@empty center\else#2\fi\else#1\ifx#2\@empty\else\space#2\fi\fi}
+\pgfkeys{/texcast/put/.is family,/texcast/put/.cd,
+  in/.store in=\texcast@p@in, align/.store in=\texcast@p@align, width/.store in=\texcast@p@width,
+  id/.store in=\texcast@p@id, gap/.store in=\texcast@p@gap, gutter/.store in=\texcast@p@gutter,
+  span/.store in=\texcast@p@span, node/.store in=\texcast@p@node,
+  col/.code args={#1/#2}{\def\texcast@p@col{#1}\def\texcast@p@cols{#2}},
+  below/.code={\def\texcast@p@rel{below}\def\texcast@p@ref{#1}},
+  above/.code={\def\texcast@p@rel{above}\def\texcast@p@ref{#1}},
+  left/.code={\def\texcast@p@rel{left}\def\texcast@p@ref{#1}},
+  right/.code={\def\texcast@p@rel{right}\def\texcast@p@ref{#1}},
+  from/.code={\def\texcast@p@anim{1}\edef\texcast@p@animkeys{\texcast@p@animkeys,from=#1}},
+  until/.code={\def\texcast@p@anim{1}\edef\texcast@p@animkeys{\texcast@p@animkeys,until=#1}},
+  preset/.code={\def\texcast@p@anim{1}\edef\texcast@p@animkeys{\texcast@p@animkeys,preset=#1}},
+  script/.code={\edef\texcast@p@animkeys{\texcast@p@animkeys,script=#1}},
+}
+\newcommand\texcast@putdefaults{\def\texcast@p@in{body}\def\texcast@p@align{north west}%
+  \def\texcast@p@width{}\def\texcast@p@id{}\def\texcast@p@gap{2}\def\texcast@p@gutter{4}%
+  \def\texcast@p@span{1}\def\texcast@p@node{}\def\texcast@p@col{}\def\texcast@p@rel{}%
+  \def\texcast@p@anim{}\def\texcast@p@animkeys{}}
+\NewDocumentCommand\tcPut{O{} +m}{\begingroup\texcast@putdefaults\pgfkeys{/texcast/put/.cd,#1}%
+  \texcast@anchorparts{\texcast@p@align}%
+  % the target box: the region, or a grid cell in it
+  \expandafter\expandafter\expandafter\texcast@getregion\csname texcast@region@\texcast@p@in\endcsname
+  \ifx\texcast@p@col\@empty\else
+    \pgfmathsetmacro\texcast@cw{(\texcast@xb-\texcast@xa-(\texcast@p@cols-1)*\texcast@p@gutter)/\texcast@p@cols}%
+    \pgfmathsetmacro\texcast@xa{\texcast@xa+(\texcast@p@col-1)*(\texcast@cw+\texcast@p@gutter)}%
+    \pgfmathsetmacro\texcast@xb{\texcast@xa+\texcast@p@span*\texcast@cw+(\texcast@p@span-1)*\texcast@p@gutter}%
+  \fi
+  \def\texcast@tmpa{full}%
+  \ifx\texcast@p@width\texcast@tmpa\pgfmathsetmacro\texcast@p@width{\texcast@xb-\texcast@xa}\fi
+  \path (\texcast@xa,\texcast@ya) coordinate (tcbox-sw) (\texcast@xb,\texcast@yb) coordinate (tcbox-ne);
+  \node[inner sep=0pt,minimum width=\texcast@xb mm-\texcast@xa mm,minimum height=\texcast@yb mm-\texcast@ya mm,
+    anchor=south west] (tcbox) at (tcbox-sw) {};
+  % where the content's anchor goes
+  \edef\texcast@anchor{\texcast@join\texcast@v\texcast@h}%
+  \def\texcast@tmpa{below}\ifx\texcast@p@rel\texcast@tmpa
+    \edef\texcast@anchor{\texcast@join{north}\texcast@h}\edef\texcast@at{\texcast@p@ref.\texcast@join{south}\texcast@h}%
+    \edef\texcast@shift{0,-\texcast@p@gap}\fi
+  \def\texcast@tmpa{above}\ifx\texcast@p@rel\texcast@tmpa
+    \edef\texcast@anchor{\texcast@join{south}\texcast@h}\edef\texcast@at{\texcast@p@ref.\texcast@join{north}\texcast@h}%
+    \edef\texcast@shift{0,\texcast@p@gap}\fi
+  \def\texcast@tmpa{right}\ifx\texcast@p@rel\texcast@tmpa
+    \edef\texcast@anchor{\texcast@join\texcast@v{west}}\edef\texcast@at{\texcast@p@ref.\texcast@join\texcast@v{east}}%
+    \edef\texcast@shift{\texcast@p@gap,0}\fi
+  \def\texcast@tmpa{left}\ifx\texcast@p@rel\texcast@tmpa
+    \edef\texcast@anchor{\texcast@join\texcast@v{east}}\edef\texcast@at{\texcast@p@ref.\texcast@join\texcast@v{west}}%
+    \edef\texcast@shift{-\texcast@p@gap,0}\fi
+  \ifx\texcast@p@rel\@empty\edef\texcast@at{tcbox.\texcast@anchor}\def\texcast@shift{0,0}\fi
+  % text alignment follows the horizontal part of align
+  \def\texcast@talign{center}%
+  \def\texcast@tmpa{west}\ifx\texcast@h\texcast@tmpa\def\texcast@talign{flush left}\fi
+  \def\texcast@tmpa{east}\ifx\texcast@h\texcast@tmpa\def\texcast@talign{flush right}\fi
+  \ifx\texcast@p@width\@empty\def\texcast@wopt{}\else
+    \edef\texcast@wopt{text width=\texcast@p@width mm,align=\texcast@talign}\fi
+  \ifx\texcast@p@id\@empty\def\texcast@name{}\else\edef\texcast@name{(\texcast@p@id)}\fi
+  \ifx\texcast@p@anim\@empty\def\texcast@body{#2}\else
+    \edef\texcast@tmpa{\noexpand\tcAnim[id=\texcast@p@id\texcast@p@animkeys]}%
+    \expandafter\def\expandafter\texcast@body\expandafter{\texcast@tmpa{#2}}\fi
+  \edef\texcast@nodeopts{anchor=\texcast@anchor,inner sep=0pt,\texcast@wopt,font=\noexpand\tcBodyFont,text=tcInk,\texcast@p@node}%
+  \edef\texcast@tmpb{\noexpand\node[\unexpanded\expandafter{\texcast@nodeopts}] \texcast@name at ($(\texcast@at)+(\texcast@shift)$)}%
+  \texcast@tmpb{\texcast@body};%
+  \endgroup}
+\def\texcast@getregion#1#2#3#4{\def\texcast@xa{#1}\def\texcast@ya{#2}\def\texcast@xb{#3}\def\texcast@yb{#4}}
+%
+% ---------------------------------------------------------------- the right-hand column
+% \tcColumn{..}: one flowing block in the column region, with a fit check. Items hidden
+% by a later step keep their space, so nothing moves or collides between steps.
+\newcommand\tcColumn[1]{%
+  \expandafter\expandafter\expandafter\texcast@getregion\csname texcast@region@column\endcsname
+  \pgfmathsetmacro\texcast@cw{\texcast@xb-\texcast@xa}%
+  \pgfmathsetmacro\texcast@ch{\texcast@yb-\texcast@ya}%
+  \texcast@measure{\texcast@columnbox{#1}}%
+  \texcast@fit{column}{\dimexpr\ht\texcast@measurebox+\dp\texcast@measurebox\relax}{\texcast@ch mm}%
+  \node[anchor=north west,inner sep=0pt] at (tc-column.north west) {\texcast@columnbox{#1}};}
+\newcommand\texcast@columnbox[1]{\begin{minipage}[t]{\texcast@cw mm}\color{tcInk}\tcBodyFont\raggedright #1\end{minipage}}
+%
+\texcast@addshort\Put\tcPut
+\texcast@addshort\Column\tcColumn
+\endinput

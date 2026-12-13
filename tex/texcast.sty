@@ -1,0 +1,58 @@
+%% texcast.sty
+%% TeXCast: one LaTeX source to PDF, slides, HTML and animations.
+%% Copyright (C) 2026 TonyXTYan and the TeXCast contributors
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   https://www.latex-project.org/lppl.txt
+%% and version 1.3c or later is part of all distributions of LaTeX
+%% version 2008 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is TonyXTYan.
+%%
+%% This work consists of the files listed in MANIFEST.md.
+\NeedsTeXFormat{LaTeX2e}[2022-11-01]
+\DeclareCurrentRelease{}{2026-12-13}
+\ProvidesPackage{texcast}[2026-12-13 v0.1.0 One LaTeX source to PDF, slides, HTML and animations]
+%
+% Versioning (see CONTRIBUTING.md): semantic versions. A patch fixes bugs, a minor
+% release adds features, and neither may change how an existing document looks.
+% Only a major release may. Old releases stay loadable with LaTeX's rollback:
+%   \usepackage{texcast}[=2026-12-13]
+% Each release is recorded above with \DeclareRelease once it is superseded.
+%
+% Options (also settable later with \TeXCastSetup{..}):
+%   mode   = auto | slides | handout | print   (auto: slides under beamer, else print;
+%            handout when beamer was loaded with its handout option)
+%   style  = <name>   loads texcast-style-<name>.tex (default: default)
+%   short  = true | false   also define short names (\Slide, \Put, \From, ..) when free
+%   slides-dir = <folder>   where \tcSlide{name} finds <name>.tex (default: slides)
+%
+\def\texcast@version{0.1.0}
+\def\texcast@mode{auto}
+\def\texcast@style{default}
+\def\texcast@slidesdir{slides}
+\newif\iftexcast@short
+\DeclareKeys[texcast]{
+  mode.store = \texcast@mode,
+  style.store = \texcast@style,
+  style.usage = load,
+  short.if = texcast@short,
+  short.usage = load,
+  slides-dir.store = \texcast@slidesdir,
+}
+\ProcessKeyOptions[texcast]
+% A build script may set the mode from outside: latexmk -usepretex='\def\TeXCastMode{handout}'
+\ifdefined\TeXCastMode\let\texcast@mode\TeXCastMode\fi
+\NewDocumentCommand\TeXCastSetup{m}{\SetKeys[texcast]{#1}}
+\RequirePackage{texcast-core}
+\RequirePackage{texcast-layout}
+\RequirePackage{texcast-anim}
+\RequirePackage{texcast-slides}
+\InputIfFileExists{texcast-style-\texcast@style.tex}{}
+  {\PackageError{texcast}{No style called `\texcast@style'}{TeXCast looks for texcast-style-\texcast@style.tex.}}
+\iftexcast@short\texcast@defineshortnames\fi
+\endinput

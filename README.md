@@ -1,0 +1,75 @@
+# TeXCast
+
+One LaTeX source, many outputs: slides, handouts, print figures, animated HTML and,
+later, accessible web pages. TeXCast is a LaTeX package (not a document class), so it
+works on top of Beamer, `article` and the journal classes you already use.
+
+![The TeXCast demo: one slide whose three steps reveal three dots](docs/demo.gif)
+
+The slide above comes from [`examples/demo/demo.tex`](examples/demo/demo.tex), about
+twenty lines of LaTeX. The same file builds a three-page slide PDF, a one-page handout
+showing the final state, and an HTML player that steps through the animation.
+
+## Status
+
+Early (v0.1.0). The interface will still change; see [ROADMAP.md](ROADMAP.md) for what
+comes next and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are.
+
+## Quick start
+
+You need a recent TeX distribution with LuaLaTeX (LaTeX 2022-11 or newer), `latexmk`
+and TikZ. For HTML you also need Python 3 and Poppler (`pdftocairo`).
+
+```sh
+git clone https://github.com/TonyXTYan/TeXCast.git
+cd TeXCast
+tools/texcast -m all -H examples/demo/demo.tex   # slides, handout and HTML in examples/demo/build/
+```
+
+A minimal slide:
+
+```latex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\begin{document}
+\begin{tcslide}[steps=2]{Hello}
+  \Put[in=figure,align=center]{A figure goes here.}
+  \Column{\Anim[from=2]{And this appears on step 2.}}
+\end{tcslide}
+\end{document}
+```
+
+To use the package in your own documents without the `tools/texcast` script, put the
+`tex/` folder on your `TEXINPUTS` (or copy it into your local `texmf` tree) and build
+with `latexmk -lualatex`.
+
+## What is in v0.1
+
+- **Core**: one set of options (`mode`, `style`, `short`), roles (named colours with ink
+  and fill shades), a JSON-lines manifest of slides, pages and animations for other tools.
+- **Layout**: a 160 × 90 mm canvas with named regions, and `\tcPut` with semantic keys
+  (`in`, `align`, `col`, `span`, `width`, `below`/`above`/`left`/`right`) instead of raw offsets.
+- **Animation**: steps, and presets `appear`, `only`, `fade`, `highlight`, plus TikZ keys
+  `tc from` and `tc only`. Every animation has a final state used in handouts and print.
+- **Outputs**: slides, handout and print PDFs through LuaLaTeX; an HTML player built from
+  the slide PDF (`tools/html/`). HTML through LaTeXML is in progress (see roadmap v0.4).
+- **Examples**: [`examples/demo`](examples/demo), a five-slide sample talk in
+  [`examples/sample-deck`](examples/sample-deck), and an article that reuses one of
+  those slides as a figure in [`examples/sample-article`](examples/sample-article).
+
+## Tests
+
+```sh
+l3build check          # unit tests in testfiles/
+sh tests/examples.sh   # builds every example in every mode and checks the results
+```
+
+## Collaborate
+
+If you are building something similar, or want TeXCast to work with a class or tool you
+use, please open an issue or start a discussion. Ideas, bug reports and pull requests
+are all welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+[LaTeX Project Public License 1.3c](LICENSE). Maintainer: TonyXTYan.

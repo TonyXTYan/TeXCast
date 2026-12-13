@@ -1,0 +1,49 @@
+#!/bin/sh
+# texcast: build a TeXCast document in one or more modes.
+# Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+usage() { cat <<'U'
+usage: texcast [options] FILE.tex
+  -m MODE   slides | handout | print | all   (default: slides under beamer, else print)
+  -H        also write animated HTML from the slides PDF (tools/html/steps2html.py)
+  -o DIR    output folder (default: build/ beside FILE)
+  -f NAMES  only these slides (comma list of slide names): a fast partial build
+  -e ENGINE lualatex (default) | pdflatex
+  -h        this help
+Needs latexmk and a TeX distribution; -H also needs Python 3 and pdftocairo (Poppler).
+U
+}
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+mode= html= out= only= engine=lualatex
+while getopts m:Ho:f:e:h o; do case $o in
+  m) mode=$OPTARG;; H) html=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
+  h) usage; exit 0;; *) usage >&2; exit 2;; esac; done
+shift $((OPTIND - 1))
+[ $# = 1 ] || { usage >&2; exit 2; }
+src=$1; dir=$(dirname -- "$src"); base=$(basename -- "$src" .tex)
+[ -n "$out" ] || out="$dir/build"
+mkdir -p "$out"; out=$(CDPATH= cd -- "$out" && pwd)
+TEXINPUTS="$here/../tex//:${TEXINPUTS:-}"; export TEXINPUTS
+if grep -q '\\documentclass[^{]*{beamer}' "$src"; then beamer=1; else beamer=; fi
+[ -n "$mode" ] || { [ -n "$beamer" ] && mode=slides || mode=print; }
+case $mode in all) modes="slides handout";; slides|handout|print) modes=$mode;; *) usage >&2; exit 2;; esac
+one() { # mode
+  pre=; job=$base
+  case $1 in handout) pre='\PassOptionsToClass{handout}{beamer}'; job=$base-handout;; esac
+  [ -n "$only" ] && { pre="$pre\\def\\TeXCastOnly{$only}"; job=$job-part; }
+  aux="$out/aux/$job"; mkdir -p "$aux"
+  if ( cd "$dir" && latexmk -"$engine" -interaction=nonstopmode -halt-on-error -outdir="$aux" -jobname="$job" \
+         ${pre:+-usepretex="$pre"} "$base.tex" >"$aux/out.txt" 2>&1 ); then
+    cp "$aux/$job.pdf" "$aux/$job.texcast.jsonl" "$out/"
+    echo "ok      $out/$job.pdf"
+    grep -h '^TeXCast \(fit\|ref\):' "$aux/$job.log" | sort -u | sed 's/^TeXCast /  /' || true
+  else
+    echo "FAILED  $job (log: $aux/$job.log)"; grep -A4 '^!' "$aux/out.txt" | head -6 | sed 's/^/    /'; return 1
+  fi
+  if [ -n "$html" ] && [ "$1" = slides ]; then
+    python3 -I "$here/html/steps2html.py" "$out/$job.pdf" "$out/$job.html" --manifest "$out/$job.texcast.jsonl" --title "$base"
+  fi
+}
+status=0
+for m in $modes; do one "$m" || status=1; done
+exit $status
