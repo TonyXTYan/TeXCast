@@ -66,7 +66,7 @@ function main() {
   fs.mkdirSync(outdir, {recursive: true});
   const recs = readManifest(manifest);
   const tweens = recs.filter(r => 'tween' in r);
-  let made = 0, kept = 0, failed = 0, chrome;
+  let made = 0, kept = 0, failed = 0, nochrome = 0, chrome;
   for (const rec of tweens.filter(r => r.kind === 'component')) {
     const comps = loadComponents(scriptsOf(rec), srcdir), comp = comps[rec.component];
     if (!comp) { console.error(`stills: ${rec.tween}: no component called "${rec.component}" in ${rec.script}`); failed++; continue; }
@@ -83,7 +83,7 @@ function main() {
           if (typeof comp.svg === 'function') svg = String(comp.svg(params, box));
           else if (typeof comp.mount === 'function') {
             if (chrome === undefined) chrome = findChrome();
-            if (!chrome) { console.error(`stills: ${name}: "${rec.component}" draws only in a browser, and no Chrome was found (set CHROME)`); failed++; continue; }
+            if (!chrome) { nochrome++; continue; }   // the PDF keeps a placeholder; the HTML still draws it live
             svg = chromeStill(chrome, rec, params, srcdir, path.join(outdir, name + '.png'));
           } else { console.error(`stills: "${rec.component}" has neither svg() nor mount()`); failed++; continue; }
         } catch (e) { console.error(`stills: ${name}: ${e.message}`); failed++; continue; }
@@ -94,6 +94,7 @@ function main() {
       }
     }
   }
+  if (nochrome) console.error(`stills: ${nochrome} stills draw only in a browser and no Chrome was found (set CHROME); the PDF shows placeholders`);
   console.log(`stills: ${made} made, ${kept} kept`);
   process.exit(failed ? 1 : 0);
 }

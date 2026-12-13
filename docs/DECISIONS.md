@@ -148,7 +148,9 @@ PDFs get one still per key step, made by the same script and the same tween code
 with only `mount()` is drawn by headless Chrome, when one is installed. Stills are made
 between LaTeX runs and kept when unchanged, so rebuilding is quick. When a still is missing
 (no Node yet, or a first run), the PDF shows a labelled placeholder and the log has a
-`TeXCast component:` line, so a draft always builds.
+`TeXCast component:` line, so a draft always builds. A script that draws only live, on a
+machine without Chrome, also gives a placeholder and a note, not a failed build; strict mode
+(`-S`) fails on any `TeXCast component:` line, so a release build can insist on every still.
 
 ## 18. In-between pages are a build option
 

@@ -8,7 +8,7 @@ usage: texcast [options] FILE.tex
   -o DIR    output folder (default: build/ beside FILE)
   -f NAMES  only these slides (comma list of slide names): a fast partial build
   -e ENGINE lualatex (default) | pdflatex
-  -S        strict: fail when content does not fit (any "fit:" line)
+  -S        strict: fail when content does not fit (any "fit:" line) or a component still is missing
   -T N      N sampled pages between build steps in the slides PDF, for anything tweened
   -h        this help
 Needs latexmk and a TeX distribution; -H also needs Python 3 and pdftocairo (Poppler).
@@ -62,6 +62,9 @@ one() { # mode
   grep -h '^TeXCast \(fit\|ref\|component\):' "$aux/$job.log" | sort -u | sed 's/^TeXCast /  /' || true
   if [ -n "$strict" ] && grep -q '^TeXCast fit:' "$aux/$job.log"; then
     echo "FAILED  $job: content does not fit (strict mode, -S)"; return 1
+  fi
+  if [ -n "$strict" ] && grep -q '^TeXCast component:' "$aux/$job.log"; then
+    echo "FAILED  $job: a component still is missing (strict mode, -S)"; return 1
   fi
   if [ -n "$html" ] && [ "$1" = slides ]; then
     hjob=$job; hpre=$pre

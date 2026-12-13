@@ -32,6 +32,8 @@ New features only; existing documents build and look the same.
     printing a motion or for viewers without the HTML player. Without it, PDFs are as before.
   - The manifest gains `{"tween":..}` records, and `{"layer":..}` records in the HTML build.
   - Example `examples/tween`; `tests/tween.test.js` tests the tween maths.
+  - Without Chrome, a still that only draws live is a placeholder with a note; `-S` fails
+    when any component still is missing.
 
 ## 0.1.0 (2026-12-13)
 
