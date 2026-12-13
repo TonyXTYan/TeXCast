@@ -30,8 +30,18 @@ function loadComponents(files, srcdir) {
   const sandbox = {TeXCast: {component: (n, c) => { comps[n] = c; }}, TeXCastTween: Tween, console, Math};
   sandbox.window = sandbox; sandbox.globalThis = sandbox; sandbox.self = sandbox;
   vm.createContext(sandbox);
-  for (const f of files) vm.runInContext(fs.readFileSync(path.resolve(srcdir, f), 'utf8'), sandbox, {filename: f});
-  return comps;
+  // a script that needs a browser (document, WebAssembly, ...) fails here; its components then draw in Chrome
+  let browserOnly = false;
+  for (const f of files) {
+    try { vm.runInContext(fs.readFileSync(path.resolve(srcdir, f), 'utf8'), sandbox, {filename: f}); } catch (e) { browserOnly = true; }
+  }
+  return {comps, browserOnly};
+}
+const crypto = require('crypto');
+function stillKey(rec, params, srcdir) {   // what a browser still depends on: its size, its values and its scripts
+  const h = crypto.createHash('sha256').update(JSON.stringify([rec.component, rec.w, rec.h, params]));
+  for (const f of scriptsOf(rec)) h.update(fs.readFileSync(path.resolve(srcdir, f)));
+  return h.digest('hex');
 }
 function findChrome() {
   const names = [process.env.CHROME, 'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome'].filter(Boolean);
@@ -68,7 +78,8 @@ function main() {
   const tweens = recs.filter(r => 'tween' in r);
   let made = 0, kept = 0, failed = 0, nochrome = 0, chrome;
   for (const rec of tweens.filter(r => r.kind === 'component')) {
-    const comps = loadComponents(scriptsOf(rec), srcdir), comp = comps[rec.component];
+    const {comps, browserOnly} = loadComponents(scriptsOf(rec), srcdir);
+    const comp = comps[rec.component] || (browserOnly ? {mount: true} : null);
     if (!comp) { console.error(`stills: ${rec.tween}: no component called "${rec.component}" in ${rec.script}`); failed++; continue; }
     // the change into each step lasts as long as its longest key on the whole slide
     const D = Tween.durations(tweens.filter(t => t.slide === rec.slide).flatMap(t => Object.values(t.tracks || {})));
@@ -82,9 +93,15 @@ function main() {
         try {
           if (typeof comp.svg === 'function') svg = String(comp.svg(params, box));
           else if (typeof comp.mount === 'function') {
+            const key = stillKey(rec, params, srcdir), keyFile = path.join(outdir, name + '.key');
+            if (fs.existsSync(pdfFile) && fs.existsSync(keyFile) && fs.readFileSync(keyFile, 'utf8') === key) { kept++; continue; }
             if (chrome === undefined) chrome = findChrome();
             if (!chrome) { nochrome++; continue; }   // the PDF keeps a placeholder; the HTML still draws it live
             svg = chromeStill(chrome, rec, params, srcdir, path.join(outdir, name + '.png'));
+            fs.writeFileSync(svgFile, svg);
+            cp.execFileSync('rsvg-convert', ['-f', 'pdf', '-o', pdfFile, svgFile]);
+            fs.writeFileSync(keyFile, key);
+            made++; continue;
           } else { console.error(`stills: "${rec.component}" has neither svg() nor mount()`); failed++; continue; }
         } catch (e) { console.error(`stills: ${name}: ${e.message}`); failed++; continue; }
         if (fs.existsSync(pdfFile) && fs.existsSync(svgFile) && fs.readFileSync(svgFile, 'utf8') === svg) { kept++; continue; }
