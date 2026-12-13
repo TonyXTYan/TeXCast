@@ -78,6 +78,25 @@
 % are written on its first step only.
 \newcommand\texcast@iffirststep[1]{\iftexcast@beamer
   \ifnum\beamer@slideinframe=1 #1\fi\else#1\fi}
+% ---------------------------------------------------------------- ids of objects on a slide
+% Objects that get a numbered id (tc-component-<n>, tc-move-<n>, ...) step their counter on a
+% slide's first step only, so a frame's later pages must not read the counter: on page 2 it
+% already holds the slide's last number. \texcast@nextid{<counter>} sets \texcast@idnum to the
+% slide's number for the k-th such object typeset on this page: the counter's value when the
+% slide began, plus k. This assumes an object is typeset on every page of its slide (in= with
+% from=/until= does that; wrapping it in \Only does not).
+\def\texcast@idcounters{}
+\newcommand\texcast@idcounter[1]{\newcounter{#1}\g@addto@macro\texcast@idcounters{,#1}}
+\newcommand\texcast@ids@slide{\@for\texcast@ic:=\texcast@idcounters\do{\ifx\texcast@ic\@empty\else
+  \expandafter\xdef\csname texcast@base@\texcast@ic\endcsname{\the\value{\texcast@ic}}\fi}\texcast@ids@page}
+\newcommand\texcast@ids@page{\@for\texcast@ic:=\texcast@idcounters\do{\ifx\texcast@ic\@empty\else
+  \expandafter\gdef\csname texcast@k@\texcast@ic\endcsname{0}\fi}}
+\newcommand\texcast@ids@done{\@for\texcast@ic:=\texcast@idcounters\do{\ifx\texcast@ic\@empty\else
+  \expandafter\global\expandafter\let\csname texcast@base@\texcast@ic\endcsname\relax\fi}}
+\newcommand\texcast@nextid[1]{\texcast@iffirststep{\stepcounter{#1}}%
+  \@ifundefined{texcast@base@#1}{\edef\texcast@idnum{\arabic{#1}}}{%
+    \expandafter\xdef\csname texcast@k@#1\endcsname{\the\numexpr\csname texcast@k@#1\endcsname+1\relax}%
+    \edef\texcast@idnum{\the\numexpr\csname texcast@base@#1\endcsname+\csname texcast@k@#1\endcsname\relax}}}
 % ---------------------------------------------------------------- steps and pages
 % In-between pages: tools/texcast -T <n> sets \TeXCastSamples, and the slides PDF then has n
 % pages between one build step and the next, sampling whatever is tweened (texcast-tween.sty).

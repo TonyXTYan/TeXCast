@@ -136,15 +136,15 @@
 \def\texcast@moveprops{x,y,rotate,scale,opacity}
 \def\texcast@movedefault@x{0}\def\texcast@movedefault@y{0}\def\texcast@movedefault@rotate{0}
 \def\texcast@movedefault@scale{1}\def\texcast@movedefault@opacity{1}
-\newcounter{texcastmove}
+\texcast@idcounter{texcastmove}
 \newif\iftexcast@layers
 \ifdefined\TeXCastLayers\iftexcast@beamer\texcast@layerstrue\fi\fi
 \def\texcast@moveone#1{\texcast@valueat{#1}{\csname texcast@movedefault@#1\endcsname}%
   \expandafter\let\csname texcast@mv@#1\endcsname\texcast@val}
 % called by \tcPut when it has at= keys; #1 is the content
 \newcommand\texcast@moveput[1]{%
-  \texcast@iffirststep{\stepcounter{texcastmove}}%
-  \ifx\texcast@p@id\@empty\edef\texcast@p@id{tc-move-\thetexcastmove}\edef\texcast@name{(\texcast@p@id)}\fi
+  \texcast@nextid{texcastmove}%
+  \ifx\texcast@p@id\@empty\edef\texcast@p@id{tc-move-\texcast@idnum}\edef\texcast@name{(\texcast@p@id)}\fi
   \expandafter\texcast@readkeys\expandafter{\texcast@p@keys}{\texcast@moveprops}%
   \path ($(\texcast@at)+(\texcast@shift)$) coordinate (tcmove-base);
   \pgfpointanchor{tcmove-base}{center}\texcast@mmof\texcast@bx{\pgf@x}\texcast@mmof\texcast@by{\pgf@y}%
@@ -196,15 +196,15 @@
 %   morph time=<s>     how long the glide into this version lasts (default 0.6 s)
 % PDFs show each step as it is: the versions appear and disappear with their steps.
 \pgfkeys{/texcast/put/.cd,morph/.store in=\texcast@p@morph,morph time/.store in=\texcast@p@morphtime}
-\newcounter{texcastmorph}
+\texcast@idcounter{texcastmorph}
 % called by \tcPut when it has morph=; #1 is the content
 \newcommand\texcast@morphput[1]{%
   \ifx\texcast@p@keys\@empty\else\PackageError{texcast}{morph= and at= cannot be used together}
     {Put each place as its own version with morph=, or move one object with at=.}\fi
   \ifx\texcast@p@rel\@empty\else\PackageError{texcast}{morph= needs in= placement}
     {A morph version is placed in a region (in=, align=, col=), not next to another item.}\fi
-  \texcast@iffirststep{\stepcounter{texcastmorph}}%
-  \edef\texcast@m@v{tc-morph-\thetexcastmorph}%
+  \texcast@nextid{texcastmorph}%
+  \edef\texcast@m@v{tc-morph-\texcast@idnum}%
   \ifx\texcast@p@id\@empty\edef\texcast@name{(\texcast@m@v)}\let\texcast@m@node\texcast@m@v
   \else\let\texcast@m@node\texcast@p@id\fi
   \path ($(\texcast@at)+(\texcast@shift)$) coordinate (tcmorph-base);
@@ -235,7 +235,7 @@
 %
 % ---------------------------------------------------------------- components
 \providecommand\TeXCastComponentDir{texcast-stills}
-\newcounter{texcastcomponent}
+\texcast@idcounter{texcastcomponent}
 \pgfkeys{/texcast/component/.is family,/texcast/component/.cd,
   script/.store in=\texcast@c@script, width/.store in=\texcast@c@w, height/.store in=\texcast@c@h,
   id/.store in=\texcast@c@id,
@@ -252,8 +252,8 @@
 \NewDocumentCommand\tcComponent{O{} m}{\begingroup
   \def\texcast@c@script{}\def\texcast@c@w{}\def\texcast@c@h{}\def\texcast@c@keys{}\def\texcast@c@inits{}%
   \def\texcast@c@from{}\def\texcast@c@until{}\def\texcast@m@put{}\def\texcast@c@behind{}%
-  \texcast@iffirststep{\stepcounter{texcastcomponent}}%
-  \edef\texcast@c@id{tc-component-\thetexcastcomponent}%
+  \texcast@nextid{texcastcomponent}%
+  \edef\texcast@c@id{tc-component-\texcast@idnum}%
   \pgfkeys{/texcast/component/.cd,#1}%
   \ifx\texcast@c@w\@empty\PackageError{texcast}{\string\tcComponent\space needs width= and height=}{Give its size in mm.}\fi
   \expandafter\texcast@readkeys\expandafter{\texcast@c@keys}{}%
