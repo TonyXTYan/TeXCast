@@ -13,7 +13,9 @@ motion is on the roadmap. Objects with an id are listed on their slide (data-ani
 an object with script=<name> calls window.TeXCast.scripts[name](slideElement, step).
 Live embeds (\tcEmbed) are listed on their slide (data-embeds); the player puts each page
 in a frame over its still while the slide is on screen.
-Tweened things (texcast-tween.sty) are listed on their slide (data-tweens). Build them from
+Tweened things (texcast-tween.sty) are listed on their slide (data-tweens). A slide with a
+component drawn behind its content (behind) gets the class tc-clear and the canvas colour
+as its background; its pages come from the layers build without the background canvas. Build them from
 a layers build (tools/texcast does): there a moving object is left off the step pages and
 drawn alone on a page of its own (a "layer" record), which becomes an image the player
 moves; a component is drawn live by its script, which is copied into the HTML file
@@ -237,7 +239,11 @@ def main():
         imgs = ''.join(f'<img class="step" alt="" src="data:image/svg+xml;base64,{b}">' for b in steps[name])
         imgs += ''.join(f'<img class="layer" alt="" data-layer="{html.escape(r["layer"])}" src="data:image/svg+xml;base64,{svgs[p]}">'
                         for p, r in sorted(layers.items()) if r['slide'] == name)
-        parts.append(f'<section class="slide" id="{html.escape(name)}" data-number="{html.escape(str(meta.get("number", "")))}" '
+        # a component drawn behind (a backdrop) makes the slide's pages see-through
+        back = [t for t in tweens.get(name, []) if t.get('behind')]
+        clear = (f' class="slide tc-clear" style="background:#{html.escape(str(back[0].get("page", "FFFFFF")))}"'
+                 if back else ' class="slide"')
+        parts.append(f'<section{clear} id="{html.escape(name)}" data-number="{html.escape(str(meta.get("number", "")))}" '
                      f'data-anims="{html.escape(json.dumps(anims.get(name, [])))}"'
                      + (f' data-embeds="{html.escape(json.dumps(embeds[name]))}"' if name in embeds else '')
                      + (f' data-tweens="{html.escape(json.dumps(tweens[name]))}"' if name in tweens else '')

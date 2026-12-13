@@ -6,7 +6,8 @@
    embed go to it; click outside it to step on.
    Tweens (data-tweens): stepping forward or back by one step moves every tweened value
    smoothly to its value at the new step (tween.js); jumps and slide changes are instant.
-   Moving objects are layer images; components are drawn by their scripts, live.
+   Moving objects are layer images; components are drawn by their scripts, live. A component
+   marked behind is put under the slide's pages, which are see-through on such a slide (tc-clear).
    Links (.tc-link, from the PDF's links) show only on the steps whose pages carry them.
    Add-ons (window.TeXCast.addons, set by steps2html before this script) build on
    TeXCast.deck below; with the "present" add-on, it handles keys, clicks and the hash. */
@@ -27,8 +28,10 @@
     nk=Math.max(0,Math.min(steps.length-1,nk));
     if(instant){root.classList.add('tc-instant');requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('tc-instant')));}
     slides.forEach((el,i)=>el.classList.toggle('on',i===ns));
-    // a step is the whole page at that step: show it over the ones before, so a fade never shows a gap
-    steps.forEach((el,i)=>el.classList.toggle('on',i<=nk));
+    // a step is the whole page at that step: show it over the ones before, so a fade never shows a gap.
+    // A slide with a backdrop (tc-clear) has see-through pages, so only its current step shows.
+    const clear=slides[ns].classList.contains('tc-clear');
+    steps.forEach((el,i)=>el.classList.toggle('on',clear?i===nk:i<=nk));
     // tc-static: the present add-on's "no fades" mode also stops tween glides
     const glide=!instant&&!root.classList.contains('tc-static')&&ns===s&&Math.abs(nk-k)===1;
     if(ns!==s){embeds(slides[s],-1);tweens(slides[s],null);}
@@ -91,8 +94,8 @@
         if(!shown(t,step)){if(x){drop(x);delete st.live[t.tween];}return;}
         const c=TeXCast.components[t.component];if(!c)return;
         const box={width:t.w,height:t.h},key=JSON.stringify(v);
-        if(!x){const node=document.createElement('div');node.className='component';node.dataset.component=t.tween;
-          place(node,t);el.appendChild(node);x=st.live[t.tween]={node};
+        if(!x){const node=document.createElement('div');node.className='component'+(t.behind?' behind':'');node.dataset.component=t.tween;
+          place(node,t);if(t.behind)el.insertBefore(node,el.firstChild);else el.appendChild(node);x=st.live[t.tween]={node};
           try{if(c.mount){x.inst=c.mount(node,v,box);x.key=key;}}catch(e){console.error(e);}}
         if(x.key===key)return;x.key=key;
         try{if(x.inst&&x.inst.update)x.inst.update(v);else if(c.svg)x.node.innerHTML=c.svg(v,box);}catch(e){console.error(e);}

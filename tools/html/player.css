@@ -19,3 +19,8 @@ html,body{margin:0;height:100%;background:#111;}
 .tc-link{position:absolute;display:block;pointer-events:auto;border-radius:2px;}
 .tc-link[hidden]{display:none;}
 .tc-link:hover,.tc-link:focus-visible{background:#1f5fbf22;outline:1px solid #1f5fbf66;}
+/* a slide with a backdrop component: its pages are see-through and only the current step shows;
+   the old step fades out a little after the new one fades in, so text on both never dims much */
+.component.behind{z-index:auto;}
+.slide.tc-clear .step{transition:opacity .3s ease .2s;}
+.slide.tc-clear .step.on{transition:opacity .45s ease;}

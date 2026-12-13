@@ -236,3 +236,23 @@ links to other files are kept and open in the same tab: a plain relative path wi
 scheme, no leading `/` and no backslash or quotes, so it cannot run script or reach
 outside the site any more than a link on the same page could. `http`, `https` and `mailto`
 links are kept as before; anything else is still dropped.
+
+## 27. Backdrops: the pages go see-through, not the component under them
+
+A live picture behind text (a sky, a field, a moving diagram under its own derivation)
+needs the component under the slide's pages, but the player puts components over the page
+images, because a page is opaque: it carries the canvas colour. The `behind` key turns
+this round for one slide. In the layers build (the HTML), that slide's pages are made
+without the background canvas and the style's backdrop, so they are transparent outside
+the content, and the component is put first in the slide, under them. The slide gets the
+canvas colour as its own background, so the result looks like the PDF.
+
+On such a slide the player shows only the current step's page, not every page up to it:
+see-through pages laid on top of each other would draw the same text several times.
+Stepping cross-fades the two pages, the old one fading out a little after the new one
+fades in, so unchanged text barely dims. Which slides have a backdrop is read from the
+`.aux` file of the run before, like other cross-references; tools/texcast runs LaTeX
+until the `.aux` file settles. PDFs are not touched: there the component's still is drawn
+where it stands in the source, so a backdrop goes first on its slide. A default region
+`page` (the whole canvas) comes with it, so a backdrop needs no region of its own.
+

@@ -41,12 +41,14 @@
 %   meta   top strip (where we are, how firm it is)     title  slide title
 %   body   everything between title and footer          figure left part of a split slide
 %   column right-hand column of a split slide            foot   footer (credit, slide number)
+%   page   the whole canvas (a full-bleed picture or backdrop)
 \tcDefineRegion{meta}{9}{84}{151}{89}
 \tcDefineRegion{title}{9}{77.5}{151}{84}
 \tcDefineRegion{body}{9}{10}{151}{75.2}
 \tcDefineRegion{figure}{9}{10}{100}{75.2}
 \tcDefineRegion{column}{104}{10}{151.5}{75.2}
 \tcDefineRegion{foot}{9}{2}{151}{8.6}
+\tcDefineRegion{page}{0}{0}{160}{90}
 %
 % \begin{tccanvas} .. \end{tccanvas}: a canvas. Under beamer it covers the page; in print it
 % is a box as wide as the line, showing the slide in its final state.

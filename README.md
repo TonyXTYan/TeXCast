@@ -81,6 +81,9 @@ with `latexmk -lualatex`.
   deck's PDF in the PDF and to its HTML in the HTML, so a series of talks or lessons links
   page to page. Links from the PDF now stay clickable in every HTML build (needs `pypdf`),
   and relative links to other files are kept. See decision 26.
+- **Backdrops**: `\tcComponent[in=page, width=160, height=90, behind, ...]{name}` puts a
+  live picture behind the title and text, in the HTML player as well as the PDF. See
+  [`examples/backdrop`](examples/backdrop) and decision 27.
 
 ## Tests
 

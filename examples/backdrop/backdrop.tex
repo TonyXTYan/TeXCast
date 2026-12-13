@@ -1,0 +1,19 @@
+% backdrop.tex: TeXCast example of a component drawn behind a slide's content (behind).
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE). Made-up content.
+% Build: tools/texcast -m all -H examples/backdrop/backdrop.tex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\begin{document}
+
+\begin{tcslide}[steps=3,layout=full]{Text over a live backdrop}
+  % first on the slide, so the PDF draws it under the text too
+  \Component[in=page,align=center,script=bands.js,width=160,height=90,behind,
+    params={shift=0,hue=2A78D6}, types={hue=color},
+    at={2}{shift=40}, at={3}{shift=90,hue=D55181,duration=2}]{bands}
+  \Put[in=body,align=north west,width=90]{The bands are drawn by \texttt{bands.js}, under
+    the title and this text. In HTML they move between steps.}
+  \Put[from=2,in=body,align=west]{Step 2 adds this line.}
+  \Put[from=3,in=body,align=south west]{Step 3 adds this one; only the current step's page shows.}
+\end{tcslide}
+
+\end{document}

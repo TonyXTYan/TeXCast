@@ -1,6 +1,7 @@
 #!/bin/sh
-# HTML tests: the plain player stays as it was, and the presenting add-on (-P, -N) adds
-# what it should and keeps speaker notes out of the PDF, the manifest and plain builds.
+# HTML tests: the plain player stays as it was, backdrops (behind) work, and the
+# presenting add-on (-P, -N) adds what it should and keeps speaker notes out of the PDF,
+# the manifest and plain builds.
 # Run from anywhere:  sh tests/html.sh
 # Part of TeXCast. LPPL 1.3c or later (see LICENSE).
 set -eu
@@ -53,6 +54,12 @@ assert any(str(x.get("/F",""))=="../two/two.pdf" for x in a), a' "$tmp/decks/out
 else
   echo "skip  deck links (pypdf is not installed)"
 fi
+# a backdrop component (behind): see-through pages, the component first in its slide
+sh "$root/tools/texcast" -H -o "$tmp/B" "$root/examples/backdrop/backdrop.tex" >"$tmp/log-B.txt" 2>&1 || { cat "$tmp/log-B.txt"; exit 1; }
+B=$tmp/B/backdrop.html
+if has "$B" 'class="slide tc-clear" style="background:#FFFFFF"'; then ok "backdrop slide is see-through"; else bad "backdrop slide is see-through"; fi
+if has "$B" 'behind&quot;: true' && has "$tmp/B/backdrop.texcast.jsonl" '"behind":true,"page":"FFFFFF"'; then ok "backdrop is marked behind"; else bad "backdrop is marked behind"; fi
+if has "$H" 'tc-clear'; then bad "other slides keep their background"; else ok "other slides keep their background"; fi
 if command -v node >/dev/null 2>&1; then
   for f in player.js present.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi

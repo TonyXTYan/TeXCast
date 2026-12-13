@@ -66,7 +66,7 @@
   \def\texcast@s@steps{1}\def\texcast@s@layout{split}\def\texcast@s@credit{}%
   \def\texcast@s@status{none}\def\texcast@s@statustext{}\let\texcast@s@name\texcast@pendingname
   \pgfkeys{/texcast/slide/.cd,#1}%
-  \texcast@slidestart
+  \texcast@slidestart\texcast@slidebg
   \def\tcSlideTitle{#2}%
   \let\texcast@canvashook\texcast@slidecanvas
   \gdef\texcast@pendingname{}%
@@ -81,6 +81,8 @@
   \immediate\write\@auxout{\string\texcast@slideis{\tcSlideName}{\tcSlideNumber}}%
   \texcast@writenow{{"slide":"\texcast@str\tcSlideName","number":"\tcSlideNumber","steps":\texcast@s@steps,%
     "layout":"\texcast@s@layout","status":"\texcast@s@status","part":"\texcast@str\texcast@nowpartname"}}}
+% set by texcast-tween.sty: no background on the HTML pages of a slide with a backdrop
+\newcommand\texcast@slidebg{}
 % drawn first on every page of a slide
 \newcommand\texcast@slidecanvas{%
   \iftexcast@beamer\edef\texcast@tmpa{\noexpand\texcast@writeatshipout{{"page":\noexpand\thepage,%

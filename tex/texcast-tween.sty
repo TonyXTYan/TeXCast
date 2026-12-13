@@ -42,6 +42,11 @@
 %                        (see tools/html/tween.js); a color is six hex digits, RRGGBB
 %   at={<step>}{..}      key steps, as above
 %   id=<name>            its name (default tc-component-<n>)
+%   behind               draw it behind the slide's content in the HTML player too (a
+%                        backdrop): the slide's HTML pages are then made without the
+%                        background canvas, so the component shows through. In PDFs a
+%                        component is always drawn where it stands in the source, so put
+%                        a backdrop first on its slide.
 %   any \tcPut key       in=, align=, from=, until=, ..
 % Still files are looked for in \TeXCastComponentDir (default texcast-stills), named
 % <id>-<step>.pdf and, for sampled pages, <id>-<step>-<k>.pdf.
@@ -186,6 +191,7 @@
 \pgfkeys{/texcast/component/.is family,/texcast/component/.cd,
   script/.store in=\texcast@c@script, width/.store in=\texcast@c@w, height/.store in=\texcast@c@h,
   id/.store in=\texcast@c@id,
+  behind/.code={\def\texcast@c@behind{1}},
   params/.code={\pgfkeys{/texcast/cparam/.cd,#1}},
   types/.code={\pgfkeys{/texcast/ctype/.cd,#1}},
   at/.code 2 args={\expandafter\def\expandafter\texcast@c@keys\expandafter{\texcast@c@keys{#1}{#2}}},
@@ -197,7 +203,7 @@
   /texcast/ctype/.unknown/.code={\expandafter\edef\csname texcast@ty@\pgfkeyscurrentname\endcsname{#1}}}
 \NewDocumentCommand\tcComponent{O{} m}{\begingroup
   \def\texcast@c@script{}\def\texcast@c@w{}\def\texcast@c@h{}\def\texcast@c@keys{}\def\texcast@c@inits{}%
-  \def\texcast@c@from{}\def\texcast@c@until{}\def\texcast@m@put{}%
+  \def\texcast@c@from{}\def\texcast@c@until{}\def\texcast@m@put{}\def\texcast@c@behind{}%
   \texcast@iffirststep{\stepcounter{texcastcomponent}}%
   \edef\texcast@c@id{tc-component-\thetexcastcomponent}%
   \pgfkeys{/texcast/component/.cd,#1}%
@@ -225,13 +231,27 @@
     \def\texcast@typeof##1{\@ifundefined{texcast@ty@##1}{number}{\csname texcast@ty@##1\endcsname}}%
     \def\texcast@initialof##1{\@ifundefined{texcast@init@##1}{null}{\expandafter\expandafter\expandafter\texcast@jsonval\expandafter\expandafter\expandafter{\csname texcast@init@##1\endcsname}}}%
     \texcast@jsontracks
+    \ifx\texcast@c@behind\@empty\else\texcast@canvashex\fi
     \texcast@writenow{{"tween":"\texcast@str\texcast@c@id","slide":"\texcast@str\tcSlideName","kind":"component",%
       "component":"\texcast@str{#2}","script":"\texcast@str\texcast@c@script","steps":\ifdefined\texcast@s@steps\texcast@s@steps\else1\fi,%
       "samples":\texcast@samples,"from":\ifx\texcast@c@from\@empty1\else\texcast@c@from\fi,%
       "until":\ifx\texcast@c@until\@empty null\else\texcast@c@until\fi,%
       "x":\texcast@ex,"y":\texcast@ey,"w":\texcast@ew,"h":\texcast@eh,"canvas":[\tcCanvasWidth,\tcCanvasHeight],%
-      "tracks":{\texcast@json}}}}%
+      \ifx\texcast@c@behind\@empty\else"behind":true,"page":"\texcast@chex",\fi
+      "tracks":{\texcast@json}}}%
+    \ifx\texcast@c@behind\@empty\else\immediate\write\@auxout{\string\texcast@backdropslide{\tcSlideName}}\fi}%
   \endgroup}
+%
+% ---------------------------------------------------------------- backdrops
+% A slide with a component drawn behind (behind): in a layers build (the HTML) its pages
+% are made without the background canvas and the style's backdrop, so the player can put
+% the component under them. Which slides these are comes from the .aux file of the run before.
+\newcommand\texcast@backdropslide[1]{\expandafter\gdef\csname texcast@backdrop@#1\endcsname{}}
+\renewcommand\texcast@slidebg{\iftexcast@layers\@ifundefined{texcast@backdrop@\tcSlideName}{}{%
+  \setbeamercolor{background canvas}{bg=}\setbeamertemplate{background}{}\let\tcStyleBackdrop\relax}\fi}
+% \texcast@chex: the canvas colour as six hex digits, for the HTML player's slide background
+\newcommand\texcast@canvashex{\extractcolorspecs{tcCanvas}{\texcast@cmodel}{\texcast@cspec}%
+  \convertcolorspec{\texcast@cmodel}{\texcast@cspec}{HTML}\texcast@chex}
 %
 \texcast@addshort\Component\tcComponent
 \endinput

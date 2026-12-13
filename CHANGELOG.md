@@ -56,6 +56,14 @@ New features only; existing documents build and look the same.
     relative links to other files (no scheme, no leading `/`) are kept and open in the same
     tab. Web and mail links still open in a new tab; other addresses are still dropped.
   - The plain player follows `#<slide>.<step>` links and shows each link on its steps.
+- Backdrops: `\tcComponent[..., behind]` draws a component behind the slide's content in
+  the HTML player too, for full-bleed live pictures under text. On such a slide the layers
+  build makes the pages without the background canvas, the player shows only the current
+  step's page over the component, and the slide's background is the canvas colour. PDFs
+  are unchanged (put the backdrop first on its slide). The manifest's component record
+  gains `"behind":true` and `"page"` (the canvas colour).
+- New default region `page`: the whole canvas (0, 0 to 160, 90 mm).
+- Example `examples/backdrop`; `tests/html.sh` checks it.
 
 ## 0.1.0 (2026-12-13)
 
