@@ -1,0 +1,87 @@
+# Presenting from the HTML player
+
+The HTML player (`tools/texcast -H`) steps through a deck with the arrow keys and clicks.
+For giving a talk from the browser, build with the **presenting add-on** instead:
+
+```sh
+tools/texcast -P deck.tex   # HTML with the add-on
+tools/texcast -N deck.tex   # the same, plus your speaker notes (keep this one to yourself)
+```
+
+The add-on is opt-in. Without `-P` or `-N` the HTML is exactly the plain player.
+
+## Keys
+
+| Key | Does |
+| --- | --- |
+| → ↓ Space PgDn Enter | next step |
+| ← ↑ PgUp Backspace | previous step |
+| Shift (or Ctrl, Alt, Cmd) with a move | the same move with no fade |
+| Home · End | first slide · last main slide (End again: last backup slide) |
+| `[` · `]` | previous · next slide |
+| a number, then Enter | go there: `3`, `3.2` (slide 3, step 2), `B1` (first backup) |
+| G or O | overview of all slides; arrows and Enter pick one |
+| S or D | filmstrip along the bottom |
+| B or `.` · W or `,` | black · white screen; any move key brings the slide back |
+| F (also F5) | full screen; F5 never reloads the page |
+| P | presenter window |
+| N | speaker notes on this screen |
+| A | fades on or off |
+| T · H | progress bar · slide and step number |
+| R | reset these views |
+| ? | help; clicking a row does what its key does |
+
+Clicks: the right two thirds of the screen step on, the left third steps back. On touch
+screens, tap the same way or swipe sideways. Right-click or long-press opens a menu
+(Shift or Alt with right-click gives the browser's own menu).
+
+**Remotes.** Keys are read in several ways (`key`, older key names, `code`, `keyCode`), so
+most presentation clickers work: page keys, arrow keys, media and volume keys. A held key
+moves at most every 0.4 s, so a stuck button does not race through the deck.
+
+## Presenter window
+
+P opens a second window with the current step, the next step, your notes for this slide
+(the note for the current step is marked), a clock and a timer. The timer starts with the
+first move; click it to pause, press R in that window to restart it. `+` and `−` change the
+size of the notes. Keys pressed in the presenter window move the slides window. The two
+windows talk through `BroadcastChannel`, or `postMessage` where that is not available. If
+the window cannot open (pop-ups blocked) or does not connect, the notes open on the main
+screen instead.
+
+## Speaker notes
+
+```latex
+\begin{tcslide}{why-blue}
+  ...
+  \tcNote{Start with the question, not the answer.}
+  \tcNote[from=2]{Point at the spectrum before saying "Rayleigh".}
+\end{tcslide}
+```
+
+`\tcNote` (or `\Note` with the `short` option) attaches a note to the slide, shown from
+step `from` (default 1). Notes never appear in a PDF or in the manifest. They are written
+to `aux/<job>/<job>.texcast-notes.jsonl`, and go into the HTML only with `-N`, so a deck
+you publish (built with `-H` or `-P`) never carries them.
+
+## Links
+
+With `-P` or `-N`, links in the slides PDF stay clickable in the HTML: web and mail links
+open in a new tab, and links inside the deck (`\hyperlink`, slide references) jump to
+that slide and step. A link shows only on the steps whose page has it. Reading links
+needs the Python package `pypdf`; without it the build warns and the HTML has no links.
+Only `http`, `https` and `mailto` addresses are kept.
+
+## Address options
+
+- `#why-blue.2`, `#3.2` or `#B1`: open on that slide and step.
+- `?static`: start with fades off.
+- `?invert=on`: draw the slides inverted (light on dark); `?invert=dark` only does so when
+  the system is in dark mode.
+
+## For add-on authors
+
+`player.js` exposes `window.TeXCast.deck` (`slides`, `pos`, `steps(i)`, `show(i, step,
+instant)`, `next(instant)`, `prev(instant)`, `find(id)`) and fires a `texcast:show` event
+on every move. An add-on listed in `window.TeXCast.addons` before `player.js` runs can
+take over keys and clicks; see `tools/html/present.js`.

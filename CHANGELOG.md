@@ -36,6 +36,20 @@ New features only; existing documents build and look the same.
     when any component still is missing. Scripts that need a browser to load (WebAssembly,
     the page's document) are drawn in Chrome, and such stills are kept when unchanged.
 
+- Presenting add-on for the HTML player, opt-in (`tools/texcast -P`, or
+  `steps2html.py --present`; new files `tools/html/present.js`, `present.css`). Without it
+  the HTML is the plain player as before. See `docs/PRESENTING.md`.
+  - Keys for presentation remotes, held-key limit, no-fade moves with Shift, go to a slide
+    by number (`3.2`, `B1`), overview grid, filmstrip, black and white screens, full
+    screen, progress bar, position display, help, right-click and long-press menu, touch.
+  - Presenter window: current and next step, notes, clock, timer.
+  - Links in the slides PDF stay clickable in the HTML (needs `pypdf`).
+  - The player exposes `window.TeXCast.deck` and a `texcast:show` event for add-ons.
+- `\tcNote[from=k]{text}` (`\Note` with `short`): speaker notes. They never appear in a PDF
+  or the manifest; they go to `aux/<job>/<job>.texcast-notes.jsonl`, and into the HTML only
+  with `tools/texcast -N`.
+- `tests/html.sh`: checks the plain and add-on HTML and that notes stay private.
+
 ## 0.1.0 (2026-12-13)
 
 First public scaffold.

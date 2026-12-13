@@ -73,12 +73,17 @@ with `latexmk -lualatex`.
   in-between pages per change to the slides PDF. See [`examples/tween`](examples/tween)
   and decisions 12 to 18 in [`docs/DECISIONS.md`](docs/DECISIONS.md). Component stills
   need Node and `rsvg-convert`.
+- **Presenting from the browser** (opt-in): `tools/texcast -P` adds remote-friendly keys,
+  an overview, a presenter window with notes, next step and timer, black screen, links and
+  more to the HTML; `-N` adds speaker notes written with `\tcNote`. See
+  [`docs/PRESENTING.md`](docs/PRESENTING.md).
 
 ## Tests
 
 ```sh
 l3build check          # unit tests in testfiles/
 sh tests/examples.sh   # builds every example in every mode and checks the results
+sh tests/html.sh       # the HTML player with and without the presenting add-on
 node tests/tween.test.js  # the tween maths shared by the player and the stills
 ```
 

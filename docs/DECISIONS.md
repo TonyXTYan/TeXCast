@@ -162,3 +162,60 @@ same timing and easings, for printing a motion or for a viewer without the HTML 
 Only values that tween move on those pages; everything else stays at the step before. It
 applies to the slides PDF only: handouts and print show the final state, and the HTML
 player tweens itself. Without `-T`, every existing document builds as before.
+
+## 19. Presenting features are an opt-in add-on, in their own files
+
+Features for giving a talk from the browser (remote keys, overview, presenter window,
+black screen and so on) live in `tools/html/present.js` and `present.css`, and go into the
+HTML only with `-P` (`steps2html.py --present`). Without it the HTML is the plain player.
+Keeping them out of `player.js` keeps the plain player small and easy to read, and lets a
+page that should only step through a deck (a figure on a website, a handout) stay simple.
+The player gives add-ons one small interface, `window.TeXCast.deck` and a `texcast:show`
+event, and an add-on named in `TeXCast.addons` takes over keys and clicks so two key
+handlers never run at once.
+
+## 20. Speaker notes stay out of every public output
+
+`\tcNote` writes to its own file in `aux/`, not to the manifest, so the PDF, the manifest
+and the output folder never carry notes, and the Pages build (which removes `aux/`) cannot
+publish them. They go into the HTML only with `-N`, a separate switch from `-P`, so the
+usual build for sharing a talk (`-P`) has the presenting features without the notes.
+`tests/html.sh` checks all of this.
+
+## 21. Links come from the PDF's own link annotations
+
+The HTML is made of page images, so links would be lost. With the add-on on, the build
+reads each page's link annotations (with `pypdf`, optional) and puts a transparent link
+over the same place, shown on the steps whose pages carry it. Reading the PDF, rather than
+asking authors for new commands, means `\href`, `\hyperlink` and slide references just
+work. Only `http`, `https` and `mailto` addresses are kept, so a link cannot run script or
+open a local file; links inside the deck become `#<slide>.<step>`.
+
+## 22. Overview and filmstrip reuse the step images
+
+The overview grid and filmstrip show each slide's last step using the step images
+already in the page, scaled by the browser, rather than making separate thumbnail files at
+build time. The HTML stays one file and the build stays as fast as before.
+
+## 23. The presenter window talks through the browser, not a server
+
+The presenter window is the same HTML file opened with `?presenter`. It talks to the
+slides window through `BroadcastChannel`, falling back to `postMessage` with its opener,
+so it also works from a file opened from disk. There is no server and nothing leaves the
+computer. If it cannot open or connect, the notes open on the main screen.
+
+## 24. Remotes: read every key field, and limit held keys
+
+Presentation clickers send different keys (page keys, arrows, media or volume keys), and
+some browsers fill in only older key fields. The add-on reads `key`, older key names,
+`code` and `keyCode`. A held key moves at most every 0.4 s, so a stuck button or a long
+press cannot run through the deck. F5, which many clickers send to start a slideshow, goes
+full screen and never reloads.
+
+## 25. Per-object motion stays with tweening
+
+An earlier talk player these features were first written for also morphed individual
+objects between steps by comparing the SVG of each page. TeXCast already moves objects
+through tweening (decisions 15 to 18), where the source says what moves, so the add-on
+does not add a second, guessed motion system. Whole-step fades and tween glides are both
+turned off by the add-on's no-fade mode (A) and by Shift with a move.
