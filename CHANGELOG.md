@@ -12,6 +12,9 @@ New features only; existing documents build and look the same.
   the HTML player loads the page in a frame while its slide is on screen. The manifest
   gains `{"embed":..}` records with the embed's place on the canvas in mm.
 - `tools/texcast -S`: strict mode, fails when any content does not fit.
+- `\tcPut` now checks that content placed in a region fits it, and logs a `TeXCast fit:`
+  line when it is wider or taller (the PDF is unchanged).
+- Fit lines give lengths to 0.1 mm and are no longer cut in two by the log's line length.
 - Example `examples/media`, built by `tests/examples.sh` and published on the Pages site.
 
 ## 0.1.0 (2026-12-13)

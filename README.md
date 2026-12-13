@@ -64,7 +64,8 @@ with `latexmk -lualatex`.
 - **Live embeds**: `\tcEmbed[in=figure,url=sim.html,link=https://example.org/sim.html]{still}`
   shows the still (as a link) in PDFs, and the page itself over the still in the HTML player.
   See [`examples/media`](examples/media).
-- **Strict fit check**: `tools/texcast -S` fails the build when content does not fit.
+- **Fit checks**: `\tcPut` now reports content wider or taller than its region, and
+  `tools/texcast -S` fails the build when anything does not fit.
 
 ## Tests
 

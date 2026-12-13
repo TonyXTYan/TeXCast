@@ -1,0 +1,11 @@
+% Lengths in fit messages, the embed geometry helper, and the fit check of \tcPut (print mode).
+\input{regression-test.tex}\relax
+\documentclass{article}
+\usepackage{texcast}
+\makeatletter
+\begin{document}
+\START
+\TEST{mm}{\TYPE{\texcast@mm{107.2mm} \texcast@mm{91mm} \texcast@mm{0.04mm} \texcast@mm{65.15mm}}}
+\TEST{mmof}{\texcast@mmof\a{91mm}\texcast@mmof\b{-2.5mm}\texcast@mmof\c{0.04mm}\TYPE{\a\space\b\space\c}}
+\TEST{put-fit}{\setbox0\hbox{\begin{tcslide}{Fit}\tcPut[in=figure]{\rule{120mm}{1mm}}\tcPut[in=column]{\rule{10mm}{1mm}}\end{tcslide}}}
+\END

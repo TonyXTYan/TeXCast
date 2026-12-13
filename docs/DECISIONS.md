@@ -74,3 +74,11 @@ Content that does not fit is logged (`TeXCast fit:`), and by default the build g
 so a draft always builds. `tools/texcast -S` turns those lines into a failed build, for
 CI and for finished decks. It is a build option rather than a package option so the same
 source builds both ways.
+
+## 11. `\tcPut` checks fit only where it places by region
+
+Content placed in a region or grid cell is measured, and a `TeXCast fit:` line is logged
+when it is wider or taller than that box, with 0.1 mm of slack for rounding. Content placed
+next to another item (`below=` and friends) is not checked, because its box is the other
+item's neighbourhood, not a region. The check only logs, so existing documents still build
+and look the same; `-S` makes it fail a build.

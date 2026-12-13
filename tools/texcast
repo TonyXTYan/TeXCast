@@ -25,6 +25,7 @@ src=$1; dir=$(dirname -- "$src"); base=$(basename -- "$src" .tex)
 [ -n "$out" ] || out="$dir/build"
 mkdir -p "$out"; out=$(CDPATH= cd -- "$out" && pwd)
 TEXINPUTS="$here/../tex//:${TEXINPUTS:-}"; export TEXINPUTS
+max_print_line=10000; export max_print_line   # keep each "TeXCast fit:" line whole in the log
 if grep -q '\\documentclass[^{]*{beamer}' "$src"; then beamer=1; else beamer=; fi
 [ -n "$mode" ] || { [ -n "$beamer" ] && mode=slides || mode=print; }
 case $mode in all) modes="slides handout";; slides|handout|print) modes=$mode;; *) usage >&2; exit 2;; esac

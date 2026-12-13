@@ -79,6 +79,8 @@
 %   id=<name>          name it (a TikZ node), for below= and friends and for the manifest
 %   from=, until=, preset=, script=   animate it (texcast-anim.sty)
 %   node=<tikz options> anything else for the node
+% Content placed in a region (no below= and friends) is measured, and a "TeXCast fit:"
+% line is logged when it is wider or taller than the region or grid cell.
 \def\texcast@anchorparts#1{% sets \texcast@v (north|south|) and \texcast@h (west|east|)
   \def\texcast@v{}\def\texcast@h{}%
   \edef\texcast@tmpa{#1\space}%
@@ -149,9 +151,18 @@
     \edef\texcast@tmpa{\noexpand\tcAnim[id=\texcast@p@id\texcast@p@animkeys]}%
     \expandafter\def\expandafter\texcast@body\expandafter{\texcast@tmpa{#2}}\fi
   \edef\texcast@nodeopts{anchor=\texcast@anchor,inner sep=0pt,\texcast@wopt,font=\noexpand\tcBodyFont,text=tcInk,\texcast@p@node}%
+  % fit check: content placed in a region (not next to another item) must fit in it
+  \ifx\texcast@p@rel\@empty\iftexcast@measuring\else
+    \edef\texcast@tmpb{\noexpand\texcast@measurenode{\unexpanded\expandafter{\texcast@nodeopts}}}%
+    \expandafter\texcast@tmpb\expandafter{\texcast@body}%
+    \ifx\texcast@p@id\@empty\edef\texcast@tmpb{put in \texcast@p@in}\else\edef\texcast@tmpb{put \texcast@p@id}\fi
+    \texcast@fit{\texcast@tmpb\space width}{\wd\texcast@measurebox}{\dimexpr\texcast@xb mm-\texcast@xa mm+.1mm\relax}%
+    \texcast@fit{\texcast@tmpb\space height}{\dimexpr\ht\texcast@measurebox+\dp\texcast@measurebox\relax}{\dimexpr\texcast@yb mm-\texcast@ya mm+.1mm\relax}%
+  \fi\fi
   \edef\texcast@tmpb{\noexpand\node[\unexpanded\expandafter{\texcast@nodeopts}] \texcast@name at ($(\texcast@at)+(\texcast@shift)$)}%
   \texcast@tmpb{\texcast@body};%
   \endgroup}
+\newcommand\texcast@measurenode[2]{\texcast@measure{\tikz\node[#1]{#2};}}
 \def\texcast@getregion#1#2#3#4{\def\texcast@xa{#1}\def\texcast@ya{#2}\def\texcast@xb{#3}\def\texcast@yb{#4}}
 %
 % ---------------------------------------------------------------- the right-hand column
