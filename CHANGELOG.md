@@ -12,8 +12,6 @@ New features only; existing documents build and look the same.
   on every page. `tests/html.sh` checks it.
 - Fixed: on a slide with a backdrop (`behind`), the PDF drew the backdrop's still over the
   slide's title, credit and meta line. These are now drawn last on such slides.
-- Fixed: the manifest gave a backdrop's slide colour as `"page"`, which the overview and
-  filmstrip read as a page number; it is now `"background"`.
 - `\tcFrames[keys]{prefix}{list}`: a sequence of images, one per build step, in one place
   (new file `texcast-media.sty`).
 - `\tcEmbed[keys]{still}`: a live web page over a still. PDFs show the still as a link;
@@ -71,7 +69,7 @@ New features only; existing documents build and look the same.
   build makes the pages without the background canvas, the player shows only the current
   step's page over the component, and the slide's background is the canvas colour. PDFs
   are unchanged (put the backdrop first on its slide). The manifest's component record
-  gains `"behind":true` and `"page"` (the canvas colour).
+  gains `"behind":true` and `"background"` (the canvas colour).
 - New default region `page`: the whole canvas (0, 0 to 160, 90 mm).
 - Example `examples/backdrop`; `tests/html.sh` checks it.
 
