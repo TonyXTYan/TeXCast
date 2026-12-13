@@ -260,8 +260,11 @@ instant. Slides PDFs are exactly what they would be without `morph=` (checked by
 Overview tiles, the filmstrip and the presenter window show a slide at a step. With
 moving objects and morph versions drawn as layers, a step's page alone misses them, so
 the player gives add-ons `TeXCast.deck.layersAt(slide, step)`, the layers shown there
-and where, and the add-on draws them over the page. Components (decision 16) still show
-as their empty box there, because they are drawn live by their scripts.
+and where, and the add-on draws them over the page. Components (decision 16) are drawn
+live by their scripts, so their box would be empty there. For the overview and filmstrip,
+a slide with a component carries a small JPEG of its last step taken from the slides PDF,
+where the component's still is drawn (`data-thumb`, made only with `-P`). The presenter
+window's step views still show the empty box.
 
 ## 29. Backdrops: the pages go see-through, not the component under them
 

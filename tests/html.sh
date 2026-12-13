@@ -77,6 +77,10 @@ if has "$tmp/M/morph.html" 'data-morphs=' && [ "$(grep -o 'class="layer"' "$tmp/
 pdftoppm -r 30 -png "$tmp/M/morph.pdf" "$tmp/M/p"; pdftoppm -r 30 -png "$tmp/P0/morph.pdf" "$tmp/P0/p"
 same=1; for f in "$tmp"/M/p-*.png; do cmp -s "$f" "$tmp/P0/$(basename "$f")" || same=0; done
 if [ $same = 1 ] && [ "$(ls "$tmp"/M/p-*.png | wc -l)" = "$(ls "$tmp"/P0/p-*.png | wc -l)" ]; then ok "morph= leaves the slides PDF unchanged"; else bad "morph= leaves the slides PDF unchanged"; fi
+# thumbnails: with -P, a slide with a component (drawn live) gets a picture of its last step
+# from the slides PDF for the overview and filmstrip; other slides use their step images
+sh "$root/tools/texcast" -P -o "$tmp/tw" "$root/examples/tween/tween.tex" >"$tmp/log-tw.txt" 2>&1 || { cat "$tmp/log-tw.txt"; exit 1; }
+if [ "$(grep -o 'data-thumb="data:image/jpeg' "$tmp/tw/tween.html" | wc -l | tr -d ' ')" = 1 ]; then ok "the component slide carries a thumbnail"; else bad "the component slide carries a thumbnail"; fi
 if command -v node >/dev/null 2>&1; then
   for f in player.js present.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi

@@ -98,6 +98,28 @@ def page_svgs(pdf, wanted, tmp):
     return out
 
 
+def thumbs_of(pdf, manifest, names, tmp):
+    """Thumbnails for the overview and filmstrip of slides with components, which the player
+    draws live and the step images leave out: the last key step of each slide in the full
+    slides PDF, stills and all, as a small JPEG data URL."""
+    last = {}
+    with open(manifest, encoding='utf-8') as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                rec = json.loads(line)
+                if 'page' in rec and 'layer' not in rec and not rec.get('sample') and rec.get('slide') in names:
+                    last[rec['slide']] = max(last.get(rec['slide'], 0), int(rec['page']))
+    out = {}
+    for name, p in last.items():
+        base = os.path.join(tmp, f't{p}')
+        subprocess.run(['pdftocairo', '-jpeg', '-jpegopt', 'quality=80', '-scale-to', '480', '-singlefile',
+                        '-f', str(p), '-l', str(p), pdf, base], check=True)
+        with open(base + '.jpg', 'rb') as f:
+            out[name] = 'data:image/jpeg;base64,' + base64.b64encode(f.read()).decode('ascii')
+    return out
+
+
 def script(js):
     # a script can't contain its own end tag
     return '<script>' + js.replace('</script', '<\\/script') + '</script>'
@@ -212,6 +234,8 @@ def main():
     ap.add_argument('--title', default='TeXCast deck')
     ap.add_argument('--srcdir', default='.')
     ap.add_argument('--present', action='store_true', help='add the presenting add-on (keys, grid, presenter window, links)')
+    ap.add_argument('--thumbs', metavar='PDF', help='with --present: the full slides PDF (and its manifest beside it), '
+                    'for thumbnails of slides whose components or moving objects the player draws')
     ap.add_argument('--notes', metavar='FILE', help='with --present: speaker notes from \\tcNote (<job>.texcast-notes.jsonl)')
     a = ap.parse_args()
     if a.notes and not a.present:
@@ -223,8 +247,11 @@ def main():
     if not pages:
         sys.exit('steps2html: the manifest lists no pages; build in slides mode first')
     n = len(pages)
+    thumbs = {}
     with tempfile.TemporaryDirectory() as tmp:
         svgs = page_svgs(a.pdf, list(pages) + list(layers), tmp)
+        if a.present and a.thumbs:
+            thumbs = thumbs_of(a.thumbs, os.path.splitext(a.thumbs)[0] + '.texcast.jsonl', {n for n, ts in tweens.items() if any(t.get('kind') == 'component' for t in ts)}, tmp)
     order, steps = [], {}
     for p in sorted(pages):
         name = pages[p]['slide']
@@ -252,6 +279,7 @@ def main():
                      + (f' data-embeds="{html.escape(json.dumps(embeds[name]))}"' if name in embeds else '')
                      + (f' data-tweens="{html.escape(json.dumps(tweens[name]))}"' if name in tweens else '')
                      + (f' data-morphs="{html.escape(json.dumps(morphs[name]))}"' if name in morphs else '')
+                     + (f' data-thumb="{thumbs[name]}"' if name in thumbs else '')
                      + f'>{imgs}{links_html(links.get(name, []))}</section>')
     with open(os.path.join(HERE, 'player.css'), encoding='utf-8') as f:
         css = f.read()

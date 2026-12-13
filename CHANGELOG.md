@@ -56,6 +56,8 @@ New features only; existing documents build and look the same.
     relative links to other files (no scheme, no leading `/`) are kept and open in the same
     tab. Web and mail links still open in a new tab; other addresses are still dropped.
   - The plain player follows `#<slide>.<step>` links and shows each link on its steps.
+- With `-P`, the overview and filmstrip show components too: a slide with a component
+  carries a small picture of its last step from the slides PDF, stills and all.
 - Backdrops: `\tcComponent[..., behind]` draws a component behind the slide's content in
   the HTML player too, for full-bleed live pictures under text. On such a slide the layers
   build makes the pages without the background canvas, the player shows only the current

@@ -41,7 +41,9 @@
     const ly = D.layersAt ? D.layersAt(i, clamp(k, 1, D.steps(i))) : [];
     return `<span class="tc-pic"><img alt="" loading="lazy" src="${esc(st.getAttribute('src'))}">` + ly.map(l =>
       `<img class="tc-pl" alt="" src="${esc(l.src)}" style="transform:${esc(l.transform)};transform-origin:${esc(l.origin)};opacity:${+l.opacity}">`).join('') + '</span>'; };
-  const thumb = i => pic(i, D.steps(i));
+  // a slide with components (drawn live by their scripts) carries a picture of its last step
+  // from the slides PDF, stills and all (data-thumb)
+  const thumb = i => S[i].dataset.thumb ? `<span class="tc-pic"><img alt="" loading="lazy" src="${esc(S[i].dataset.thumb)}"></span>` : pic(i, D.steps(i));
 
   // ---- keys. Remotes are keyboards: most send PageDown / PageUp, some arrows, F5 / Shift+F5 / Esc for
   // start and stop, B or . to blank; older browsers use other names. Missing names fall back to code and keyCode.
