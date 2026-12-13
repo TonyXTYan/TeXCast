@@ -237,7 +237,7 @@ scheme, no leading `/` and no backslash or quotes, so it cannot run script or re
 outside the site any more than a link on the same page could. `http`, `https` and `mailto`
 links are kept as before; anything else is still dropped.
 
-## 27. Backdrops: the pages go see-through, not the component under them
+## 29. Backdrops: the pages go see-through, not the component under them
 
 A live picture behind text (a sky, a field, a moving diagram under its own derivation)
 needs the component under the slide's pages, but the player puts components over the page

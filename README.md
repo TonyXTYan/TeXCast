@@ -83,7 +83,7 @@ with `latexmk -lualatex`.
   and relative links to other files are kept. See decision 26.
 - **Backdrops**: `\tcComponent[in=page, width=160, height=90, behind, ...]{name}` puts a
   live picture behind the title and text, in the HTML player as well as the PDF. See
-  [`examples/backdrop`](examples/backdrop) and decision 27.
+  [`examples/backdrop`](examples/backdrop) and decision 29.
 
 ## Tests
 
