@@ -66,11 +66,13 @@ you publish (built with `-H` or `-P`) never carries them.
 
 ## Links
 
-With `-P` or `-N`, links in the slides PDF stay clickable in the HTML: web and mail links
-open in a new tab, and links inside the deck (`\hyperlink`, slide references) jump to
-that slide and step. A link shows only on the steps whose page has it. Reading links
-needs the Python package `pypdf`; without it the build warns and the HTML has no links.
-Only `http`, `https` and `mailto` addresses are kept.
+Links in the slides PDF stay clickable in the HTML, with or without `-P`: web and mail
+links open in a new tab, links inside the deck (`\hyperlink`, slide references) jump to
+that slide and step, and relative links to other files open in the same tab. A link made
+with `\tcDeckLink{../02-next/lesson}{Next lesson}` opens the other deck's PDF from the PDF
+and its HTML from the HTML. A link shows only on the steps whose page has it. Reading
+links needs the Python package `pypdf`; without it the build warns and the HTML has no
+links. Other addresses (`javascript:`, `file:`, absolute paths) are dropped.
 
 ## Address options
 

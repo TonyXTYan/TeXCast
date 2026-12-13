@@ -26,6 +26,33 @@ assert any(chr(34) in x["note"] for x in n)' "$notes"; then ok "notes file is va
 if has "$tmp/N/deck.texcast.jsonl" '"note"'; then bad "notes stay out of the manifest"; else ok "notes stay out of the manifest"; fi
 if [ -e "$tmp/N/deck.texcast-notes.jsonl" ]; then bad "notes stay in aux/"; else ok "notes stay in aux/"; fi
 if pdftotext "$tmp/N/deck.pdf" - | grep -qF "$(python3 -c 'import json,sys; print(json.loads(open(sys.argv[1]).readline())["note"][:30])' "$notes")"; then bad "notes stay out of the PDF"; else ok "notes stay out of the PDF"; fi
+# links between decks: \tcDeckLink opens the other deck's PDF in the PDF and its HTML in the
+# HTML, in the plain player too; relative links are kept, script addresses are not
+if python3 -c 'import pypdf' 2>/dev/null; then
+  mkdir -p "$tmp/decks/one"
+  cat >"$tmp/decks/one/one.tex" <<'TEX'
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\begin{document}
+\begin{tcslide}[steps=2]{Links}
+  \Put[in=body,align=center]{\DeckLink{../two/two}{Next deck} \href{../../index.html}{Contents}
+    \href{https://example.org}{Web} \href{javascript:alert(1)}{Script}}
+\end{tcslide}
+\end{document}
+TEX
+  sh "$root/tools/texcast" -H -o "$tmp/decks/out" "$tmp/decks/one/one.tex" >"$tmp/log-decks.txt" 2>&1 || { cat "$tmp/log-decks.txt"; exit 1; }
+  D=$tmp/decks/out/one.html
+  if has "$D" 'class="tc-link" data-steps="1 2" href="../two/two.html"'; then ok "deck link goes to the other deck's HTML"; else bad "deck link goes to the other deck's HTML"; fi
+  if python3 -c 'import sys; from pypdf import PdfReader
+a=[x.get_object()["/A"] for x in PdfReader(sys.argv[1]).pages[0]["/Annots"]]
+assert any(str(x.get("/F",""))=="../two/two.pdf" for x in a), a' "$tmp/decks/out/one.pdf"; then ok "deck link opens the other deck's PDF"; else bad "deck link opens the other deck's PDF"; fi
+  if has "$D" 'href="../../index.html"' && ! has "$D" 'href="../../index.html"[^>]*target'; then ok "relative link kept, same tab"; else bad "relative link kept, same tab"; fi
+  if has "$D" 'href="https://example.org"[^>]*target="_blank"'; then ok "web link opens a new tab"; else bad "web link opens a new tab"; fi
+  if has "$D" 'javascript'; then bad "script address dropped"; else ok "script address dropped"; fi
+  if has "$D" 'addons:\['; then bad "links need no add-on"; else ok "links need no add-on"; fi
+else
+  echo "skip  deck links (pypdf is not installed)"
+fi
 if command -v node >/dev/null 2>&1; then
   for f in player.js present.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi

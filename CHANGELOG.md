@@ -49,6 +49,13 @@ New features only; existing documents build and look the same.
   or the manifest; they go to `aux/<job>/<job>.texcast-notes.jsonl`, and into the HTML only
   with `tools/texcast -N`.
 - `tests/html.sh`: checks the plain and add-on HTML and that notes stay private.
+- Links between decks: `\tcDeckLink{path}{text}` (`\DeckLink` with `short`) links to
+  `path.pdf` in the PDF and to `path.html` in the HTML; the manifest gains
+  `{"decklink":..}` records.
+  - The PDF's links now stay clickable in every HTML build, not only with `-P`, and
+    relative links to other files (no scheme, no leading `/`) are kept and open in the same
+    tab. Web and mail links still open in a new tab; other addresses are still dropped.
+  - The plain player follows `#<slide>.<step>` links and shows each link on its steps.
 
 ## 0.1.0 (2026-12-13)
 

@@ -219,3 +219,20 @@ objects between steps by comparing the SVG of each page. TeXCast already moves o
 through tweening (decisions 15 to 18), where the source says what moves, so the add-on
 does not add a second, guessed motion system. Whole-step fades and tween glides are both
 turned off by the add-on's no-fade mode (A) and by Shift with a move.
+
+## 26. Links between decks
+
+A series of decks (lessons, a talk in parts) needs a "next" link at the end that works in
+both outputs. `\tcDeckLink{path}{text}` takes the other deck's path without an extension:
+the PDF links to `path.pdf`, and the HTML build, which reads the path from the manifest,
+links to `path.html`. Only links made this way are switched to HTML, so a link to some
+other PDF (a paper, a data sheet) still opens that PDF. The path is relative to the deck's
+output, so the decks must sit side by side as they will be published.
+
+This widens decision 21 in two ways. Links are now kept in every HTML build, not only
+with the presenting add-on, because following a link is reading, not presenting; the
+plain player shows each link on its steps and follows links inside the deck. And relative
+links to other files are kept and open in the same tab: a plain relative path with no
+scheme, no leading `/` and no backslash or quotes, so it cannot run script or reach
+outside the site any more than a link on the same page could. `http`, `https` and `mailto`
+links are kept as before; anything else is still dropped.

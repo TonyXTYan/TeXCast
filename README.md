@@ -77,6 +77,10 @@ with `latexmk -lualatex`.
   an overview, a presenter window with notes, next step and timer, black screen, links and
   more to the HTML; `-N` adds speaker notes written with `\tcNote`. See
   [`docs/PRESENTING.md`](docs/PRESENTING.md).
+- **Links between decks**: `\tcDeckLink{../02-next/lesson}{Next lesson}` links to the other
+  deck's PDF in the PDF and to its HTML in the HTML, so a series of talks or lessons links
+  page to page. Links from the PDF now stay clickable in every HTML build (needs `pypdf`),
+  and relative links to other files are kept. See decision 26.
 
 ## Tests
 

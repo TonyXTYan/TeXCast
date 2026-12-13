@@ -20,7 +20,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
-            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin
+            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin \
+            python3-pypdf
       - name: Build demo and sample talk
         run: |
           tools/texcast -m all -H -o site/demo examples/demo/demo.tex

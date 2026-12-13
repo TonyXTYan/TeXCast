@@ -14,3 +14,8 @@ html,body{margin:0;height:100%;background:#111;}
 .component{position:absolute;z-index:1;}
 .component>svg,.component>canvas{display:block;width:100%;height:100%;}
 .tc-instant .slide,.tc-instant .step{transition:none!important;}
+/* links from the PDF: a transparent box over the link, shown on the steps whose pages have it */
+.tc-links{position:absolute;inset:0;z-index:1;pointer-events:none;}
+.tc-link{position:absolute;display:block;pointer-events:auto;border-radius:2px;}
+.tc-link[hidden]{display:none;}
+.tc-link:hover,.tc-link:focus-visible{background:#1f5fbf22;outline:1px solid #1f5fbf66;}

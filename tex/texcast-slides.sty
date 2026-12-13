@@ -139,9 +139,20 @@
     \immediate\write\texcast@notesfile{{"note":"\texcast@notestr","slide":"\texcast@str\tcSlideName","from":\number\numexpr\texcast@n@from\relax}}}\fi\fi
   \endgroup\ignorespaces}
 %
+% ---------------------------------------------------------------- links to other decks
+% \tcDeckLink{path}{text}: a link to another deck, given without an extension and relative
+% to this deck's output (for example ../02-simultaneity/lesson). In the PDF it opens
+% path.pdf; in the HTML (tools/html/steps2html.py) it opens path.html, so a series of
+% decks links PDF to PDF and page to page. The path is written to the manifest as
+% {"decklink":"path"}. Without hyperref the text is printed with no link.
+\NewDocumentCommand\tcDeckLink{mm}{%
+  \iftexcast@measuring\else\texcast@writenow{{"decklink":"\texcast@str{#1}"}}\fi
+  \ifdefined\href\href{#1.pdf}{#2}\else#2\fi}
+%
 \texcast@addshort\Slide\tcSlide
 \texcast@addshort\Part\tcPart
 \texcast@addshort\Backup\tcBackup
 \texcast@addshort\SlideRef\tcSlideRef
 \texcast@addshort\Note\tcNote
+\texcast@addshort\DeckLink\tcDeckLink
 \endinput

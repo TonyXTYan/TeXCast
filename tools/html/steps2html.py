@@ -20,13 +20,15 @@ moves; a component is drawn live by its script, which is copied into the HTML fi
 (--srcdir: where the scripts' paths start). Sampled pages (-T) are skipped.
 --present adds the presenting add-on (present.js, present.css): remote and keyboard keys, an
 overview grid, a filmstrip, black and white screens, full screen, a presenter window with the
-next step, a clock and a timer, a menu, touch gestures and a help overlay. It also keeps the
-PDF's links clickable (read with pypdf when it is installed). Without --present the output is
-the plain player. --notes adds the speaker notes that \\tcNote wrote (<job>.texcast-notes.jsonl);
+next step, a clock and a timer, a menu, touch gestures and a help overlay. Without --present
+the output is the plain player. Either way the PDF's links stay clickable (read with pypdf
+when it is installed): web and mail links, links inside the deck, and relative links to other
+files, so one deck can link to the next; a link made with \\tcDeckLink goes to the other
+deck's HTML file instead of its PDF. --notes adds the speaker notes that \\tcNote wrote (<job>.texcast-notes.jsonl);
 they are left out unless asked for, so a page meant for the public never carries them.
 Needs: Python 3.8+, pdftocairo; pypdf (optional) for links.
 """
-import argparse, base64, html, json, os, shutil, subprocess, sys, tempfile
+import argparse, base64, html, json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -53,6 +55,31 @@ def read_manifest(path):
             elif 'slide' in rec:
                 slides.append(rec)
     return pages, slides, anims, embeds, tweens, layers
+
+
+def read_decklinks(path):
+    """The decks that \\tcDeckLink points to (paths without .pdf), from the manifest."""
+    out = set()
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            if '"decklink"' in line:
+                out.add(json.loads(line)['decklink'])
+    return out
+
+
+# a relative path to another file: no scheme, not from the root, no backslash or quotes
+RELATIVE = re.compile(r'^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!/)[A-Za-z0-9._~/-]+(#[A-Za-z0-9._-]*)?$')
+
+
+def relative_href(target, decks):
+    """A link to another file, kept only as a plain relative path; a \\tcDeckLink deck's PDF
+    becomes its HTML file."""
+    if not target or not RELATIVE.match(target):
+        return None
+    path, _, frag = target.partition('#')
+    if path.endswith('.pdf') and path[:-4] in decks:
+        path = path[:-4] + '.html'
+    return path + ('#' + frag if frag else '')
 
 
 def page_svgs(pdf, wanted, tmp):
@@ -83,14 +110,15 @@ def read_notes(path):
     return notes
 
 
-def pdf_links(pdf, pages):
+def pdf_links(pdf, pages, decks=()):
     """Link annotations per PDF page: [(page, (x, y, w, h) as fractions from the top left, href, label)].
-    Web and mail links keep their address; links inside the document become #<slide>.<step>."""
+    Web and mail links keep their address; links inside the document become #<slide>.<step>;
+    relative links to other files (another deck) are kept, see relative_href."""
     try:
         from pypdf import PdfReader
         from pypdf.generic import Destination
     except ImportError:
-        print('steps2html: pypdf is not installed, so the HTML has no links (pip install pypdf)', file=sys.stderr)
+        print('steps2html: pypdf is not installed, so the HTML has no links (pip install pypdf); links between decks need it too', file=sys.stderr)
         return []
     reader = PdfReader(pdf)
     refs = {p.indirect_reference.idnum: i + 1 for i, p in enumerate(reader.pages) if p.indirect_reference}
@@ -134,6 +162,14 @@ def pdf_links(pdf, pages):
                 uri = str(act.get('/URI', ''))
                 if uri.split(':', 1)[0].lower() in ('http', 'https', 'mailto'):
                     href = label = uri
+                else:
+                    href = label = relative_href(uri, decks)
+            elif act.get('/S') == '/GoToR':   # hyperref's \href{other.pdf}
+                f = act.get('/F')
+                f = f.get_object() if hasattr(f, 'get_object') else f
+                if hasattr(f, 'get'):
+                    f = f.get('/UF') or f.get('/F')
+                href = label = relative_href(str(f) if f is not None else '', decks)
             else:
                 target = page_of(act['/D']) if act.get('/S') == '/GoTo' and '/D' in act else page_of(a['/Dest']) if '/Dest' in a else None
                 if target in pages:
@@ -152,7 +188,7 @@ def links_html(links):
         merged.setdefault(key, [rect, href, label, []])[3].append(step)
     out = []
     for rect, href, label, steps in merged.values():
-        ext = not href.startswith('#')
+        ext = re.match(r'[a-z]+:', href) is not None   # web and mail links open in a new tab
         style = 'left:%.3f%%;top:%.3f%%;width:%.3f%%;height:%.3f%%' % tuple(100 * v for v in rect)
         out.append(f'<a class="tc-link" data-steps="{" ".join(map(str, sorted(set(steps))))}" href="{html.escape(href)}" '
                    f'aria-label="{html.escape(label)}" style="{style}"'
@@ -189,10 +225,9 @@ def main():
             steps[name] = []
         steps[name].append(svgs[p])
     links = {}
-    if a.present:
-        for p, rect, href, label in pdf_links(a.pdf, pages):
-            if p in pages:
-                links.setdefault(pages[p]['slide'], []).append((int(pages[p]['step']), rect, href, label))
+    for p, rect, href, label in pdf_links(a.pdf, pages, read_decklinks(manifest)):
+        if p in pages:
+            links.setdefault(pages[p]['slide'], []).append((int(pages[p]['step']), rect, href, label))
     info = {s['slide']: s for s in slides}
     parts = []
     for name in order:
@@ -243,10 +278,10 @@ def main():
            f'<body>{head}<main id="deck">{"".join(parts)}</main>{pre}{script(js)}{tail}</body></html>')
     with open(a.out, 'w', encoding='utf-8') as f:
         f.write(doc)
-    extra = ''
+    nlinks = doc.count('class="tc-link"')
+    extra = f', {nlinks} links' if nlinks else ''
     if a.present:
-        nlinks = doc.count('class="tc-link"')
-        extra = f', presenting add-on, {nlinks} links'
+        extra = ', presenting add-on' + extra
         if a.notes:
             extra += ', speaker notes'
     print(f'steps2html: {len(order)} slides, {n} steps{extra} -> {a.out}')

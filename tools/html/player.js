@@ -7,6 +7,7 @@
    Tweens (data-tweens): stepping forward or back by one step moves every tweened value
    smoothly to its value at the new step (tween.js); jumps and slide changes are instant.
    Moving objects are layer images; components are drawn by their scripts, live.
+   Links (.tc-link, from the PDF's links) show only on the steps whose pages carry them.
    Add-ons (window.TeXCast.addons, set by steps2html before this script) build on
    TeXCast.deck below; with the "present" add-on, it handles keys, clicks and the hash. */
 (function(){
@@ -35,6 +36,7 @@
     s=ns;k=nk;embeds(slides[ns],k+1);tweens(slides[ns],k+1,glide);
     const anims=JSON.parse(slides[ns].dataset.anims||'[]');
     anims.forEach(a=>{if(a.script&&TeXCast.scripts[a.script])TeXCast.scripts[a.script](slides[ns],k+1,a);});
+    slides[ns].querySelectorAll('.tc-link').forEach(a=>{a.hidden=!(' '+a.dataset.steps+' ').includes(' '+(k+1)+' ');});
     if(push)history.replaceState(null,'','#'+slides[ns].id+'.'+(k+1));
     dispatchEvent(new CustomEvent('texcast:show',{detail:{slide:s,step:k+1,from:was,instant:!!instant}}));
   }
@@ -108,9 +110,11 @@
       else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
       else if(e.key==='Home')show(0,0,1);
       else if(e.key==='End')show(slides.length-1,0,1);});
-    document.addEventListener('click',e=>{if(e.target.closest('iframe,.component'))return;(e.clientX<innerWidth/3?prev:next)();});
+    document.addEventListener('click',e=>{if(e.target.closest('a,iframe,.component'))return;(e.clientX<innerWidth/3?prev:next)();});
+    addEventListener('hashchange',()=>{const i=fromHash();if(i)show(i[0],i[1],0);});
   }
-  const m=location.hash.slice(1).match(/^(.*)\.(\d+)$/);
-  const i=m?slides.findIndex(x=>x.id===m[1]):-1;
-  if(i>=0)show(i,+m[2]-1,0);else show(0,0,0);
+  function fromHash(){const m=location.hash.slice(1).match(/^(.*)\.(\d+)$/);
+    const i=m?slides.findIndex(x=>x.id===m[1]):-1;return i>=0?[i,+m[2]-1]:null;}
+  const h=fromHash();
+  if(h)show(h[0],h[1],0);else show(0,0,0);
 })();
