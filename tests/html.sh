@@ -64,7 +64,9 @@ if has "$H" 'class="slide tc-clear"'; then bad "other slides keep their backgrou
 pdftocairo -svg -f 1 -l 1 "$tmp/B/aux/backdrop-layers/backdrop-layers.pdf" "$tmp/B-layers.svg"
 pdftocairo -svg -f 1 -l 1 "$tmp/B/backdrop.pdf" "$tmp/B-pdf.svg"
 if has "$tmp/B-pdf.svg" 'rgb(100%,100%,100%)' && ! has "$tmp/B-layers.svg" 'rgb(100%,100%,100%)'; then
-  ok "backdrop pages are see-through in HTML only"; else bad "backdrop pages are see-through in HTML only"; fi
+  ok "backdrop pages are see-through in HTML only"; else bad "backdrop pages are see-through in HTML only"
+  for f in "$tmp/B-pdf.svg" "$tmp/B-layers.svg"; do echo "  $f: $(grep -c 'rgb(100%,100%,100%)' "$f") white fills"; grep -o '<path[^>]*rgb(100%,100%,100%)[^>]*>' "$f" | head -3 | cut -c1-300; done
+  pdfinfo "$tmp/B/aux/backdrop-layers/backdrop-layers.pdf" | grep -E 'Pages|Page size'; fi
 if command -v node >/dev/null 2>&1; then
   for f in player.js present.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi
