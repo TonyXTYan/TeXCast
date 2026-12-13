@@ -6,27 +6,37 @@
    embed go to it; click outside it to step on.
    Tweens (data-tweens): stepping forward or back by one step moves every tweened value
    smoothly to its value at the new step (tween.js); jumps and slide changes are instant.
-   Moving objects are layer images; components are drawn by their scripts, live. */
+   Moving objects are layer images; components are drawn by their scripts, live.
+   Add-ons (window.TeXCast.addons, set by steps2html before this script) build on
+   TeXCast.deck below; with the "present" add-on, it handles keys, clicks and the hash. */
 (function(){
   const slides=[...document.querySelectorAll('.slide')];
   const TeXCast=window.TeXCast=window.TeXCast||{};TeXCast.scripts=TeXCast.scripts||{};
   TeXCast.components=TeXCast.components||{};
   const Tween=window.TeXCastTween;
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const addons=TeXCast.addons||[];
+  const root=document.documentElement;
   let s=0,k=0;
-  function show(ns,nk,push){
+  const stepsOf=i=>slides[i].querySelectorAll('.step').length;
+  // instant: no fade for this move (the add-ons' modifier keys and jumps)
+  function show(ns,nk,push,instant){
     ns=Math.max(0,Math.min(slides.length-1,ns));
     const steps=slides[ns].querySelectorAll('.step');
     nk=Math.max(0,Math.min(steps.length-1,nk));
+    if(instant){root.classList.add('tc-instant');requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('tc-instant')));}
     slides.forEach((el,i)=>el.classList.toggle('on',i===ns));
     // a step is the whole page at that step: show it over the ones before, so a fade never shows a gap
     steps.forEach((el,i)=>el.classList.toggle('on',i<=nk));
-    const glide=ns===s&&Math.abs(nk-k)===1;
+    // tc-static: the present add-on's "no fades" mode also stops tween glides
+    const glide=!instant&&!root.classList.contains('tc-static')&&ns===s&&Math.abs(nk-k)===1;
     if(ns!==s){embeds(slides[s],-1);tweens(slides[s],null);}
+    const was={slide:s,step:k+1};
     s=ns;k=nk;embeds(slides[ns],k+1);tweens(slides[ns],k+1,glide);
     const anims=JSON.parse(slides[ns].dataset.anims||'[]');
     anims.forEach(a=>{if(a.script&&TeXCast.scripts[a.script])TeXCast.scripts[a.script](slides[ns],k+1,a);});
     if(push)history.replaceState(null,'','#'+slides[ns].id+'.'+(k+1));
+    dispatchEvent(new CustomEvent('texcast:show',{detail:{slide:s,step:k+1,from:was,instant:!!instant}}));
   }
   function place(node,e){ // a box given in canvas millimetres (origin bottom left)
     const W=(e.canvas||[160,90])[0],H=(e.canvas||[160,90])[1];
@@ -86,14 +96,20 @@
         try{if(x.inst&&x.inst.update)x.inst.update(v);else if(c.svg)x.node.innerHTML=c.svg(v,box);}catch(e){console.error(e);}
       }});
   }
-  function next(){const n=slides[s].querySelectorAll('.step').length;if(k<n-1)show(s,k+1,1);else if(s<slides.length-1)show(s+1,0,1);}
-  function prev(){if(k>0)show(s,k-1,1);else if(s>0)show(s-1,slides[s-1].querySelectorAll('.step').length-1,1);}
-  document.addEventListener('keydown',e=>{
-    if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
-    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
-    else if(e.key==='Home')show(0,0,1);
-    else if(e.key==='End')show(slides.length-1,0,1);});
-  document.addEventListener('click',e=>{if(e.target.closest('iframe,.component'))return;(e.clientX<innerWidth/3?prev:next)();});
+  function next(instant){const n=stepsOf(s);if(k<n-1)show(s,k+1,1,instant);else if(s<slides.length-1)show(s+1,0,1,instant);}
+  function prev(instant){if(k>0)show(s,k-1,1,instant);else if(s>0)show(s-1,stepsOf(s-1)-1,1,instant);}
+  // for add-ons: slide i counts from 0, step from 1
+  TeXCast.deck={slides,get pos(){return{slide:s,step:k+1};},steps:stepsOf,
+    show:(i,step,instant)=>show(i,step-1,1,instant),next,prev,
+    find:id=>slides.findIndex(x=>x.id===id)};
+  if(!addons.includes('present')){
+    document.addEventListener('keydown',e=>{
+      if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
+      else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+      else if(e.key==='Home')show(0,0,1);
+      else if(e.key==='End')show(slides.length-1,0,1);});
+    document.addEventListener('click',e=>{if(e.target.closest('iframe,.component'))return;(e.clientX<innerWidth/3?prev:next)();});
+  }
   const m=location.hash.slice(1).match(/^(.*)\.(\d+)$/);
   const i=m?slides.findIndex(x=>x.id===m[1]):-1;
   if(i>=0)show(i,+m[2]-1,0);else show(0,0,0);

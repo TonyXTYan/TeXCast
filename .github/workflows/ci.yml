@@ -22,6 +22,8 @@ jobs:
           node tests/tween.test.js
       - name: Example builds
         run: sh tests/examples.sh
+      - name: HTML tests
+        run: sh tests/html.sh
       - name: Upload failed test logs
         if: failure()
         uses: actions/upload-artifact@v4

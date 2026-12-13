@@ -1,0 +1,473 @@
+/* TeXCast "present" add-on for the HTML player. LPPL 1.3c or later (see LICENSE).
+   Built in with `steps2html.py --present` (`tools/texcast -P`); without it the player is unchanged.
+   Runs after player.js and drives it through window.TeXCast.deck.
+
+   Moving   → ↓ Space PgDn Enter: next step · ← ↑ PgUp Backspace: previous step
+            the same with Shift, Ctrl, Alt or Cmd: no fade · Home / End · [ ]: previous / next slide
+            a number then Enter (3, 3.2, B1, B1.2): go there · G or O: overview grid
+            click or tap: right two thirds next, left third back · swipe sideways · long-press or right-click: menu
+   Showing  B or . black screen · W or , white screen · F (F5, Shift+F5) full screen · S or D filmstrip
+            P presenter window · N speaker notes here · A fades on/off · T progress bar · H position · R reset · ? help
+   Remotes  keys are read from ev.key, older key names, ev.code and keyCode, so most presentation remotes work;
+            a held move key moves at most every 0.4 s; F5 never reloads.
+   URL      #<slide>.<step> or #<number>.<step> (#3.2, #B1): go there, also when the hash changes (internal links)
+            ?static: start with fades off · ?invert=on|dark: slides drawn inverted (dark: only in dark mode)
+            ?presenter: this page is the presenter window
+   Events   'texcast:present' on window, detail {blank, static}, after each change of those. */
+(function(){
+  'use strict';
+  const TC = window.TeXCast, D = TC && TC.deck;
+  if (!D) return;
+  const Q = new URLSearchParams(location.search);
+  const S = D.slides, N = S.length;
+  const LBL = S.map((el, i) => el.dataset.number || String(i + 1));
+  const backup = i => /^B/i.test(LBL[i]);
+  const notesEl = document.getElementById('tc-notes');
+  const NOTES = notesEl ? JSON.parse(notesEl.textContent) : null;   // {slide id: [{from, text}]}
+  const CHAN = 'texcast-present ' + location.pathname + ' ' + N;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+  const el = (tag, attrs, parent, html) => { const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+    if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+  const near = (ev, sel) => ev.target && ev.target.closest ? ev.target.closest(sel) : null;
+  const isMod = ev => ev.shiftKey || ev.ctrlKey || ev.altKey || ev.metaKey;
+  const mmss = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const name = i => (backup(i) ? 'backup ' : 'slide ') + LBL[i];
+  const stepImg = (i, k) => { const st = S[i].querySelectorAll('.step'); return st[clamp(k, 1, st.length) - 1]; };
+  const thumb = i => { const st = S[i].querySelectorAll('.step'); return st.length ? st[st.length - 1].getAttribute('src') : ''; };
+
+  // ---- keys. Remotes are keyboards: most send PageDown / PageUp, some arrows, F5 / Shift+F5 / Esc for
+  // start and stop, B or . to blank; older browsers use other names. Missing names fall back to code and keyCode.
+  const OLDKEY = {Right: 'ArrowRight', Left: 'ArrowLeft', Up: 'ArrowUp', Down: 'ArrowDown', Esc: 'Escape', Spacebar: ' ',
+    Apps: 'ContextMenu', VolumeUp: 'AudioVolumeUp', VolumeDown: 'AudioVolumeDown', MediaNextTrack: 'MediaTrackNext',
+    MediaPreviousTrack: 'MediaTrackPrevious'};
+  const CODEKEY = {Space: ' ', Period: '.', Comma: ',', KeyB: 'b', KeyW: 'w', NumpadEnter: 'Enter'};
+  const KC = {8: 'Backspace', 9: 'Tab', 13: 'Enter', 27: 'Escape', 32: ' ', 33: 'PageUp', 34: 'PageDown', 35: 'End',
+    36: 'Home', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 66: 'b', 87: 'w', 93: 'ContextMenu',
+    116: 'F5', 166: 'BrowserBack', 167: 'BrowserForward', 174: 'AudioVolumeDown', 175: 'AudioVolumeUp',
+    176: 'MediaTrackNext', 177: 'MediaTrackPrevious', 188: ',', 190: '.'};
+  function keyOf(ev) {
+    let k = ev.key;
+    if (k && OLDKEY[k]) k = OLDKEY[k];
+    if (!k || k === 'Unidentified')
+      k = (ev.code && (CODEKEY[ev.code] || (/^(Arrow\w+|Page\w+|Home|End|Enter|Escape|Tab|Backspace|F5|Audio\w+|Media\w+|Browser\w+)$/.test(ev.code) && ev.code)))
+        || KC[ev.keyCode || ev.which] || '';
+    return k;
+  }
+  const NEXT = ['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter', 'AudioVolumeUp', 'MediaTrackNext', 'BrowserForward'];
+  const BACK = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace', 'AudioVolumeDown', 'MediaTrackPrevious', 'BrowserBack'];
+  const REPEAT_MS = 400;
+  // '3', '3.2', 'B1', 'b1.2'; a plain number with no such label is a slide index from 1
+  function find(txt) {
+    const m = /^(b?)(\d+)(?:\.(\d*))?$/i.exec(String(txt).trim()); if (!m) return null;
+    let i = LBL.findIndex(l => l.toUpperCase() === (m[1] ? 'B' : '') + String(+m[2]));
+    if (i < 0 && !m[1] && +m[2] >= 1 && +m[2] <= N) i = +m[2] - 1;
+    return i < 0 ? null : [i, clamp(+m[3] || 1, 1, D.steps(i))];
+  }
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.slice(1)); if (!h) return null;
+    const m = /^(.*?)(?:\.(\d+))?$/.exec(h), i = D.find(m[1]);
+    if (i >= 0) return [i, clamp(+m[2] || 1, 1, D.steps(i))];
+    return find(h);
+  }
+  // the other window: BroadcastChannel where it works, else postMessage (file:// pages, some frames)
+  function link(peer, on) {
+    let bc = null, via = null;
+    try { bc = new BroadcastChannel(CHAN); bc.onmessage = e => { if (!e.data || e.data.chan !== CHAN) return; via = via || 'bc'; if (via === 'bc') on(e.data, null); }; } catch (e) { bc = null; }
+    addEventListener('message', e => { const d = e.data; if (!d || d.chan !== CHAN || e.source === window) return;
+      const w = peer(); if (w && e.source !== w) return; via = via || 'pm'; if (via === 'pm') on(d, e.source); });
+    return msg => { msg.chan = CHAN;
+      if (bc && via !== 'pm') try { bc.postMessage(msg); } catch (e) {}
+      if (via !== 'bc') { const w = peer(); if (w) try { w.postMessage(msg, '*'); } catch (e) {} } };
+  }
+  function notesHTML(i, k) {
+    if (!NOTES) return '<p class="tc-dim">This page was built without speaker notes (build with -N).</p>';
+    const list = NOTES[S[i].id] || [];
+    if (!list.length) return `<p class="tc-dim">No notes for ${esc(name(i))}.</p>`;
+    const now = Math.max(0, ...list.map(n => n.from || 1).filter(f => f <= k));
+    return `<div class="tc-nh">${esc(name(i))}</div>` + list.map(n => { const f = n.from || 1;
+      return `<div class="tc-ns${f === now ? ' now' : f > k ? ' later' : ''}"><div class="tc-sn">step ${f}</div><p>${esc(n.text)}</p></div>`; }).join('');
+  }
+
+  // invert the slides for a dark room or page (never by default)
+  const inv = (Q.get('invert') || '').toLowerCase();
+  if (inv === 'on' || inv === 'dark' && matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('tc-inv');
+
+  if (Q.has('presenter')) return presenter();
+
+  // ================================================================== the deck window
+  const root = document.documentElement, body = document.body;
+  let staticMode = Q.has('static'), blankC = null, hudOn = false, progOn = false, presenting = false;
+  const setStatic = on => { staticMode = on; root.classList.toggle('tc-static', on); announce(); };
+  setStatic(staticMode);
+  const ui = el('div', {id: 'tc-ui'}, body);
+  const blank = el('div', {id: 'tc-blank'}, ui), toastE = el('div', {id: 'tc-toast', role: 'status'}, ui);
+  const gotoE = el('div', {id: 'tc-goto'}, ui), prog = el('div', {id: 'tc-progress'}, ui, '<i></i>'), hud = el('div', {id: 'tc-hud'}, ui);
+  const notesBox = el('div', {id: 'tc-notesbox', class: 'tc-panel'}, ui);
+  let toastT = 0;
+  function toast(t, ms) { toastE.textContent = t; toastE.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastE.classList.remove('show'), ms || 1600); }
+  function announce() { dispatchEvent(new CustomEvent('texcast:present', {detail: {blank: blankC, static: staticMode}})); }
+
+  // ---- moving
+  const total = (() => { let t = 0; for (let i = 0; i < N; i++) if (!backup(i)) t += D.steps(i); return t; })();
+  const lastMain = (() => { for (let i = N - 1; i >= 0; i--) if (!backup(i)) return i; return N - 1; })();
+  const instantFor = mod => mod || staticMode;
+  function next(mod) { const p = D.pos;
+    if (p.slide === N - 1 && p.step === D.steps(N - 1)) { toast('Last step of the deck'); return; }
+    if (p.slide === lastMain && p.step === D.steps(lastMain) && p.slide + 1 < N && backup(p.slide + 1)) toast('Backup slides');
+    D.next(instantFor(mod)); }
+  function back(mod) { const p = D.pos; if (p.slide === 0 && p.step === 1) { toast('First step of the deck'); return; } D.prev(instantFor(mod)); }
+  function go(i, k) { D.show(clamp(i, 0, N - 1), k, true); }
+  function end() { const p = D.pos, atMainEnd = p.slide === lastMain && p.step === D.steps(lastMain);
+    if (atMainEnd || p.slide > lastMain) go(N - 1, D.steps(N - 1)); else go(lastMain, D.steps(lastMain)); }
+  function slideJump(d) { const p = D.pos;
+    if (d < 0) go(p.step > 1 ? p.slide : p.slide - 1, 1); else if (p.slide + 1 < N) go(p.slide + 1, 1); else toast('Last slide of the deck'); }
+  function setBlank(c) { blankC = c && blankC !== c ? c : null; blank.className = blankC || ''; announce(); sendState(); }
+
+  // ---- links from the PDF: shown on the steps whose pages carry them
+  function showLinks(i, k) { S[i].querySelectorAll('.tc-link').forEach(a => { a.hidden = !(' ' + a.dataset.steps + ' ').includes(' ' + k + ' '); }); }
+  addEventListener('hashchange', () => { const f = fromHash(); if (f) go(f[0], f[1]); });
+
+  addEventListener('texcast:show', e => {
+    const {slide, step} = e.detail;
+    if (blankC) setBlank(null);
+    showLinks(slide, step); status(); markStrip(); if (notesBox.classList.contains('show')) drawNotes(); sendState();
+  });
+  function status() {
+    const p = D.pos;
+    let done = 0; for (let i = 0; i < p.slide; i++) if (!backup(i)) done += D.steps(i);
+    prog.firstChild.style.width = (backup(p.slide) ? 100 : 100 * (done + p.step) / Math.max(1, total)) + '%';
+    prog.classList.toggle('backup', backup(p.slide));
+    prog.classList.toggle('show', progOn);
+    hud.textContent = `${LBL[p.slide]} · ${p.step}/${D.steps(p.slide)}`; hud.classList.toggle('show', hudOn);
+  }
+
+  // ---- full screen (in a frame without allow="fullscreen" the browser refuses: say so)
+  function fullscreen() {
+    if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen().catch(() => {}); return; }
+    if (!document.fullscreenEnabled || !root.requestFullscreen) { toast('Full screen is not allowed here'); return; }
+    root.requestFullscreen().catch(() => toast('Full screen is not allowed here'));
+  }
+
+  // ---- overview grid (G / O): tiles sized so that all fit the window; below MIN px the grid scrolls
+  const grid = el('div', {id: 'tc-grid', class: 'tc-overlay', role: 'dialog', 'aria-label': 'All slides'}, body);
+  const GMIN = 110;
+  let gridSel = 0;
+  function buildGrid() {
+    const tiles = S.map((s, i) => `${i && backup(i) && !backup(i - 1) ? '<div class="gsep">Backup</div>' : ''}<button class="tile" data-i="${i}">` +
+      `<img alt="" loading="lazy" src="${esc(thumb(i))}"><span>${esc(LBL[i])} <i>· ${D.steps(i)} step${D.steps(i) > 1 ? 's' : ''}</i></span></button>`).join('');
+    grid.innerHTML = `<button class="x" aria-label="Close">×</button><div class="tiles">${tiles}</div>`;
+  }
+  function fitGrid() {
+    const t = grid.querySelector('.tiles'); if (!t) return;
+    const W = innerWidth - 40, H = innerHeight - 40, gap = 12, lab = 22, n = N + (grid.querySelector('.gsep') ? 1 : 0);
+    let best = 0, bc = 1;
+    for (let c = 1; c <= n; c++) { const w = Math.min((W - gap * (c - 1)) / c, ((H - gap * (Math.ceil(n / c) - 1)) / Math.ceil(n / c) - lab) * 16 / 9); if (w > best) { best = w; bc = c; } }
+    if (best < GMIN) { bc = Math.max(1, Math.floor((W + gap) / (GMIN + gap))); best = (W - gap * (bc - 1)) / bc; grid.classList.add('scroll'); } else grid.classList.remove('scroll');
+    t.style.setProperty('--gc', bc); t.style.setProperty('--gw', Math.floor(best) + 'px');
+  }
+  function markGrid() { grid.querySelectorAll('.tile').forEach(t => t.classList.toggle('sel', +t.dataset.i === gridSel));
+    const s = grid.querySelector('.tile.sel'); if (s) s.scrollIntoView({block: 'nearest'}); }
+  function openGrid(on, to) {
+    if (on) { if (!grid.firstChild) buildGrid(); gridSel = D.pos.slide; grid.classList.add('show'); fitGrid(); markGrid(); }
+    else { grid.classList.remove('show'); if (to != null) go(to, 1); }
+  }
+  grid.addEventListener('click', ev => { const t = ev.target.closest('.tile'); openGrid(false, t ? +t.dataset.i : null); });
+  addEventListener('resize', () => { if (grid.classList.contains('show')) fitGrid(); });
+  function gridKey(k) {
+    const cols = +getComputedStyle(grid.querySelector('.tiles')).getPropertyValue('--gc') || 1;
+    if (k === 'ArrowRight') gridSel++; else if (k === 'ArrowLeft') gridSel--;
+    else if (k === 'ArrowDown') gridSel += cols; else if (k === 'ArrowUp') gridSel -= cols;
+    else if (k === 'Home') gridSel = 0; else if (k === 'End') gridSel = N - 1;
+    else if (k === 'Enter' || k === ' ') { openGrid(false, gridSel); return true; }
+    else if (k === 'Escape' || k === 'g' || k === 'o') { openGrid(false); return true; }
+    else return false;
+    gridSel = clamp(gridSel, 0, N - 1); markGrid(); return true;
+  }
+
+  // ---- filmstrip (S / D): thumbnails along the bottom, the slide fitted above
+  const strip = el('div', {id: 'tc-strip', role: 'navigation', 'aria-label': 'Slides'}, body);
+  function buildStrip() {
+    strip.innerHTML = S.map((s, i) => `${i && backup(i) && !backup(i - 1) ? '<div class="fsep"><span>Backup</span></div>' : ''}` +
+      `<button class="ft" data-i="${i}" tabindex="-1"><img alt="" loading="lazy" src="${esc(thumb(i))}"><span>${esc(LBL[i])}</span></button>`).join('');
+  }
+  function openStrip(on) { if (on && !strip.firstChild) buildStrip(); body.classList.toggle('tc-strip', on); if (on) markStrip(true); }
+  function markStrip(jump) {
+    if (!body.classList.contains('tc-strip')) return;
+    const p = D.pos;
+    strip.querySelectorAll('.ft').forEach(f => { const c = +f.dataset.i === p.slide; f.classList.toggle('cur', c);
+      f.querySelector('span').textContent = LBL[+f.dataset.i] + (c ? ` · ${p.step}/${D.steps(p.slide)}` : ''); });
+    const c = strip.querySelector('.ft.cur'); if (c) c.scrollIntoView({inline: 'center', block: 'nearest', behavior: jump ? 'auto' : 'smooth'});
+  }
+  strip.addEventListener('click', ev => { const f = ev.target.closest('.ft'); if (!f) return; const i = +f.dataset.i; go(i, ev.shiftKey ? D.steps(i) : 1); });
+
+  // ---- speaker notes here (N) and the presenter window (P)
+  function drawNotes() { const p = D.pos; notesBox.innerHTML = notesHTML(p.slide, p.step); const n = notesBox.querySelector('.now'); if (n) notesBox.scrollTop = n.offsetTop - 30; }
+  function openNotes(on) { notesBox.classList.toggle('show', on); if (on) drawNotes(); }
+  let pw = null;
+  const sendP = link(() => pw && !pw.closed ? pw : null, d => {
+    if (d.type === 'hello') return sendState();
+    if (d.type !== 'cmd') return;
+    if (d.cmd === 'next') next(d.instant); else if (d.cmd === 'back') back(d.instant);
+    else if (d.cmd === 'go') go(d.i, d.k); else if (d.cmd === 'black') setBlank('black'); else if (d.cmd === 'white') setBlank('white');
+  });
+  function sendState() { const p = D.pos; sendP({type: 'state', i: p.slide, k: p.step, blank: blankC || ''}); }
+  function presenterWindow() {
+    if (pw && !pw.closed) { pw.focus(); return; }
+    const u = new URL(location.href); u.searchParams.set('presenter', ''); u.hash = '';
+    try { pw = open(u.href, 'texcast-presenter', 'width=1200,height=760'); } catch (e) { pw = null; }
+    if (!pw) { openNotes(true); toast('No presenter window here (pop-ups blocked?): notes shown on this screen', 3000); return; }
+    let heard = false; const t0 = Date.now();
+    const chk = setInterval(() => { if (heard || Date.now() - t0 > 5000) { clearInterval(chk); if (!heard) { openNotes(true); toast('The presenter window did not connect: notes shown here', 3000); } } }, 250);
+    addEventListener('message', function h(e) { if (e.data && e.data.chan === CHAN) { heard = true; removeEventListener('message', h); } });
+    try { const bc = new BroadcastChannel(CHAN); bc.onmessage = () => { heard = true; bc.close(); }; } catch (e) {}
+  }
+
+  // ---- number entry: digits (B for backups, '.' for a step) then Enter; lapses after 5 s
+  let buf = '', bufT = 0, asking = false;
+  function setBuf(b, prompt) { buf = b; asking = !!prompt || (asking && !!b); clearTimeout(bufT);
+    gotoE.textContent = buf || asking ? 'Go to ' + (buf || '…') : ''; gotoE.classList.toggle('show', !!(buf || asking));
+    if (buf || asking) bufT = setTimeout(() => setBuf('', false), 5000); }
+
+  // ---- the menu (right-click, long-press, the menu key)
+  const menu = el('div', {id: 'tc-menu', role: 'menu'}, body);
+  let menuOn = false, menuAct = [], menuIx = -1, eatClick = false;
+  function menuItems() {
+    const it = (label, key, act, on) => ({label, key, act, on});
+    return [it('Next', '→', () => next()), it('Previous', '←', () => back()), it('First slide', 'Home', () => go(0, 1)), it('Last slide', 'End', end), null,
+      it('Go to slide…', '3 ⏎', () => setBuf('', true)), it('Overview', 'G', () => openGrid(true)), it('Filmstrip', 'S', () => openStrip(!body.classList.contains('tc-strip')), body.classList.contains('tc-strip')), null,
+      it('Full screen', 'F', fullscreen, !!document.fullscreenElement), it('Black screen', 'B', () => setBlank('black')), it('Fades', 'A', () => setStatic(!staticMode), !staticMode), null,
+      it('Presenter window', 'P', presenterWindow), it('Speaker notes here', 'N', () => openNotes(!notesBox.classList.contains('show')), notesBox.classList.contains('show')),
+      it('Help', '?', () => openHelp(true))];
+  }
+  function openMenu(x, y, touch) {
+    const items = menuItems(); menuAct = [];
+    menu.innerHTML = items.map(m => m ? `<button class="mi" role="menuitem" data-n="${menuAct.push(m.act) - 1}"><i>${m.on ? '✓' : ''}</i><span>${esc(m.label)}</span><kbd>${esc(m.key)}</kbd></button>` : '<div class="sep"></div>').join('');
+    menu.classList.toggle('touch', !!touch); menu.classList.add('show'); menuOn = true; menuIx = -1;
+    const r = menu.getBoundingClientRect();
+    menu.style.left = clamp(x, 4, innerWidth - r.width - 4) + 'px'; menu.style.top = clamp(y, 4, innerHeight - r.height - 4) + 'px';
+  }
+  function closeMenu() { if (!menuOn) return; menuOn = false; menu.classList.remove('show'); }
+  function menuSel(n) { const b = [...menu.querySelectorAll('.mi')]; menuIx = (n + b.length) % b.length; b.forEach((e, j) => e.classList.toggle('sel', j === menuIx)); b[menuIx].focus(); }
+  function menuRun(n) { const f = menuAct[n]; closeMenu(); if (f) f(); }
+  menu.addEventListener('click', ev => { const b = ev.target.closest('.mi'); if (b) menuRun(+b.dataset.n); });
+  addEventListener('contextmenu', ev => {
+    if (ev.shiftKey || ev.altKey || near(ev, 'input,textarea,[contenteditable],#tc-notesbox') || String(getSelection())) return;
+    ev.preventDefault(); openMenu(ev.clientX, ev.clientY, false);
+  });
+  addEventListener('pointerdown', ev => { if (menuOn && !menu.contains(ev.target)) { closeMenu(); eatClick = true; } }, true);
+  function menuKey(k) {
+    const b = menu.querySelectorAll('.mi');
+    if (k === 'ArrowDown') menuSel(menuIx + 1); else if (k === 'ArrowUp') menuSel(menuIx - 1);
+    else if (k === 'Home') menuSel(0); else if (k === 'End') menuSel(b.length - 1);
+    else if ((k === 'Enter' || k === ' ') && menuIx >= 0) menuRun(+b[menuIx].dataset.n);
+    else if (k === 'Escape') closeMenu();
+    else { closeMenu(); return false; }
+    return true;
+  }
+
+  // ---- help (?): every row that stands for a key does what the key does when clicked
+  const KEYS = [
+    ['Move', [['→ ↓ Space PgDn Enter', 'next step', 'ArrowRight'], ['← ↑ PgUp Backspace', 'previous step', 'ArrowLeft'],
+      ['Shift + a move', 'the same, with no fade', null], ['Home · End', 'first slide · last slide', 'Home'], ['[ · ]', 'previous · next slide', ']'],
+      ['3 Enter, 3.2 Enter, B1 Enter', 'go to a slide (and step)', 'goto']]],
+    ['Views', [['G or O', 'overview of all slides', 'g'], ['S or D', 'filmstrip', 's'], ['F', 'full screen', 'f'],
+      ['B or .', 'black screen', 'b'], ['W or ,', 'white screen', 'w']]],
+    ['Presenter', [['P', 'presenter window (notes, next step, timer)', 'p'], ['N', 'speaker notes on this screen', 'n']]],
+    ['Display', [['A', 'fades on / off', 'a'], ['T', 'progress bar', 't'], ['H', 'slide and step number', 'h'],
+      ['R', 'reset the view', 'r'], ['Right-click, long-press', 'menu', 'menu'], ['? · Esc', 'this help · close', null]]]];
+  const help = el('div', {id: 'tc-help', class: 'tc-overlay', role: 'dialog', 'aria-label': 'Keys'}, body);
+  help.innerHTML = '<div class="box"><button class="x" aria-label="Close">×</button><h2>Keys</h2><div class="groups">' +
+    KEYS.map(([g, rows]) => `<section><h3>${esc(g)}</h3><dl>${rows.map(([k, w, a]) => `<div${a ? ` class="act" tabindex="0" data-a="${esc(a)}"` : ''}><dt>${esc(k)}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl></section>`).join('') +
+    '</div><p class="st"></p></div>';
+  function openHelp(on) { help.classList.toggle('show', on);
+    if (on) help.querySelector('.st').textContent = `Fades ${staticMode ? 'off' : 'on'} · speaker notes ${NOTES ? 'in this build' : 'not in this build'} · ${N} slides`; }
+  function helpRun(a) { openHelp(false);
+    if (a === 'goto') setBuf('', true); else if (a === 'menu') openMenu(innerWidth / 2 - 115, innerHeight / 3, false);
+    else onKey({key: a, preventDefault() {}, repeat: false}); }
+  help.addEventListener('click', ev => { const r = ev.target.closest('.act'); if (r) helpRun(r.dataset.a); else if (ev.target === help || ev.target.closest('.x')) openHelp(false); });
+  help.addEventListener('keydown', ev => { const r = ev.target.closest('.act'); if (r && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.stopPropagation(); helpRun(r.dataset.a); } });
+
+  function resetView() { setStatic(Q.has('static')); setBlank(null); openGrid(false); openStrip(false); openNotes(false); openHelp(false);
+    closeMenu(); setBuf('', false); hudOn = progOn = false; const p = D.pos; D.show(p.slide, p.step, true); toast('View reset'); }
+
+  // ---- keyboard
+  let lastRep = 0, lastB = 0;
+  const TOGGLES = 'gobwfsdpnathr?.,[]';
+  function onKey(ev) {
+    const k = keyOf(ev), lk = k.length === 1 ? k.toLowerCase() : k, mod = isMod(ev);
+    if (k === 'F5' && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); if (!ev.repeat) fullscreen(); return; }   // remotes' start / stop: never a reload
+    if ((ev.ctrlKey || ev.metaKey) && !NEXT.includes(k) && !BACK.includes(k)) return;   // the browser's shortcuts
+    if (ev.repeat) {
+      if (!NEXT.includes(k) && !BACK.includes(k) && k !== 'Tab' || TOGGLES.includes(lk) && lk.length === 1) { ev.preventDefault(); return; }
+      if (Date.now() - lastRep < REPEAT_MS) { ev.preventDefault(); return; }
+      lastRep = Date.now();
+    }
+    if (menuOn && menuKey(k)) { ev.preventDefault(); return; }
+    if (help.classList.contains('show')) { if (k === 'Escape' || k === '?') { ev.preventDefault(); openHelp(false); } return; }
+    if (grid.classList.contains('show')) { if (gridKey(lk)) ev.preventDefault(); return; }
+    if (/^\d$/.test(k) && !buf && Date.now() - lastB < 1500 && blankC) { setBlank(null); setBuf('B' + k); ev.preventDefault(); return; }   // B then a digit: a backup
+    if (/^\d$/.test(k) || (buf || asking) && (lk === 'b' && !buf || k === '.' && buf && !buf.includes('.'))) { setBuf(buf + (lk === 'b' ? 'B' : k)); ev.preventDefault(); return; }
+    if (buf || asking) {
+      if (k === 'Backspace') { setBuf(buf.slice(0, -1)); ev.preventDefault(); return; }
+      if (k === 'Escape') { setBuf('', false); ev.preventDefault(); return; }
+      if (k === 'Enter') { const f = find(buf); setBuf('', false); if (f) go(f[0], f[1]); else toast('No such slide'); ev.preventDefault(); return; }
+    }
+    if (blankC && (NEXT.includes(k) || BACK.includes(k) || k === 'Escape')) { setBlank(null); ev.preventDefault(); return; }   // any move first brings the slide back
+    const inFrame = window !== window.top;
+    if (k === 'Tab' && !ev.altKey && (!inFrame || document.fullscreenElement)) { ev.preventDefault(); ev.shiftKey ? back() : next(); }
+    else if (NEXT.includes(k)) { ev.preventDefault(); next(mod); }
+    else if (BACK.includes(k)) { ev.preventDefault(); back(mod); }
+    else if (k === 'Home') { ev.preventDefault(); go(0, 1); }
+    else if (k === 'End') { ev.preventDefault(); end(); }
+    else if (k === '[') slideJump(-1);
+    else if (k === ']') slideJump(1);
+    else if (lk === 'g' || lk === 'o') openGrid(true);
+    else if (lk === 'b' || k === '.') { lastB = Date.now(); setBlank('black'); }
+    else if (lk === 'w' || k === ',') setBlank('white');
+    else if (lk === 'f') fullscreen();
+    else if (lk === 's' || lk === 'd') openStrip(!body.classList.contains('tc-strip'));
+    else if (lk === 'p') presenterWindow();
+    else if (lk === 'n') openNotes(!notesBox.classList.contains('show'));
+    else if (lk === 'a') { setStatic(!staticMode); toast(staticMode ? 'Fades off' : 'Fades on'); }
+    else if (lk === 't') { progOn = !progOn; status(); }
+    else if (lk === 'h') { hudOn = !hudOn; status(); }
+    else if (lk === 'r') resetView();
+    else if (k === '?') openHelp(true);
+    else if (k === 'ContextMenu') openMenu(innerWidth / 2 - 115, innerHeight / 3, false);
+    else if (k === 'Escape') { if (notesBox.classList.contains('show')) openNotes(false); else if (body.classList.contains('tc-strip')) openStrip(false); else return; }
+    else return;
+    ev.preventDefault(); startPresenting();
+  }
+  document.addEventListener('keydown', onKey);
+
+  // ---- mouse: right two thirds next, left third back; a drag, a link or a panel does not move
+  const NOTAP = 'a,button,input,select,textarea,label,iframe,.component,[contenteditable],.tc-panel,.tc-overlay,#tc-strip,#tc-menu';
+  let down = null, lastTouch = 0;
+  addEventListener('pointerdown', ev => { down = [ev.clientX, ev.clientY]; });
+  addEventListener('click', ev => {
+    if (eatClick) { eatClick = false; return; }
+    if (near(ev, NOTAP) && ev.target !== blank) return;
+    if (ev.target === blank) { setBlank(null); return; }
+    if (Date.now() - lastTouch < 800 || ev.pointerType === 'touch') return;   // a tap moves on touchend, never twice
+    if (down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 6) return;
+    if (String(getSelection())) return;
+    ev.clientX < innerWidth / 3 ? back(ev.shiftKey) : next(ev.shiftKey); startPresenting();
+  });
+  addEventListener('dragstart', ev => ev.preventDefault());
+  // ---- touch: a tap as a click; a sideways swipe (not from the screen's edges, which the system uses); a long press opens the menu
+  let T = null, lpT = 0;
+  addEventListener('touchstart', e => {
+    lastTouch = Date.now(); clearTimeout(lpT);
+    if (e.touches.length !== 1) { T = null; return; }
+    const t = e.touches[0], tg = e.target;
+    T = {x: t.clientX, y: t.clientY, t: Date.now(), moved: 0, ui: !!(tg.closest && tg.closest(NOTAP)), eat: eatClick, edge: t.clientX < 20 || t.clientX > innerWidth - 20, lp: false};
+    if (!T.ui && !T.eat) { const s = T; lpT = setTimeout(() => { if (T === s && s.moved < 10) { s.lp = true; openMenu(s.x, s.y, true); } }, 550); }
+  }, {passive: true});
+  addEventListener('touchmove', e => { if (!T || !e.touches.length) return; const t = e.touches[0];
+    T.moved = Math.max(T.moved, Math.hypot(t.clientX - T.x, t.clientY - T.y)); if (T.moved >= 10) clearTimeout(lpT); }, {passive: true});
+  addEventListener('touchcancel', () => { clearTimeout(lpT); T = null; }, {passive: true});
+  addEventListener('touchend', e => {
+    clearTimeout(lpT); lastTouch = Date.now();
+    if (!T || e.touches.length) { T = null; return; }
+    const s = T; T = null; const c = e.changedTouches[0], dx = c.clientX - s.x, dy = c.clientY - s.y;
+    if (s.lp || s.eat) { if (e.cancelable) e.preventDefault(); eatClick = false; return; }
+    if (s.ui) return;
+    if (Math.max(s.moved, Math.hypot(dx, dy)) < 10 && Date.now() - s.t < 450) {
+      if (e.cancelable) e.preventDefault();
+      if (blankC) setBlank(null); else c.clientX < innerWidth / 3 ? back() : next();
+      startPresenting(); return;
+    }
+    if (s.edge || Math.abs(dx) <= 40 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+    dx < 0 ? next() : back(); startPresenting();
+  }, {passive: false});
+
+  // ---- the cursor hides after 2 s still; the screen stays on while presenting, where the browser allows it
+  let curT = 0;
+  const wake = () => { body.classList.remove('tc-idle'); clearTimeout(curT); curT = setTimeout(() => body.classList.add('tc-idle'), 2000); };
+  addEventListener('pointermove', wake, {passive: true}); wake();
+  let lock = null;
+  async function keepAwake() {
+    if (lock || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+    try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } catch (e) {}
+  }
+  function startPresenting() { if (!presenting) { presenting = true; keepAwake(); } }
+  document.addEventListener('visibilitychange', () => { if (presenting && document.visibilityState === 'visible') keepAwake(); });
+  document.addEventListener('fullscreenchange', startPresenting);
+
+  // a #<number>.<step> hash (#3.2, #B1) also opens there; the player itself reads #<name>.<step>
+  { const f = fromHash(), p = D.pos; if (f && (f[0] !== p.slide || f[1] !== p.step)) go(f[0], f[1]); }
+  const p0 = D.pos; showLinks(p0.slide, p0.step); status();
+  TC.present = {next, back, go, find, setBlank, openGrid, openStrip, openHelp, openNotes, get static() { return staticMode; }};
+
+  // ================================================================== the presenter window
+  function presenter() {
+    document.title = 'Presenter · ' + document.title;
+    document.body.classList.add('tc-presenter');
+    const pv = el('div', {id: 'tc-pv'}, document.body, `
+      <header><b class="pos"></b><span class="blank"></span><span class="grow"></span>
+        <button class="timer" title="Time since the first move. Click: pause or go on. R: from 0.">0:00</button><span class="clock"></span></header>
+      <div class="main"><div class="frame cur"></div><div class="side"><div class="nl"></div><div class="frame nxt"></div><div class="notes"></div></div></div>
+      <footer><span class="conn"></span> · → ← step (Shift: no fade) · number Enter: go · B / W black / white · R timer from 0 · + − note size</footer>`);
+    const q = s => pv.querySelector(s);
+    function put(box, i, k) {
+      if (i == null) { box.innerHTML = '<div class="end">End of the deck</div>'; return; }
+      const img = stepImg(i, k); box.innerHTML = img ? `<img alt="" src="${esc(img.getAttribute('src'))}">` : '';
+    }
+    let I = 0, K = 1, blankS = '', got = false, last = 0, t0 = null, held = null, size = 18, pbuf = '', lastB = 0, lastRep = 0;
+    const elapsed = () => t0 == null ? 0 : ((held || Date.now()) - t0) / 1000;
+    const send = link(() => window.opener && !window.opener.closed ? window.opener : null, d => {
+      last = Date.now();
+      if (d.type !== 'state') return;
+      if (got && t0 == null && (d.i !== I || d.k !== K)) t0 = Date.now();   // the timer starts with the first move
+      got = true; I = clamp(d.i, 0, N - 1); K = clamp(d.k, 1, D.steps(I)); blankS = d.blank || ''; render();
+    });
+    function render() {
+      put(q('.frame.cur'), I, K);
+      const nx = K < D.steps(I) ? [I, K + 1] : I + 1 < N ? [I + 1, 1] : null;
+      put(q('.frame.nxt'), nx && nx[0], nx && nx[1]);
+      q('.nl').textContent = !nx ? 'Next: nothing (end of the deck)' : nx[0] === I ? `Next: step ${nx[1]} of ${D.steps(I)}` : `Next: ${name(nx[0])}`;
+      q('.pos').textContent = `${name(I)} · step ${K} of ${D.steps(I)}` + (pbuf ? ` · go to ${pbuf}` : '');
+      q('.blank').textContent = blankS ? `screen ${blankS} (B / W)` : '';
+      const nb = q('.notes'); nb.innerHTML = notesHTML(I, K); const now = nb.querySelector('.now'); if (now) nb.scrollTop = now.offsetTop - nb.offsetTop - 8;
+      tick();
+    }
+    function tick() {
+      q('.clock').textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+      q('.timer').textContent = mmss(elapsed()) + (held ? ' (paused)' : '');
+      const ok = Date.now() - last < 5000;
+      q('.conn').textContent = ok ? 'connected to the slides' : 'not connected: is the slides window open? (press P there)';
+      q('.conn').className = 'conn' + (ok ? '' : ' bad');
+    }
+    setInterval(tick, 500);
+    setInterval(() => send({type: 'hello'}), 2000); send({type: 'hello'});
+    q('.timer').addEventListener('click', () => { if (t0 == null) t0 = Date.now(); else if (held) { t0 += Date.now() - held; held = null; } else held = Date.now(); tick(); });
+    q('.notes').style.fontSize = size + 'px';
+    addEventListener('keydown', ev => {
+      const k = keyOf(ev), mod = isMod(ev), lk = k.length === 1 ? k.toLowerCase() : k;
+      if (k === 'F5' && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); return; }
+      if ((ev.ctrlKey || ev.metaKey) && !NEXT.includes(k) && !BACK.includes(k)) return;
+      if (ev.repeat) { if (!NEXT.includes(k) && !BACK.includes(k) || Date.now() - lastRep < REPEAT_MS) { ev.preventDefault(); return; } lastRep = Date.now(); }
+      if (/^\d$/.test(k) && !pbuf && Date.now() - lastB < 1500) { send({type: 'cmd', cmd: 'black'}); pbuf = 'B' + k; }
+      else if (/^\d$/.test(k) || pbuf && k === '.' && !pbuf.includes('.')) pbuf += k;
+      else if (pbuf && k === 'Backspace') pbuf = pbuf.slice(0, -1);
+      else if (pbuf && k === 'Escape') pbuf = '';
+      else if (pbuf && k === 'Enter') { const f = find(pbuf); pbuf = ''; if (f) send({type: 'cmd', cmd: 'go', i: f[0], k: f[1]}); }
+      else if (k === 'Tab' && !ev.altKey) send({type: 'cmd', cmd: ev.shiftKey ? 'back' : 'next'});
+      else if (NEXT.includes(k)) send({type: 'cmd', cmd: 'next', instant: mod});
+      else if (BACK.includes(k)) send({type: 'cmd', cmd: 'back', instant: mod});
+      else if (k === 'Home') send({type: 'cmd', cmd: 'go', i: 0, k: 1});
+      else if (k === 'End') send({type: 'cmd', cmd: 'go', i: N - 1, k: D.steps(N - 1)});
+      else if (lk === 'b' || k === '.') { lastB = Date.now(); send({type: 'cmd', cmd: 'black'}); }
+      else if (lk === 'w' || k === ',') send({type: 'cmd', cmd: 'white'});
+      else if (lk === 'r') { t0 = Date.now(); held = null; }
+      else if (k === '+' || k === '=') { size = Math.min(40, size + 2); q('.notes').style.fontSize = size + 'px'; }
+      else if (k === '-') { size = Math.max(10, size - 2); q('.notes').style.fontSize = size + 'px'; }
+      else return;
+      ev.preventDefault(); render();
+    });
+    render();
+    TC.present = {presenter: true};
+  }
+})();

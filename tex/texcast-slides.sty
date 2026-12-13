@@ -110,8 +110,38 @@
 \newcommand\tcStatusBadge{\def\texcast@tmpa{none}\ifx\texcast@s@status\texcast@tmpa\else
   \tcStatusIcon{\texcast@s@status}\hspace{1mm}\textcolor{tcMuted}{\texcast@s@statustext}\fi}
 %
+% ---------------------------------------------------------------- speaker notes
+% \tcNote[from=<step>]{text}: what to say on this slide, from that step on (default 1).
+% Plain text: commands are kept as typed, and # should not be used. Notes never reach the
+% PDF or the manifest: they go to <jobname>.texcast-notes.jsonl, which tools/texcast keeps
+% in its aux folder, and the HTML player shows them only when built with -N.
+\newwrite\texcast@notesfile
+\AddToHook{begindocument/end}{\immediate\openout\texcast@notesfile=\jobname.texcast-notes.jsonl\relax}
+\pgfkeys{/texcast/note/.is family,/texcast/note/.cd,from/.store in=\texcast@n@from}
+\ExplSyntaxOn
+\str_const:Nx \c__texcast_bs_str { \c_backslash_str }
+\str_const:Nx \c__texcast_bsbs_str { \c_backslash_str \c_backslash_str }
+\str_const:Nx \c__texcast_bsq_str { \c_backslash_str " }
+\str_new:N \l__texcast_note_str
+\cs_generate_variant:Nn \str_replace_all:Nnn { NVV , NnV }
+% the text as the body of a JSON string: \ and " escaped
+\cs_new_protected:Npn \texcast@notejson #1
+  {
+    \str_set:Nn \l__texcast_note_str {#1}
+    \str_replace_all:NVV \l__texcast_note_str \c__texcast_bs_str \c__texcast_bsbs_str
+    \str_replace_all:NnV \l__texcast_note_str { " } \c__texcast_bsq_str
+  }
+\cs_new:Npn \texcast@notestr { \l__texcast_note_str }
+\ExplSyntaxOff
+\NewDocumentCommand\tcNote{O{}+m}{\begingroup\def\texcast@n@from{1}\pgfkeys{/texcast/note/.cd,#1}%
+  \ifx\tcSlideName\@empty\texcast@log{ref}{\string\tcNote\space outside a slide is ignored}\else
+  \iftexcast@measuring\else\texcast@iffirststep{\texcast@notejson{#2}%
+    \immediate\write\texcast@notesfile{{"note":"\texcast@notestr","slide":"\texcast@str\tcSlideName","from":\number\numexpr\texcast@n@from\relax}}}\fi\fi
+  \endgroup\ignorespaces}
+%
 \texcast@addshort\Slide\tcSlide
 \texcast@addshort\Part\tcPart
 \texcast@addshort\Backup\tcBackup
 \texcast@addshort\SlideRef\tcSlideRef
+\texcast@addshort\Note\tcNote
 \endinput

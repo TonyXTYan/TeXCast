@@ -3,7 +3,7 @@
 # Part of TeXCast. Copyright (C) 2026 TonyXTYan and the TeXCast contributors.
 # Distributed under the LaTeX Project Public License 1.3c or later (see LICENSE).
 """
-    python3 steps2html.py deck.pdf deck.html [--manifest deck.texcast.jsonl]
+    python3 steps2html.py deck.pdf deck.html [--manifest deck.texcast.jsonl] [--present [--notes NOTES.jsonl]]
 
 Every PDF page is one build step. The manifest that texcast.sty writes beside the PDF
 says which slide and step each page shows. Each page becomes an SVG (pdftocairo, from
@@ -18,7 +18,13 @@ a layers build (tools/texcast does): there a moving object is left off the step 
 drawn alone on a page of its own (a "layer" record), which becomes an image the player
 moves; a component is drawn live by its script, which is copied into the HTML file
 (--srcdir: where the scripts' paths start). Sampled pages (-T) are skipped.
-Needs: Python 3.8+, pdftocairo.
+--present adds the presenting add-on (present.js, present.css): remote and keyboard keys, an
+overview grid, a filmstrip, black and white screens, full screen, a presenter window with the
+next step, a clock and a timer, a menu, touch gestures and a help overlay. It also keeps the
+PDF's links clickable (read with pypdf when it is installed). Without --present the output is
+the plain player. --notes adds the speaker notes that \\tcNote wrote (<job>.texcast-notes.jsonl);
+they are left out unless asked for, so a page meant for the public never carries them.
+Needs: Python 3.8+, pdftocairo; pypdf (optional) for links.
 """
 import argparse, base64, html, json, os, shutil, subprocess, sys, tempfile
 
@@ -64,6 +70,96 @@ def script(js):
     return '<script>' + js.replace('</script', '<\\/script') + '</script>'
 
 
+def read_notes(path):
+    notes = {}
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                rec = json.loads(line)
+                notes.setdefault(rec['slide'], []).append({'from': int(rec.get('from', 1)), 'text': rec['note']})
+    for v in notes.values():
+        v.sort(key=lambda n: n['from'])
+    return notes
+
+
+def pdf_links(pdf, pages):
+    """Link annotations per PDF page: [(page, (x, y, w, h) as fractions from the top left, href, label)].
+    Web and mail links keep their address; links inside the document become #<slide>.<step>."""
+    try:
+        from pypdf import PdfReader
+        from pypdf.generic import Destination
+    except ImportError:
+        print('steps2html: pypdf is not installed, so the HTML has no links (pip install pypdf)', file=sys.stderr)
+        return []
+    reader = PdfReader(pdf)
+    refs = {p.indirect_reference.idnum: i + 1 for i, p in enumerate(reader.pages) if p.indirect_reference}
+    named = {}
+    try:
+        named = reader.named_destinations
+    except Exception:
+        pass
+
+    def page_of(dest):
+        try:
+            if isinstance(dest, Destination):
+                return reader.get_destination_page_number(dest) + 1
+            if hasattr(dest, 'get_object'):
+                dest = dest.get_object()
+            if isinstance(dest, (str, bytes)):
+                d = named.get(dest if isinstance(dest, str) else dest.decode('latin-1'))
+                return reader.get_destination_page_number(d) + 1 if d is not None else None
+            if isinstance(dest, list) and dest:
+                ref = dest[0]
+                return refs.get(ref.idnum) if hasattr(ref, 'idnum') else int(ref) + 1
+        except Exception:
+            return None
+        return None
+
+    out = []
+    for n, page in enumerate(reader.pages, 1):
+        box = [float(v) for v in page.mediabox]
+        W, H = box[2] - box[0], box[3] - box[1]
+        for a in page.get('/Annots') or []:
+            a = a.get_object()
+            if a.get('/Subtype') != '/Link' or '/Rect' not in a:
+                continue
+            x0, y0, x1, y1 = [float(v) for v in a['/Rect']]
+            x0, x1 = sorted((x0, x1)); y0, y1 = sorted((y0, y1))
+            rect = ((x0 - box[0]) / W, (box[3] - y1) / H, (x1 - x0) / W, (y1 - y0) / H)
+            act = a.get('/A')
+            act = act.get_object() if act is not None else {}
+            href = label = None
+            if act.get('/S') == '/URI':
+                uri = str(act.get('/URI', ''))
+                if uri.split(':', 1)[0].lower() in ('http', 'https', 'mailto'):
+                    href = label = uri
+            else:
+                target = page_of(act['/D']) if act.get('/S') == '/GoTo' and '/D' in act else page_of(a['/Dest']) if '/Dest' in a else None
+                if target in pages:
+                    rec = pages[target]
+                    href, label = f"#{rec['slide']}.{rec['step']}", f"go to {rec['slide']}, step {rec['step']}"
+            if href:
+                out.append((n, rect, href, label))
+    return out
+
+
+def links_html(links):
+    """One <a> per place and target on a slide, shown on the steps whose pages carry it."""
+    merged = {}
+    for step, rect, href, label in links:
+        key = (tuple(round(v, 4) for v in rect), href)
+        merged.setdefault(key, [rect, href, label, []])[3].append(step)
+    out = []
+    for rect, href, label, steps in merged.values():
+        ext = not href.startswith('#')
+        style = 'left:%.3f%%;top:%.3f%%;width:%.3f%%;height:%.3f%%' % tuple(100 * v for v in rect)
+        out.append(f'<a class="tc-link" data-steps="{" ".join(map(str, sorted(set(steps))))}" href="{html.escape(href)}" '
+                   f'aria-label="{html.escape(label)}" style="{style}"'
+                   + (' target="_blank" rel="noopener noreferrer"' if ext else '') + '></a>')
+    return f'<div class="tc-links">{"".join(out)}</div>' if out else ''
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('pdf')
@@ -71,7 +167,11 @@ def main():
     ap.add_argument('--manifest')
     ap.add_argument('--title', default='TeXCast deck')
     ap.add_argument('--srcdir', default='.')
+    ap.add_argument('--present', action='store_true', help='add the presenting add-on (keys, grid, presenter window, links)')
+    ap.add_argument('--notes', metavar='FILE', help='with --present: speaker notes from \\tcNote (<job>.texcast-notes.jsonl)')
     a = ap.parse_args()
+    if a.notes and not a.present:
+        sys.exit('steps2html: --notes needs --present')
     if not shutil.which('pdftocairo'):
         sys.exit('steps2html: pdftocairo (Poppler) is needed')
     manifest = a.manifest or os.path.splitext(a.pdf)[0] + '.texcast.jsonl'
@@ -88,6 +188,11 @@ def main():
             order.append(name)
             steps[name] = []
         steps[name].append(svgs[p])
+    links = {}
+    if a.present:
+        for p, rect, href, label in pdf_links(a.pdf, pages):
+            if p in pages:
+                links.setdefault(pages[p]['slide'], []).append((int(pages[p]['step']), rect, href, label))
     info = {s['slide']: s for s in slides}
     parts = []
     for name in order:
@@ -99,7 +204,7 @@ def main():
                      f'data-anims="{html.escape(json.dumps(anims.get(name, [])))}"'
                      + (f' data-embeds="{html.escape(json.dumps(embeds[name]))}"' if name in embeds else '')
                      + (f' data-tweens="{html.escape(json.dumps(tweens[name]))}"' if name in tweens else '')
-                     + f'>{imgs}</section>')
+                     + f'>{imgs}{links_html(links.get(name, []))}</section>')
     with open(os.path.join(HERE, 'player.css'), encoding='utf-8') as f:
         css = f.read()
     with open(os.path.join(HERE, 'player.js'), encoding='utf-8') as f:
@@ -121,13 +226,30 @@ def main():
         for f in files:
             with open(os.path.join(a.srcdir, f), encoding='utf-8') as g:
                 pre += script(g.read())
+    head = tail = ''
+    if a.present:
+        with open(os.path.join(HERE, 'present.css'), encoding='utf-8') as f:
+            css += f.read()
+        with open(os.path.join(HERE, 'present.js'), encoding='utf-8') as f:
+            add = f.read()
+        head = script('window.TeXCast=Object.assign(window.TeXCast||{},{addons:["present"]});')
+        if a.notes:
+            notes = json.dumps(read_notes(a.notes), ensure_ascii=False).replace('</', '<\\/')
+            head += f'<script type="application/json" id="tc-notes">{notes}</script>'
+        tail = script(add)
     doc = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
            f'<meta name="viewport" content="width=device-width,initial-scale=1">'
            f'<title>{html.escape(a.title)}</title><style>{css}</style></head>'
-           f'<body><main id="deck">{"".join(parts)}</main>{pre}{script(js)}</body></html>')
+           f'<body>{head}<main id="deck">{"".join(parts)}</main>{pre}{script(js)}{tail}</body></html>')
     with open(a.out, 'w', encoding='utf-8') as f:
         f.write(doc)
-    print(f'steps2html: {len(order)} slides, {n} steps -> {a.out}')
+    extra = ''
+    if a.present:
+        nlinks = doc.count('class="tc-link"')
+        extra = f', presenting add-on, {nlinks} links'
+        if a.notes:
+            extra += ', speaker notes'
+    print(f'steps2html: {len(order)} slides, {n} steps{extra} -> {a.out}')
 
 
 if __name__ == '__main__':
