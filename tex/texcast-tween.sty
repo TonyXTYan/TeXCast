@@ -286,7 +286,7 @@
       "samples":\texcast@samples,"from":\ifx\texcast@c@from\@empty1\else\texcast@c@from\fi,%
       "until":\ifx\texcast@c@until\@empty null\else\texcast@c@until\fi,%
       "x":\texcast@ex,"y":\texcast@ey,"w":\texcast@ew,"h":\texcast@eh,"canvas":[\tcCanvasWidth,\tcCanvasHeight],%
-      \ifx\texcast@c@behind\@empty\else"behind":true,"page":"\texcast@chex",\fi
+      \ifx\texcast@c@behind\@empty\else"behind":true,"background":"\texcast@chex",\fi
       "tracks":{\texcast@json}}}%
     \ifx\texcast@c@behind\@empty\else\immediate\write\@auxout{\string\texcast@backdropslide{\tcSlideName}}\fi}%
   \endgroup}

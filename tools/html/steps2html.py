@@ -108,7 +108,7 @@ def thumbs_of(pdf, manifest, names, tmp):
             line = line.strip()
             if line:
                 rec = json.loads(line)
-                if 'page' in rec and 'layer' not in rec and not rec.get('sample') and rec.get('slide') in names:
+                if 'page' in rec and 'layer' not in rec and 'tween' not in rec and not rec.get('sample') and rec.get('slide') in names:
                     last[rec['slide']] = max(last.get(rec['slide'], 0), int(rec['page']))
     out = {}
     for name, p in last.items():
@@ -272,7 +272,7 @@ def main():
                         for p, r in sorted(layers.items()) if r['slide'] == name)
         # a component drawn behind (a backdrop) makes the slide's pages see-through
         back = [t for t in tweens.get(name, []) if t.get('behind')]
-        clear = (f' class="slide tc-clear" style="background:#{html.escape(str(back[0].get("page", "FFFFFF")))}"'
+        clear = (f' class="slide tc-clear" style="background:#{html.escape(str(back[0].get("background", "FFFFFF")))}"'
                  if back else ' class="slide"')
         parts.append(f'<section{clear} id="{html.escape(name)}" data-number="{html.escape(str(meta.get("number", "")))}" '
                      f'data-anims="{html.escape(json.dumps(anims.get(name, [])))}"'
