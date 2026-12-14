@@ -417,7 +417,7 @@
     \texcast@hexof{\texcast@q@color}%
     \def\texcast@q@body{}%
     \pgfmathsetmacro\texcast@q@mid{\texcast@q@h/2}%
-    \ifx\texcast@q@btn\@empty\else % buttons
+    \ifnum0\texcast@q@btn=1 % buttons (\texcast@q@btn is 1 for buttons, else empty)
       \def\texcast@q@n{0}\@for\texcast@i:=\texcast@q@choices\do{\edef\texcast@q@n{\the\numexpr\texcast@q@n+1}}%
       \pgfmathsetmacro\texcast@q@seg{\texcast@q@w/\texcast@q@n}%
       \texcast@nospace\texcast@q@cur{\texcast@val}%
