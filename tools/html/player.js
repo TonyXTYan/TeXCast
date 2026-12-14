@@ -308,13 +308,15 @@
   function sameChoice(c,v,i){const w=c.choices[i];if(v==null)return false;
     if(c.type==='color')return hex(v)===hex(w);
     const a=asNum(v),b=asNum(w);return typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<1e-9:String(v)===String(w);}
+  // a control's value, or a reset, is told to add-ons ('texcast:param'), so another window can show the same
+  const told=el=>dispatchEvent(new CustomEvent('texcast:param',{detail:{slide:slides.indexOf(el)}}));
   function setParam(el,c,v){const st=el._tc;if(!st)return;
     st.user=st.user||{};(st.user[c.target]=st.user[c.target]||{})[c.param]=v;
-    if(st.back)delete st.back[c.target];draw(el,st);}
+    if(st.back)delete st.back[c.target];draw(el,st);told(el);}
   function unset(el,glide){const st=el._tc;if(!st||!st.user)return;
     const ids=Object.keys(st.user);if(!ids.length)return;
     if(glide&&!quiet()){st.back=st.back||{};ids.forEach(id=>{const x=st.live[id];if(x&&x.v)st.back[id]={from:x.v,t0:performance.now()};});}
-    st.user={};draw(el,st);settle(el,st);}
+    st.user={};draw(el,st);settle(el,st);told(el);}
   // one control's element; in the panel it has a name and plain buttons
   function buildCtl(el,c,inPanel){
     const n=document.createElement('div');n.className='tc-ctl tc-'+c.kind;
@@ -415,14 +417,18 @@
     const x=liveNow().find(x=>{if(!x.inst.drag)return false;const r=x.node.getBoundingClientRect();
       return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom;});
     if(x)grab={x,id:ev.pointerId,X:ev.clientX,Y:ev.clientY,on:false};},true);
+  // a drag is told to add-ons too ('texcast:drag', the component's id and the drag)
+  function dragged(x,d){try{x.inst.drag(d);}catch(e){console.error(e);}
+    const st=slides[s]._tc,id=st&&Object.keys(st.live).find(i=>st.live[i]===x);
+    if(id)dispatchEvent(new CustomEvent('texcast:drag',{detail:Object.assign({id},d)}));}
   addEventListener('pointermove',ev=>{
     if(!grab||ev.pointerId!==grab.id)return;
     const g=grab,dx=ev.clientX-g.X,dy=ev.clientY-g.Y,r=g.x.node.getBoundingClientRect();
-    if(!g.on){if(Math.hypot(dx,dy)<6)return;g.on=true;try{g.x.inst.drag({phase:'start',dx:0,dy:0});}catch(e){console.error(e);}}
+    if(!g.on){if(Math.hypot(dx,dy)<6)return;g.on=true;dragged(g.x,{phase:'start',dx:0,dy:0});}
     g.X=ev.clientX;g.Y=ev.clientY;TeXCast.deck.grabbed=Date.now();
-    try{g.x.inst.drag({phase:'move',dx:dx/Math.max(1,r.width),dy:dy/Math.max(1,r.height)});}catch(e){console.error(e);}},true);
+    dragged(g.x,{phase:'move',dx:dx/Math.max(1,r.width),dy:dy/Math.max(1,r.height)});},true);
   const ungrab=ev=>{if(!grab||ev.pointerId!==grab.id)return;const g=grab;grab=null;
-    if(g.on){TeXCast.deck.grabbed=Date.now();try{g.x.inst.drag({phase:'end',dx:0,dy:0});}catch(e){console.error(e);}}};
+    if(g.on){TeXCast.deck.grabbed=Date.now();dragged(g.x,{phase:'end',dx:0,dy:0});}};
   addEventListener('pointerup',ungrab,true);addEventListener('pointercancel',ungrab,true);
   const justGrabbed=()=>Date.now()-(TeXCast.deck.grabbed||0)<400;
   function next(instant){const n=stepsOf(s);if(k<n-1)show(s,k+1,1,instant);else if(s<slides.length-1)show(s+1,0,1,instant);}
@@ -431,7 +437,14 @@
   TeXCast.deck={slides,get pos(){return{slide:s,step:k+1};},steps:stepsOf,
     show:(i,step,instant)=>show(i,step-1,1,instant),next,prev,layersAt,
     find:id=>slides.findIndex(x=>x.id===id),grabbed:0,justGrabbed,
-    explore:on=>openExplore(on==null?!exOn:on),resetControls:()=>unset(slides[s],true)};
+    explore:on=>openExplore(on==null?!exOn:on),resetControls:()=>unset(slides[s],true),
+    // for a window that mirrors this one: the values set by controls on slide i, and setting them; a drag
+    user:i=>{const st=slides[i]&&slides[i]._tc;return st&&st.user?JSON.parse(JSON.stringify(st.user)):{};},
+    setUser:(i,u)=>{const el=slides[i],st=el&&el._tc;if(!st)return;u=u||{};
+      if(JSON.stringify(st.user||{})===JSON.stringify(u))return;
+      const none=!Object.keys(u).length;st.user=JSON.parse(JSON.stringify(u));if(st.back)st.back={};
+      draw(el,st);if(none)settle(el,st);},
+    drag:(id,d)=>{const st=slides[s]._tc,x=st&&st.live[id];if(x&&x.inst&&x.inst.drag)try{x.inst.drag(d);}catch(e){console.error(e);}}};
   if(!addons.includes('present')){
     document.addEventListener('keydown',e=>{
       if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
@@ -445,6 +458,7 @@
   }
   function fromHash(){const m=location.hash.slice(1).match(/^(.*)\.(\d+)$/);
     const i=m?slides.findIndex(x=>x.id===m[1]):-1;return i>=0?[i,+m[2]-1]:null;}
-  const h=fromHash();
-  if(h)show(h[0],h[1],0);else show(0,0,0);
+  // the presenter window shows the slides in frames of their own, so its own copy stays still
+  if(!/[?&]presenter(=|&|$)/.test(location.search)){const h=fromHash();
+    if(h)show(h[0],h[1],0);else show(0,0,0);}
 })();

@@ -118,3 +118,8 @@ body.tc-presenter #deck{display:none;}
 .tc-pic .tc-pl{position:absolute;left:0;top:0;width:100%!important;height:100%!important;aspect-ratio:auto!important;
   background:none!important;outline:none!important;border-radius:0!important;pointer-events:none;}
 #tc-pv .frame .tc-pic{width:100%;height:100%;}
+#tc-pv .frame{position:relative;}
+#tc-pv .frame iframe{display:block;width:100%;height:100%;border:0;pointer-events:none;background:#fff;}
+#tc-pv .frame .end{position:absolute;inset:0;background:#fff;}
+.tc-mirror .tc-tools,.tc-mirror #tc-explore,.tc-mirror #tc-ui{display:none!important;}
+.tc-mirror body{cursor:default;}

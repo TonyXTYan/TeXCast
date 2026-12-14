@@ -6,6 +6,11 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- Presenter window (`-P`): the current and next steps now show the deck live, in frames of its
+  own (`?mirror`), so live figures, glides, morphs, transitions, control values and drags show
+  there as in the room; the next step stands still. The player tells add-ons of control values
+  (`texcast:param`) and drags (`texcast:drag`), and `TeXCast.deck` gains `user`, `setUser` and
+  `drag`. Decision 40.
 - Labels on live figures: `\tcLabel[anchor=, dx=, dy=, from=, until=]{component}{point}{content}`
   (short `\Label`) typesets a label with LaTeX and keeps it on a point the component reports
   with `anchors()`. The HTML player follows the point every frame; PDFs place it on each step

@@ -78,7 +78,7 @@ with `latexmk -lualatex`.
   HTML player glides one into the next, moving, scaling and cross-fading. PDFs are
   unchanged. See [`examples/morph`](examples/morph).
 - **Presenting from the browser** (opt-in): `tools/texcast -P` adds remote-friendly keys,
-  an overview, a presenter window with notes, next step and timer, black screen, links and
+  an overview, a presenter window with notes, the current and next steps shown live, a timer, black screen, links and
   more to the HTML; `-N` adds speaker notes written with `\tcNote`. See
   [`docs/PRESENTING.md`](docs/PRESENTING.md).
 - **Links between decks**: `\tcDeckLink{../02-next/lesson}{Next lesson}` links to the other

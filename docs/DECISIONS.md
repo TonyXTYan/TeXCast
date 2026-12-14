@@ -437,3 +437,25 @@ its points with each still and writes them beside it (`<id>-<step>.points.tex`);
 label there on each step. A missing point is reported like a missing still ("TeXCast
 component:"), so `-S` fails on it. The manifest gains records of kind `"label"`.
 Components and decks without labels are unchanged; a label is opt-in.
+
+## 40. The presenter window shows the deck live, in frames of its own
+
+The presenter window used to show still pictures of the current and next steps: each step's
+page with the layers over it. Anything drawn live by a script (a component, a glide between
+steps, a morph, a slide transition, a value set by a control or a drag) was missing, so a
+slide built on a live figure showed an empty box there.
+
+Now the current and next views are the deck itself, loaded twice in frames inside the
+presenter window (`?mirror`). The presenter window passes on what the slides window tells it:
+the step, whether the move was a fade or a jump, the values set by controls on that slide,
+and drags on its components. The current frame plays each move as the room sees it; the next
+frame jumps straight to the next step and stands still. The frames take no keys, clicks or
+drags of their own, so they can't drift from the slides window.
+
+Running the deck three times costs memory and some drawing; a presenter's laptop has room for
+that, and it is the only way to show a live figure as it is without copying pixels between
+windows. The presenter window's own copy of the deck no longer shows a first slide, so its
+live figures never start. To let a window follow another, the player now tells add-ons of
+control values and resets (`texcast:param`) and of drags (`texcast:drag`), and
+`TeXCast.deck` gains `user(i)`, `setUser(i, values)` and `drag(id, drag)`.
+Decks are unchanged; only the presenter window looks different.

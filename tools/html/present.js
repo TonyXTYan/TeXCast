@@ -14,7 +14,8 @@
             ?static: start with fades off · ?invert=on|dark: slides drawn inverted (dark: only in dark mode)
             ?motion=on|off|auto: animate or not whatever the system's reduced-motion setting says (motion.js);
             under reduced motion, A turns animations on (saved) and reloads at the same step
-            ?presenter: this page is the presenter window
+            ?presenter: this page is the presenter window; ?mirror: a frame of it, showing what the slides
+            window shows, live (the presenter window makes two: now, and the next step standing still)
    Events   'texcast:present' on window, detail {blank, static}, after each change of those. */
 (function(){
   'use strict';
@@ -105,6 +106,7 @@
   if (inv === 'on' || inv === 'dark' && matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('tc-inv');
 
   if (Q.has('presenter')) return presenter();
+  if (Q.has('mirror')) return mirror();
 
   // ================================================================== the deck window
   const root = document.documentElement, body = document.body;
@@ -284,14 +286,19 @@
   // ---- speaker notes here (N) and the presenter window (P)
   function drawNotes() { const p = D.pos; notesBox.innerHTML = notesHTML(p.slide, p.step); const n = notesBox.querySelector('.now'); if (n) notesBox.scrollTop = n.offsetTop - 30; }
   function openNotes(on) { notesBox.classList.toggle('show', on); if (on) drawNotes(); }
-  let pw = null;
+  let pw = null, bcLive = 0;
   const sendP = link(() => pw && !pw.closed ? pw : null, d => {
-    if (d.type === 'hello') return sendState();
+    if (d.type === 'hello') { bcLive = Date.now(); lastInstant = true; return sendState(); }
     if (d.type !== 'cmd') return;
     if (d.cmd === 'next') next(d.instant); else if (d.cmd === 'back') back(d.instant);
     else if (d.cmd === 'go') go(d.i, d.k); else if (d.cmd === 'black') setBlank('black'); else if (d.cmd === 'white') setBlank('white');
   });
-  function sendState() { const p = D.pos; sendP({type: 'state', i: p.slide, k: p.step, blank: blankC || ''}); }
+  let lastInstant = true;   // the first state a presenter window hears jumps there
+  function sendState() { const p = D.pos; sendP({type: 'state', i: p.slide, k: p.step, blank: blankC || '',
+    instant: lastInstant || staticMode, user: D.user ? D.user(p.slide) : {}}); lastInstant = false; }
+  addEventListener('texcast:show', e => { lastInstant = !!e.detail.instant; }, true);
+  addEventListener('texcast:param', () => { if (pw && !pw.closed || bcLive) sendState(); });
+  addEventListener('texcast:drag', e => { if (pw && !pw.closed || bcLive) sendP({type: 'drag', d: e.detail}); });
   function presenterWindow() {
     if (pw && !pw.closed) { pw.focus(); return; }
     const u = new URL(location.href); u.searchParams.set('presenter', ''); u.hash = '';
@@ -491,22 +498,41 @@
       <div class="main"><div class="frame cur"></div><div class="side"><div class="nl"></div><div class="frame nxt"></div><div class="notes"></div></div></div>
       <footer><span class="conn"></span> · → ← step (Shift: no fade) · number Enter: go · B / W black / white · R timer from 0 · + − note size</footer>`);
     const q = s => pv.querySelector(s);
-    function put(box, i, k) {
-      if (i == null) { box.innerHTML = '<div class="end">End of the deck</div>'; return; }
-      box.innerHTML = pic(i, k);
+    // the current and next views are the deck itself, in frames of its own (?mirror): what the room sees,
+    // live (glides, morphs, transitions, components, control values, drags); the next one stands still at its step
+    const mirrorURL = still => { const u = new URL(location.href); u.searchParams.delete('presenter');
+      u.searchParams.set('mirror', ''); if (still) u.searchParams.set('static', ''); else u.searchParams.delete('static'); u.hash = ''; return u.href; };
+    const fr = {};
+    for (const [w, still] of [['cur', false], ['nxt', true]]) {
+      const box = q('.frame.' + w), f = el('iframe', {src: mirrorURL(still), title: w === 'cur' ? 'Now' : 'Next', tabindex: '-1'}, box);
+      el('div', {class: 'end', hidden: ''}, box, 'End of the deck');
+      fr[w] = {f, want: null, ready: false};
+    }
+    const post = w => { const x = fr[w]; if (x.ready && x.want) try { x.f.contentWindow.postMessage(Object.assign({chan: CHAN}, x.want), '*'); } catch (e) {} };
+    addEventListener('message', e => { const d = e.data; if (!d || d.chan !== CHAN || d.type !== 'mirror-ready') return;
+      for (const w in fr) if (fr[w].f.contentWindow === e.source) { fr[w].ready = true; post(w); } });
+    let user = {}, instant = true;
+    function put(w, i, k, inst) {
+      const box = q('.frame.' + w), end = i == null;
+      box.querySelector('.end').hidden = !end; fr[w].f.style.visibility = end ? 'hidden' : '';
+      if (end) return;
+      fr[w].want = {type: 'mirror', i, k, instant: inst, user: w === 'cur' ? user : null}; post(w);
     }
     let I = 0, K = 1, blankS = '', got = false, last = 0, t0 = null, held = null, size = 18, pbuf = '', lastB = 0, lastRep = 0;
     const elapsed = () => t0 == null ? 0 : ((held || Date.now()) - t0) / 1000;
     const send = link(() => window.opener && !window.opener.closed ? window.opener : null, d => {
       last = Date.now();
+      if (d.type === 'drag' && fr.cur.ready) try { fr.cur.f.contentWindow.postMessage({chan: CHAN, type: 'mirror-drag', d: d.d}, '*'); } catch (e) {}
       if (d.type !== 'state') return;
       if (got && t0 == null && (d.i !== I || d.k !== K)) t0 = Date.now();   // the timer starts with the first move
-      got = true; I = clamp(d.i, 0, N - 1); K = clamp(d.k, 1, D.steps(I)); blankS = d.blank || ''; render();
+      got = true; I = clamp(d.i, 0, N - 1); K = clamp(d.k, 1, D.steps(I)); blankS = d.blank || '';
+      user = d.user || {}; instant = !!d.instant; render();
     });
+
     function render() {
-      put(q('.frame.cur'), I, K);
+      if (got) put('cur', I, K, instant);
       const nx = K < D.steps(I) ? [I, K + 1] : I + 1 < N ? [I + 1, 1] : null;
-      put(q('.frame.nxt'), nx && nx[0], nx && nx[1]);
+      if (got) put('nxt', nx && nx[0], nx && nx[1], true);
       q('.nl').textContent = !nx ? 'Next: nothing (end of the deck)' : nx[0] === I ? `Next: step ${nx[1]} of ${D.steps(I)}` : `Next: ${name(nx[0])}`;
       q('.pos').textContent = `${name(I)} · step ${K} of ${D.steps(I)}` + (pbuf ? ` · go to ${pbuf}` : '');
       q('.blank').textContent = blankS ? `screen ${blankS} (B / W)` : '';
@@ -549,5 +575,25 @@
     });
     render();
     TC.present = {presenter: true};
+  }
+
+  // ================================================================== a frame of the presenter window
+  // it shows what the slides window shows, as the presenter window tells it; it takes no keys or clicks of its own
+  function mirror() {
+    const root = document.documentElement;
+    root.classList.add('tc-mirror'); if (Q.has('static')) root.classList.add('tc-static');
+    let at = null, inst = true;
+    addEventListener('message', e => { const d = e.data; if (!d || d.chan !== CHAN || e.source !== parent) return;
+      if (d.type === 'mirror-drag') { if (D.drag) D.drag(d.d.id, d.d); return; }
+      if (d.type !== 'mirror') return;
+      const i = clamp(d.i, 0, N - 1), k = clamp(d.k, 1, D.steps(i)), key = i + '.' + k;
+      if (key !== at) {
+        // one step on or back, or the next slide, plays as in the room; a jump, or a still frame, does not
+        inst = !!d.instant || Q.has('static'); at = key; D.show(i, k, inst);
+      }
+      if (d.user && D.setUser) D.setUser(i, d.user);
+    });
+    try { parent.postMessage({chan: CHAN, type: 'mirror-ready'}, '*'); } catch (e) {}
+    TC.present = {mirror: true};
   }
 })();
