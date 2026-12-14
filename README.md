@@ -88,6 +88,10 @@ with `latexmk -lualatex`.
 - **Backdrops**: `\tcComponent[in=page, width=160, height=90, behind, ...]{name}` puts a
   live picture behind the title and text, in the HTML player as well as the PDF. See
   [`examples/backdrop`](examples/backdrop) and decision 29.
+- **Transitions and carried figures**: `transition=fade|push|zoom|none` per slide in HTML;
+  a component with the same `carry=` name on the next slide (any backdrop of the same kind)
+  keeps running and glides to its new values. Components can also take drags and the
+  device's tilt. Decisions 30 to 32.
 
 ## Tests
 

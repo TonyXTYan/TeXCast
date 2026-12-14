@@ -56,15 +56,23 @@
 %   status=measured|analysis|model|proposed|none   how firm the slide's content is,
 %                      shown top right; status-text={..} says it in words
 %   name=<name>        the slide's name (default: the name given to \tcSlide, else slide-<n>)
+%   transition=fade|push|zoom|none   how the HTML player moves onto this slide (and back
+%                      off it, reversed); default fade, or what \tcSetTransition gave.
+%                      PDFs are unchanged.
 % Under beamer this is one frame with <steps> pages; in print it is the final state,
 % drawn as a box as wide as the line.
 \pgfkeys{/texcast/slide/.is family,/texcast/slide/.cd,
   steps/.store in=\texcast@s@steps, layout/.store in=\texcast@s@layout,
   credit/.store in=\texcast@s@credit, status/.store in=\texcast@s@status,
-  status-text/.store in=\texcast@s@statustext, name/.store in=\texcast@s@name}
+  status-text/.store in=\texcast@s@statustext, name/.store in=\texcast@s@name,
+  transition/.store in=\texcast@s@transition}
+% the deck's slide transition in HTML: \tcSetTransition{fade|push|zoom|none}
+\newcommand\texcast@deftransition{fade}
+\newcommand\tcSetTransition[1]{\def\texcast@deftransition{#1}}
 \NewDocumentEnvironment{tcslide}{O{} m +b}{%
   \def\texcast@s@steps{1}\def\texcast@s@layout{split}\def\texcast@s@credit{}%
   \def\texcast@s@status{none}\def\texcast@s@statustext{}\let\texcast@s@name\texcast@pendingname
+  \let\texcast@s@transition\texcast@deftransition
   \pgfkeys{/texcast/slide/.cd,#1}%
   \texcast@slidestart\texcast@slidebg\texcast@ids@slide
   \def\tcSlideTitle{#2}%
@@ -80,7 +88,8 @@
   \ifx\texcast@s@name\@empty\xdef\tcSlideName{slide-\tcSlideNumber}\else\xdef\tcSlideName{\texcast@s@name}\fi
   \immediate\write\@auxout{\string\texcast@slideis{\tcSlideName}{\tcSlideNumber}}%
   \texcast@writenow{{"slide":"\texcast@str\tcSlideName","number":"\tcSlideNumber","steps":\texcast@s@steps,%
-    "layout":"\texcast@s@layout","status":"\texcast@s@status","part":"\texcast@str\texcast@nowpartname"}}}
+    "layout":"\texcast@s@layout","status":"\texcast@s@status","transition":"\texcast@str\texcast@s@transition",%
+    "part":"\texcast@str\texcast@nowpartname"}}}
 % set by texcast-tween.sty: no background on the HTML pages of a slide with a backdrop
 \newcommand\texcast@slidebg{}
 % drawn first on every page of a slide

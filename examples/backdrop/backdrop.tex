@@ -16,4 +16,18 @@
   \Put[from=3,in=body,align=south west]{Step 3 adds this one; only the current step's page shows.}
 \end{tcslide}
 
+% the same kind of backdrop on the next slide: in HTML the running one is carried over and
+% glides to these values while the pages cross-fade
+\begin{tcslide}[layout=full]{The backdrop carries on}
+  \Component[in=page,align=center,script=bands.js,width=160,height=90,behind,
+    params={shift=150,hue=2AA876}, types={hue=color}, carry time=1.5]{bands}
+  \Put[in=body,align=north west,width=90]{Same bands, new values: in HTML they glide here
+    from the slide before.}
+\end{tcslide}
+
+% a plain slide that zooms in (HTML only; PDFs have no transitions)
+\begin{tcslide}[layout=full,transition=zoom]{No backdrop}
+  \Put[in=body,align=north west]{This slide zooms in.}
+\end{tcslide}
+
 \end{document}

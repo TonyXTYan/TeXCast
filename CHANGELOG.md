@@ -6,6 +6,19 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- HTML slide transitions: the old slide now leaves on top of the new one, so a dark deck no
+  longer dips between slides, and its live parts run until it has gone. `transition=` on
+  `tcslide` (`fade`, the default, `push`, `zoom`, `none`) and `\tcSetTransition{..}` for the
+  deck; going back plays it reversed. PDFs are unchanged. Decision 30.
+- Carried components: `carry=<name>` (and `carry time=<s>`) on `\tcComponent` keeps a
+  running figure across neighbouring slides; its box moves and its values glide to the new
+  slide's. Backdrops of the same kind are carried without a name; `carry=none` stops it.
+  The manifest gains `"carry"` and `"carrytime"`, and slide records `"transition"`. Decision 31.
+- A component may take drags and the device's tilt: `drag()` and `tilt()` on what its
+  `mount()` returns. A Motion button on touch screens turns tilt on (iOS asks once). Decision 32.
+- Presenting add-on: the overview zooms out of the slide and into the one chosen; thumbnails
+  are no longer lazy-loaded, so the filmstrip shows them in Safari. Decision 33.
+- `examples/backdrop` has a carried backdrop and a zoom transition.
 - Fixed: on a slide with build steps and two or more components (or moving objects,
   morphs or embeds), every page after the first used the last one's id, so the PDF showed
   the last component's still in each one's place. Ids now count from the slide's start

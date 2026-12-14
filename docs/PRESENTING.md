@@ -20,7 +20,7 @@ The add-on is opt-in. Without `-P` or `-N` the HTML is exactly the plain player.
 | Home · End | first slide · last main slide (End again: last backup slide) |
 | `[` · `]` | previous · next slide |
 | a number, then Enter | go there: `3`, `3.2` (slide 3, step 2), `B1` (first backup) |
-| G or O | overview of all slides; arrows and Enter pick one |
+| G or O | overview of all slides (zooms out of the slide); arrows and Enter pick one |
 | S or D | filmstrip along the bottom |
 | B or `.` · W or `,` | black · white screen; any move key brings the slide back |
 | F (also F5) | full screen; F5 never reloads the page |

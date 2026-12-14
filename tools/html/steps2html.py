@@ -274,8 +274,10 @@ def main():
         back = [t for t in tweens.get(name, []) if t.get('behind')]
         clear = (f' class="slide tc-clear" style="background:#{html.escape(str(back[0].get("background", "FFFFFF")))}"'
                  if back else ' class="slide"')
+        tr = str(meta.get('transition', '') or '')
         parts.append(f'<section{clear} id="{html.escape(name)}" data-number="{html.escape(str(meta.get("number", "")))}" '
-                     f'data-anims="{html.escape(json.dumps(anims.get(name, [])))}"'
+                     + (f'data-transition="{html.escape(tr)}" ' if tr else '')
+                     + f'data-anims="{html.escape(json.dumps(anims.get(name, [])))}"'
                      + (f' data-embeds="{html.escape(json.dumps(embeds[name]))}"' if name in embeds else '')
                      + (f' data-tweens="{html.escape(json.dumps(tweens[name]))}"' if name in tweens else '')
                      + (f' data-morphs="{html.escape(json.dumps(morphs[name]))}"' if name in morphs else '')

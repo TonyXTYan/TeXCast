@@ -39,11 +39,11 @@
   // morph versions) shown there drawn over it
   const pic = (i, k) => { const st = stepImg(i, k); if (!st) return '';
     const ly = D.layersAt ? D.layersAt(i, clamp(k, 1, D.steps(i))) : [];
-    return `<span class="tc-pic"><img alt="" loading="lazy" src="${esc(st.getAttribute('src'))}">` + ly.map(l =>
+    return `<span class="tc-pic"><img alt="" decoding="async" src="${esc(st.getAttribute('src'))}">` + ly.map(l =>
       `<img class="tc-pl" alt="" src="${esc(l.src)}" style="transform:${esc(l.transform)};transform-origin:${esc(l.origin)};opacity:${+l.opacity}">`).join('') + '</span>'; };
   // a slide with components (drawn live by their scripts) carries a picture of its last step
   // from the slides PDF, stills and all (data-thumb)
-  const thumb = i => S[i].dataset.thumb ? `<span class="tc-pic"><img alt="" loading="lazy" src="${esc(S[i].dataset.thumb)}"></span>` : pic(i, D.steps(i));
+  const thumb = i => S[i].dataset.thumb ? `<span class="tc-pic"><img alt="" decoding="async" src="${esc(S[i].dataset.thumb)}"></span>` : pic(i, D.steps(i));
 
   // ---- keys. Remotes are keyboards: most send PageDown / PageUp, some arrows, F5 / Shift+F5 / Esc for
   // start and stop, B or . to blank; older browsers use other names. Missing names fall back to code and keyCode.
@@ -177,9 +177,37 @@
   }
   function markGrid() { grid.querySelectorAll('.tile').forEach(t => t.classList.toggle('sel', +t.dataset.i === gridSel));
     const s = grid.querySelector('.tile.sel'); if (s) s.scrollIntoView({block: 'nearest'}); }
+  // the grid zooms out of the slide on screen and back into the slide chosen: that slide's tile
+  // flies between its place in the grid and the slide's place, while the rest fades
+  const moves = () => !staticMode && !matchMedia('(prefers-reduced-motion: reduce)').matches && !!Element.prototype.animate;
+  const ZOOM = {duration: 420, easing: 'cubic-bezier(.3,0,.15,1)', fill: 'both'};
+  let gridAnims = [], closing = false;
+  function gridStop() { gridAnims.forEach(a => { try { a.cancel(); } catch (e) {} }); gridAnims = []; }
+  // the transform that puts box r over the slide's box
+  function overSlide(r) { const q = S[D.pos.slide].getBoundingClientRect();
+    return `translate(${q.left - r.left}px,${q.top - r.top}px) scale(${q.width / Math.max(1, r.width)},${q.height / Math.max(1, r.height)})`; }
+  function gridZoom(i, out, done) {
+    gridStop();
+    const t = grid.querySelector(`.tile[data-i="${i}"]`), p = t && t.querySelector('.tc-pic');
+    if (!p || !moves()) { if (done) done(); return; }
+    const far = overSlide(p.getBoundingClientRect()), o = Object.assign({}, ZOOM, {duration: out ? 380 : 420});
+    p.style.transformOrigin = '0 0'; t.classList.add('fly');
+    const kf = [{transform: far}, {transform: 'none'}], fade = [{opacity: 0}, {opacity: 1}];
+    gridAnims.push(p.animate(out ? kf.slice().reverse() : kf, o));
+    gridAnims.push(grid.animate(out ? [{backgroundColor: '#111e'}, {backgroundColor: '#1110'}] : [{backgroundColor: '#1110'}, {backgroundColor: '#111e'}], o));
+    grid.querySelectorAll('.tile:not(.fly)>span,.tile:not(.fly)>.tc-pic,.gsep,.tile.fly>span,.x').forEach(e =>
+      gridAnims.push(e.animate(out ? fade.slice().reverse() : fade, Object.assign({}, o, {duration: o.duration * .8, delay: out ? 0 : o.duration * .2}))));
+    gridAnims[0].onfinish = () => { t.classList.remove('fly'); if (done) done(); };
+  }
   function openGrid(on, to) {
-    if (on) { if (!grid.firstChild) buildGrid(); gridSel = D.pos.slide; grid.classList.add('show'); fitGrid(); markGrid(); }
-    else { grid.classList.remove('show'); if (to != null) go(to, 1); }
+    if (closing) return;
+    if (on) { if (!grid.firstChild) buildGrid(); gridSel = D.pos.slide; grid.classList.add('show'); fitGrid(); markGrid();
+      gridZoom(gridSel, false, gridStop); return; }
+    if (!grid.classList.contains('show')) return;
+    if (to != null) go(to, 1);
+    const i = to != null ? to : D.pos.slide;
+    closing = true;
+    gridZoom(i, true, () => { closing = false; grid.classList.remove('show'); gridStop(); });
   }
   grid.addEventListener('click', ev => { const t = ev.target.closest('.tile'); openGrid(false, t ? +t.dataset.i : null); });
   addEventListener('resize', () => { if (grid.classList.contains('show')) fitGrid(); });
@@ -297,7 +325,7 @@
   help.addEventListener('click', ev => { const r = ev.target.closest('.act'); if (r) helpRun(r.dataset.a); else if (ev.target === help || ev.target.closest('.x')) openHelp(false); });
   help.addEventListener('keydown', ev => { const r = ev.target.closest('.act'); if (r && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.stopPropagation(); helpRun(r.dataset.a); } });
 
-  function resetView() { setStatic(Q.has('static')); setBlank(null); openGrid(false); openStrip(false); openNotes(false); openHelp(false);
+  function resetView() { setStatic(Q.has('static')); setBlank(null); gridStop(); closing = false; grid.classList.remove('show'); openStrip(false); openNotes(false); openHelp(false);
     closeMenu(); setBuf('', false); hudOn = progOn = false; const p = D.pos; D.show(p.slide, p.step, true); toast('View reset'); }
 
   // ---- keyboard
@@ -360,7 +388,7 @@
     if (ev.target === blank) { setBlank(null); return; }
     if (Date.now() - lastTouch < 800 || ev.pointerType === 'touch') return;   // a tap moves on touchend, never twice
     if (down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 6) return;
-    if (String(getSelection())) return;
+    if (String(getSelection()) || D.justGrabbed && D.justGrabbed()) return;
     ev.clientX < innerWidth / 3 ? back(ev.shiftKey) : next(ev.shiftKey); startPresenting();
   });
   addEventListener('dragstart', ev => ev.preventDefault());
@@ -381,7 +409,7 @@
     if (!T || e.touches.length) { T = null; return; }
     const s = T; T = null; const c = e.changedTouches[0], dx = c.clientX - s.x, dy = c.clientY - s.y;
     if (s.lp || s.eat) { if (e.cancelable) e.preventDefault(); eatClick = false; return; }
-    if (s.ui) return;
+    if (s.ui || D.justGrabbed && D.justGrabbed()) return;
     if (Math.max(s.moved, Math.hypot(dx, dy)) < 10 && Date.now() - s.t < 450) {
       if (e.cancelable) e.preventDefault();
       if (blankC) setBlank(null); else c.clientX < innerWidth / 3 ? back() : next();

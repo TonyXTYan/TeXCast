@@ -94,6 +94,15 @@ if grep -Eq "$white" "$tmp/B-pdf.svg" && ! grep -Eq "$white" "$tmp/B-layers.svg"
 if pdftotext -raw -f 1 -l 1 "$tmp/B/backdrop.pdf" - | python3 -c 'import sys
 t=sys.stdin.read(); a=t.find("The bands are drawn"); b=t.find("Text over a live backdrop")
 assert 0<=a<b, (a, b)'; then ok "backdrop slide's title is drawn over it"; else bad "backdrop slide's title is drawn over it"; fi
+# slide transitions and carried components go to the manifest and the HTML
+Bm=$tmp/B/backdrop.texcast.jsonl
+if has "$Bm" '"transition":"fade"' && has "$Bm" '"transition":"zoom"' && has "$B" 'data-transition="zoom"'; then
+  ok "slide transitions reach the HTML"; else bad "slide transitions reach the HTML"; fi
+if has "$Bm" '"carrytime":1.5' && [ "$(grep -c '"behind":true' "$Bm")" = 2 ]; then
+  ok "carry time reaches the manifest"; else bad "carry time reaches the manifest"; fi
+if has "$B" 'function handoff' && has "$B" 'tc-tilt' && ! has "$B" 'loading="lazy"'; then
+  ok "the player carries components and offers tilt"; else bad "the player carries components and offers tilt"; fi
+if has "$P" 'function gridZoom' && ! has "$P" 'loading="lazy"'; then ok "overview zooms, thumbnails load at once"; else bad "overview zooms, thumbnails load at once"; fi
 # morphs: versions are layers in HTML, and the slides PDF is the same as without morph=
 m=examples/morph/morph.tex
 sh "$root/tools/texcast" -H -o "$tmp/M" "$root/$m" >"$tmp/log-M.txt" 2>&1 || { cat "$tmp/log-M.txt"; exit 1; }

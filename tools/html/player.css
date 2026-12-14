@@ -2,13 +2,15 @@
 html,body{margin:0;height:100%;background:#111;}
 #deck{position:relative;width:100vw;height:100vh;overflow:hidden;}
 .slide{position:absolute;inset:0;margin:auto;aspect-ratio:16/9;max-width:100vw;max-height:100vh;
-  opacity:0;transition:opacity .35s ease;pointer-events:none;background:#fff;}
-.slide.on{opacity:1;pointer-events:auto;}
+  opacity:0;pointer-events:none;background:#fff;}
+.slide.on{opacity:1;pointer-events:auto;z-index:1;}
+/* the slide being left stays over the new one while its transition plays */
+.slide.tc-leaving{opacity:1;z-index:2;pointer-events:none;}
 .step{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease;}
 .step.on{opacity:1;}
 /* a live embed sits over its still, above every step */
 .slide iframe{position:absolute;border:0;z-index:2;background:#fff;}
-@media (prefers-reduced-motion:reduce){.slide,.step{transition:none;}}
+@media (prefers-reduced-motion:reduce){.step{transition:none;}}
 /* tweened things: moving objects are layer images above the steps; components are drawn live */
 .layer{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;will-change:transform;}
 .component{position:absolute;z-index:1;}
@@ -24,3 +26,10 @@ html,body{margin:0;height:100%;background:#111;}
 .component.behind{z-index:auto;}
 .slide.tc-clear .step{transition:opacity .3s ease .2s;}
 .slide.tc-clear .step.on{transition:opacity .45s ease;}
+/* a slide whose live figure takes drags; the Motion button for figures that follow the device's tilt */
+.slide.tc-grab{touch-action:none;cursor:grab;}
+.slide.tc-grab:active{cursor:grabbing;}
+.tc-tilt{position:fixed;left:12px;bottom:12px;z-index:31;padding:7px 13px;border:1px solid #fff5;border-radius:18px;
+  background:#000a;color:#fff;font:14px system-ui,-apple-system,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+.tc-tilt.on{background:#2d5faecc;border-color:#9cf;}
+.tc-tilt[hidden]{display:none;}

@@ -285,3 +285,55 @@ until the `.aux` file settles. PDFs are not touched: there the component's still
 where it stands in the source, so a backdrop goes first on its slide. A default region
 `page` (the whole canvas) comes with it, so a backdrop needs no region of its own.
 
+
+## 30. Slide transitions: the old slide leaves over the new one
+
+Slides used to swap with a short cross-fade in which both slides were half transparent,
+so a dark deck dipped to the page colour between slides, and a live component was removed
+the moment its slide was left. Now the new slide is shown at once, underneath, and the old
+one leaves on top of it: it fades out (`fade`, the default), slides away while the new one
+slides in (`push`), or grows and fades while the new one settles from a little smaller
+(`zoom`); `none` cuts. The old slide's live components and embeds keep running until it
+has gone. The transition belongs to the slide moved to (`\begin{tcslide}[transition=..]`,
+or `\tcSetTransition` for the deck), and going back plays the left slide's, reversed, as in
+most presentation programs. Jumps, the no-fade keys, `?static` and reduced motion cut.
+PDFs are unchanged: PDF viewers' own page transitions differ too much from one to another
+to rely on.
+
+## 31. Carried components: one running figure across slides
+
+A talk often keeps one picture and changes what it shows: the same sky at another speed,
+the same diagram with another curve. Drawing it fresh on each slide restarts its animation
+and flashes. So a component can be carried: when the slide moved to has a component of the
+same kind with the same carry name, the running one is handed over instead of being
+destroyed and mounted again. It moves to its new box (a CSS transition) and its values
+glide from where they were to the new slide's, each by its own type (rapidity for speeds,
+OKLab for colours; discrete values switch at once, so a script can fade between modes
+itself), over `carry time` seconds (default 1.2). Backdrops (`behind`) of the same kind
+are carried without a name, because a backdrop is the setting and a new one of the same
+kind is nearly always meant as the same place; `carry=none` stops it. While something is
+carried, the slides cross-fade whatever their transition, since a push or zoom would move
+the carried figure with its slide. Only neighbouring moves carry: a jump redraws.
+
+## 32. Figures that take a drag or the device's tilt
+
+Interactive figures used to stop at clicks: a click on a component does not step on.
+A component's `mount()` can now also return `drag()` and `tilt()`. The player sends a drag
+that starts on the component to it, as moves in fractions of its size, also for a
+backdrop under the slide's pages, and such a drag never steps on (also not as a swipe on a
+touch screen; a tap still does). The slide gets `touch-action: none` so the browser does
+not scroll instead. For tilt, a Motion button shows on touch screens on slides with such a
+figure. The readings start only after a tap on it, because iOS asks the user then and only
+then (`DeviceOrientationEvent.requestPermission` needs a tap), because a presenter holding a
+phone does not want the slide to move by surprise, and because the same button turns them
+off. Readings go to the figure as the browser gives them (alpha, beta, gamma, and the
+screen's rotation); what they mean is the figure's business.
+
+## 33. The overview zooms; thumbnails load at once
+
+Opening the overview (G) now zooms out of the slide on screen into its tile, and choosing a
+tile zooms back into that slide, as in Keynote and PowerPoint: one moving tile shows where
+you are. It is the tile's picture that moves (Web Animations), so it costs nothing while
+the grid is still. Thumbnails in the overview and the filmstrip are no longer lazy-loaded:
+they are data URLs already in the page, and Safari did not load lazy images in a
+horizontally scrolled strip, so the filmstrip showed empty frames.
