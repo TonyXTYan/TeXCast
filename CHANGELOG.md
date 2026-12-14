@@ -31,6 +31,9 @@ New features only; existing documents build and look the same.
   it. The manifest gains `"control"` records and slides `data-controls`. Decision 35.
 - A tween type `switch`: like `discrete`, but the new value is taken as soon as its change starts,
   for a figure that animates the change itself (such as a chart that morphs). Decision 36.
+- A component parameter with no type may be text (`mode=penrose`): it is written to the
+  manifest as a string and switches like `discrete`. Before, a word there made the manifest
+  invalid. Decision 37.
 - `examples/backdrop` has a carried backdrop and a zoom transition.
 - `examples/tween` has a slide with controls.
 - Fixed: on a slide with build steps and two or more components (or moving objects,

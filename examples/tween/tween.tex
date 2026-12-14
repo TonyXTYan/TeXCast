@@ -29,7 +29,7 @@
 \begin{tcslide}[steps=2]{Controls on the slide}
   \Component[in=figure,align=north,script=wave.js,width=88,height=40,id=wave-two,
     params={phase=0,amplitude=0.5,colour=2A78D6,label=Move the slider},
-    types={colour=color,label=discrete},
+    types={colour=color},   % label is text, so it switches like a discrete value
     at={2}{amplitude=1,phase=90}]{wave}
   \Control[in=figure,align=south west,width=30,choices={2A78D6,D55181},labels={Blue,Pink},text=Colour,backdrop=tcPanel]{wave-two}{colour}
   \Control[in=figure,align=south east,width=40,label={Amplitude},label above,min=0,max=1.2,digits=2]{}{amplitude}

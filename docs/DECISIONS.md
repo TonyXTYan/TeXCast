@@ -389,3 +389,11 @@ first) delays the figure's own animation. The type `switch` is the same as `disc
 that it takes the new value as soon as the change starts. It is not eased, and a control or a
 carried figure treats it as `discrete`. The step's duration still applies to its other keys.
 
+## 37. Text parameters need no type
+
+A component's parameters may be words as well as numbers: a mode, a chart's name, a caption.
+A parameter given no type was written to the manifest as a number, so a word there made the
+manifest invalid and the build stopped. Now a parameter with no type whose starting value or
+keys are not all plain decimal numbers is text: it is written as a string and switches like
+`discrete`. Parameters that are numbers, or that have a type, are unchanged, so existing
+documents build the same. Give `types={name=switch}` to change a word as its step starts.

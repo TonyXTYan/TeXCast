@@ -138,6 +138,11 @@
 \newcommand\texcast@jsonval[1]{\ifnum0\ifx\texcast@ty\texcast@t@color1\fi\ifx\texcast@ty\texcast@t@discrete1\fi\ifx\texcast@ty\texcast@t@switch1\fi>0
   "\texcast@str{#1}"\else#1\fi}
 \def\texcast@t@color{color}\def\texcast@t@discrete{discrete}\def\texcast@t@switch{switch}
+% \texcast@ifnumber{<value>}{<true>}{<false>}: is the value a plain decimal number (1, -0.5, .25, 3e8)?
+\ExplSyntaxOn
+\cs_new_protected:Npn \texcast@ifnumber #1
+  { \regex_match:nnTF { \A \s* [+\-]? ( \d+ \.? \d* | \. \d+ ) ( [eE] [+\-]? \d+ )? \s* \Z } {#1} }
+\ExplSyntaxOff
 %
 % ---------------------------------------------------------------- moving objects
 \pgfkeys{/texcast/put/.cd,at/.code 2 args={\expandafter\def\expandafter\texcast@p@keys\expandafter{\texcast@p@keys{#1}{#2}}}}
@@ -271,6 +276,15 @@
   \@for\texcast@n:=\texcast@c@inits\do{\ifx\texcast@n\@empty\else\@ifundefined{texcast@tr@\texcast@n}{%
     \expandafter\def\csname texcast@tr@\texcast@n\endcsname{}%
     \ifx\texcast@trnames\@empty\edef\texcast@trnames{\texcast@n}\else\edef\texcast@trnames{\texcast@trnames,\texcast@n}\fi}{}\fi}%
+  % a parameter given no type whose values aren't all numbers is text: it switches like a discrete one
+  % and goes to the manifest as a string (a number-typed text value would make the manifest invalid)
+  \@for\texcast@n:=\texcast@trnames\do{\ifx\texcast@n\@empty\else\@ifundefined{texcast@ty@\texcast@n}{%
+    \def\texcast@istext{}%
+    \@ifundefined{texcast@init@\texcast@n}{}{\edef\texcast@tmpv{\unexpanded\expandafter\expandafter\expandafter
+      {\csname texcast@init@\texcast@n\endcsname}}\expandafter\texcast@ifnumber\expandafter{\texcast@tmpv}{}{\def\texcast@istext{1}}}%
+    \def\texcast@trkey##1##2##3##4{\texcast@ifnumber{##2}{}{\def\texcast@istext{1}}}%
+    \@nameuse{texcast@tr@\texcast@n}%
+    \ifx\texcast@istext\@empty\else\expandafter\def\csname texcast@ty@\texcast@n\endcsname{discrete}\fi}{}\fi}%
   % keep each parameter's keys and starting value, and the type, for \tcControl
   \@for\texcast@n:=\texcast@trnames\do{\ifx\texcast@n\@empty\else
     \global\expandafter\let\csname texcast@ctr@\texcast@c@id @\texcast@n\expandafter\endcsname\csname texcast@tr@\texcast@n\endcsname
