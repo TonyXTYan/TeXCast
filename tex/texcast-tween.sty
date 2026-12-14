@@ -271,6 +271,17 @@
   \@for\texcast@n:=\texcast@c@inits\do{\ifx\texcast@n\@empty\else\@ifundefined{texcast@tr@\texcast@n}{%
     \expandafter\def\csname texcast@tr@\texcast@n\endcsname{}%
     \ifx\texcast@trnames\@empty\edef\texcast@trnames{\texcast@n}\else\edef\texcast@trnames{\texcast@trnames,\texcast@n}\fi}{}\fi}%
+  % keep each parameter's keys and starting value, and the type, for \tcControl
+  \@for\texcast@n:=\texcast@trnames\do{\ifx\texcast@n\@empty\else
+    \global\expandafter\let\csname texcast@ctr@\texcast@c@id @\texcast@n\expandafter\endcsname\csname texcast@tr@\texcast@n\endcsname
+    \@ifundefined{texcast@init@\texcast@n}{\def\texcast@first{}%
+      \def\texcast@trkey##1##2##3##4{\ifx\texcast@first\@empty\def\texcast@first{##2}\fi}%
+      \@nameuse{texcast@tr@\texcast@n}%
+      \global\expandafter\let\csname texcast@cin@\texcast@c@id @\texcast@n\endcsname\texcast@first}%
+     {\global\expandafter\let\csname texcast@cin@\texcast@c@id @\texcast@n\expandafter\endcsname\csname texcast@init@\texcast@n\endcsname}%
+    \expandafter\xdef\csname texcast@cty@\texcast@c@id @\texcast@n\endcsname{\@ifundefined{texcast@ty@\texcast@n}{number}{\csname texcast@ty@\texcast@n\endcsname}}%
+  \fi}%
+  \xdef\texcast@lastcomp{\texcast@c@id}\xdef\texcast@lastcompslide{\tcSlideName}%
   % which still: this step (the last one in handouts and print), and the sampled page after it
   \edef\texcast@s{\tcThisStep}\ifnum\texcast@s=99 \edef\texcast@s{\ifdefined\texcast@s@steps\texcast@s@steps\else1\fi}\fi
   \edef\texcast@still{\TeXCastComponentDir/\texcast@c@id-\texcast@s\ifnum\texcast@thissub>0 -\texcast@thissub\fi}%
@@ -315,5 +326,167 @@
 \newcommand\texcast@canvashex{\extractcolorspecs{tcCanvas}{\texcast@cmodel}{\texcast@cspec}%
   \convertcolorspec{\texcast@cmodel}{\texcast@cspec}{HTML}\texcast@chex}
 %
+% ---------------------------------------------------------------- controls
+% \tcControl[keys]{<component>}{<parameter>}: a slider, or a row of buttons, that sets one
+% parameter of a component and is drawn as part of the slide. In the HTML player it works:
+% moving it sets the parameter at once and the component redraws; the next step (or R, or
+% Reset in the explore panel) glides the parameter back to the step's own value. PDFs show
+% it as it starts on each step: at the parameter's value there. <component> is the
+% component's id=; empty means the latest component above it on the same slide. Every
+% slide with controls also has an explore panel (E, or the Explore button on touch screens)
+% that lists them all, with any given only to the panel.
+%   min=<x>, max=<x>   a slider's range (needed for a slider)
+%   by=<x>             snap to multiples of this (default: smooth)
+%   scale=linear|log|speed   how the slider's travel maps to the value; default by the
+%                      parameter's type: log for log, speed (even steps in rapidity) for
+%                      speed, else linear
+%   choices={<v>,..}   buttons instead of a slider, one for each value
+%   labels={<TeX>,..}  the buttons' faces (default the values)
+%   texts={<words>,..} the buttons' names in the explore panel and for screen readers
+%                      (default the values)
+%   label={<TeX>}      drawn to the left of the control
+%   text={<words>}     its name in the explore panel and for screen readers (default the
+%                      parameter's name)
+%   digits=<n>         show the slider's value with n decimals, right of it
+%   unit={<words>}     after the value (plain text)
+%   readout=<mm>       room kept for the value (default 14 when digits= is given)
+%   color=<colour>     the slider's filled part and knob, and the chosen button's ring
+%                      (default tcInk)
+%   width=<mm>, height=<mm>   its size (width needed on the slide; height default 5)
+%   panel              only in the explore panel, not on the slide
+%   any \tcPut key     in=, align=, from=, until=, ..
+\newbox\texcast@ctlbox
+\def\texcast@lastcomp{}\def\texcast@lastcompslide{}
+\texcast@idcounter{texcastcontrol}
+\pgfkeys{/texcast/control/.is family,/texcast/control/.cd,
+  min/.store in=\texcast@q@min, max/.store in=\texcast@q@max, by/.store in=\texcast@q@by,
+  scale/.store in=\texcast@q@scale, choices/.store in=\texcast@q@choices, labels/.store in=\texcast@q@labels,
+  texts/.store in=\texcast@q@texts,
+  label/.store in=\texcast@q@label, text/.store in=\texcast@q@text, digits/.store in=\texcast@q@digits,
+  unit/.store in=\texcast@q@unit, readout/.store in=\texcast@q@readout, color/.store in=\texcast@q@color,
+  width/.store in=\texcast@q@w, height/.store in=\texcast@q@h,
+  panel/.code={\def\texcast@q@panel{1}},
+  from/.code={\def\texcast@q@from{#1}\edef\texcast@m@put{\unexpanded\expandafter{\texcast@m@put},from=#1}},
+  until/.code={\def\texcast@q@until{#1}\edef\texcast@m@put{\unexpanded\expandafter{\texcast@m@put},until=#1}},
+  .unknown/.code={\texcast@passputkey{#1}}}
+% \texcast@nth{<list macro>}{<i>}: the i-th item (from 1) in \texcast@item
+% \texcast@nospace\macro{<tokens>}: the tokens with their spaces taken out
+\newcommand\texcast@nospace[2]{\edef\texcast@tmpc{#2\space}\edef#1{\expandafter\zap@space\texcast@tmpc\@empty}}
+\newcommand\texcast@nth[2]{\def\texcast@item{}\@tempcnta=0
+  \@for\texcast@i:=#1\do{\advance\@tempcnta 1 \ifnum\@tempcnta=#2 \let\texcast@item\texcast@i\fi}}
+% a colour as six hex digits, in \texcast@chex
+\newcommand\texcast@hexof[1]{\extractcolorspecs{#1}{\texcast@cmodel}{\texcast@cspec}%
+  \convertcolorspec{\texcast@cmodel}{\texcast@cspec}{HTML}\texcast@chex}
+\NewDocumentCommand\tcControl{O{} m m}{\begingroup
+  \def\texcast@q@min{}\def\texcast@q@max{}\def\texcast@q@by{}\def\texcast@q@scale{}%
+  \def\texcast@q@choices{}\def\texcast@q@labels{}\def\texcast@q@texts{}\def\texcast@q@label{}\def\texcast@q@text{#3}%
+  \def\texcast@q@digits{}\def\texcast@q@unit{}\def\texcast@q@readout{}\def\texcast@q@color{tcInk}%
+  \def\texcast@q@w{}\def\texcast@q@h{5}\def\texcast@q@panel{}\def\texcast@q@from{}\def\texcast@q@until{}%
+  \def\texcast@m@put{}%
+  \texcast@nextid{texcastcontrol}\edef\texcast@q@id{tc-control-\texcast@idnum}%
+  \pgfkeys{/texcast/control/.cd,#1}%
+  % the component: named, or the latest one on this slide
+  \edef\texcast@q@target{#2}%
+  \ifx\texcast@q@target\@empty\edef\texcast@tmpa{\tcSlideName}%
+    \ifx\texcast@tmpa\texcast@lastcompslide\let\texcast@q@target\texcast@lastcomp\else
+      \PackageError{texcast}{\string\tcControl\space names no component, and there is none above it on this slide}
+        {Give the component an id= and name it, or put the control after the component.}\fi\fi
+  \@ifundefined{texcast@cty@\texcast@q@target @#3}{%
+    \PackageError{texcast}{\string\tcControl: component `\texcast@q@target' has no parameter `#3' above it}
+      {Put the control after the component, and give the parameter a value in params= or at=.}%
+    \def\texcast@q@type{number}\def\texcast@q@start{0}\expandafter\let\csname texcast@tr@#3\endcsname\@empty}{%
+    \edef\texcast@q@type{\csname texcast@cty@\texcast@q@target @#3\endcsname}%
+    \expandafter\let\expandafter\texcast@q@start\csname texcast@cin@\texcast@q@target @#3\endcsname
+    \expandafter\let\csname texcast@tr@#3\expandafter\endcsname\csname texcast@ctr@\texcast@q@target @#3\endcsname}%
+  \ifx\texcast@q@choices\@empty\def\texcast@q@kind{slider}\def\texcast@q@btn{}\else\def\texcast@q@kind{buttons}\def\texcast@q@btn{1}\fi
+  \ifx\texcast@q@labels\@empty\let\texcast@q@labels\texcast@q@choices\fi
+  \ifx\texcast@q@texts\@empty\let\texcast@q@texts\texcast@q@choices\fi
+  \ifx\texcast@q@scale\@empty\def\texcast@q@scale{linear}%
+    \def\texcast@tmpa{speed}\ifx\texcast@q@type\texcast@tmpa\def\texcast@q@scale{speed}\fi
+    \def\texcast@tmpa{log}\ifx\texcast@q@type\texcast@tmpa\def\texcast@q@scale{log}\fi\fi
+  \ifx\texcast@q@readout\@empty\ifx\texcast@q@digits\@empty\def\texcast@q@readout{0}\else\def\texcast@q@readout{14}\fi\fi
+  \ifx\texcast@q@btn\@empty
+    \ifnum0\ifx\texcast@q@min\@empty1\fi\ifx\texcast@q@max\@empty1\fi>0
+      \PackageError{texcast}{\string\tcControl: a slider needs min= and max=}{Or give choices= for buttons.}%
+      \def\texcast@q@min{0}\def\texcast@q@max{1}\fi\fi
+  % the value on this page
+  \ifx\texcast@q@btn\@empty\else\def\texcast@thissub{0}\fi
+  \texcast@valueat{#3}{\texcast@q@start}%
+  \ifx\texcast@q@panel\@empty
+    \ifx\texcast@q@w\@empty\PackageError{texcast}{\string\tcControl\space needs width=}{Give its width in mm, or make it panel only.}\def\texcast@q@w{40}\fi
+    \texcast@hexof{\texcast@q@color}%
+    \def\texcast@q@body{}%
+    \pgfmathsetmacro\texcast@q@mid{\texcast@q@h/2}%
+    \ifx\texcast@q@btn\@empty\else % buttons
+      \def\texcast@q@n{0}\@for\texcast@i:=\texcast@q@choices\do{\edef\texcast@q@n{\the\numexpr\texcast@q@n+1}}%
+      \pgfmathsetmacro\texcast@q@seg{\texcast@q@w/\texcast@q@n}%
+      \texcast@nospace\texcast@q@cur{\texcast@val}%
+      \@tempcntb=0
+      \@for\texcast@j:=\texcast@q@choices\do{\advance\@tempcntb 1
+        \texcast@nth\texcast@q@labels{\@tempcntb}%
+        \pgfmathsetmacro\texcast@q@a{(\the\@tempcntb-1)*\texcast@q@seg+0.5}\pgfmathsetmacro\texcast@q@b{\the\@tempcntb*\texcast@q@seg-0.5}%
+        \pgfmathsetmacro\texcast@q@c{(\the\@tempcntb-0.5)*\texcast@q@seg}%
+        \pgfmathsetmacro\texcast@q@t{\texcast@q@h-0.3}%
+        \edef\texcast@q@body{\unexpanded\expandafter{\texcast@q@body}%
+          \noexpand\draw[tcRule,line width=.4pt,rounded corners=1mm](\texcast@q@a,0.3)rectangle(\texcast@q@b,\texcast@q@t);%
+          \noexpand\node[text=tcInk,font=\noexpand\footnotesize,inner sep=0pt]at(\texcast@q@c,\texcast@q@mid){\unexpanded\expandafter{\texcast@item}};}%
+        \iftexcast@layers\else
+          \texcast@nospace\texcast@tmpb{\texcast@j}%
+          \ifx\texcast@tmpb\texcast@q@cur
+            \edef\texcast@q@body{\unexpanded\expandafter{\texcast@q@body}%
+              \noexpand\draw[\texcast@q@color,line width=1pt,rounded corners=1mm](\texcast@q@a,0.3)rectangle(\texcast@q@b,\texcast@q@t);}\fi\fi}%
+    \else % a slider: drawn here in PDFs, by the player in HTML
+      \iftexcast@layers\else
+        \pgfmathsetmacro\texcast@q@L{\texcast@q@w-(\texcast@q@readout>0 ? \texcast@q@readout+2 : 0)}%
+        \def\texcast@S##1{##1}%
+        \def\texcast@tmpa{log}\ifx\texcast@q@scale\texcast@tmpa\def\texcast@S##1{ln(##1)}\fi
+        \def\texcast@tmpa{speed}\ifx\texcast@q@scale\texcast@tmpa\def\texcast@S##1{(0.5*ln((1+(##1))/(1-(##1))))}\fi
+        \pgfmathsetmacro\texcast@q@f{max(0,min(1,(\texcast@S{\texcast@val}-\texcast@S{\texcast@q@min})/(\texcast@S{\texcast@q@max}-\texcast@S{\texcast@q@min})))}%
+        \pgfmathsetmacro\texcast@q@x{\texcast@q@f*\texcast@q@L}%
+        \pgfmathsetmacro\texcast@q@r{min(0.32*\texcast@q@h,1.6)}%
+        \edef\texcast@q@body{%
+          \noexpand\draw[tcRule,line width=.8pt,line cap=round](0,\texcast@q@mid)--(\texcast@q@L,\texcast@q@mid);%
+          \noexpand\draw[\texcast@q@color,line width=1.4pt,line cap=round](0,\texcast@q@mid)--(\texcast@q@x,\texcast@q@mid);%
+          \noexpand\fill[\texcast@q@color](\texcast@q@x,\texcast@q@mid)circle(\texcast@q@r);}%
+        \ifx\texcast@q@digits\@empty\else
+          \pgfmathsetmacro\texcast@q@ro{\texcast@q@L+2}%
+          \edef\texcast@q@body{\unexpanded\expandafter{\texcast@q@body}%
+            \noexpand\node[anchor=west,text=tcInk,font=\noexpand\footnotesize,inner sep=0pt]at(\texcast@q@ro,\texcast@q@mid)
+              {\noexpand\pgfmathprintnumber[fixed,precision=\texcast@q@digits,fixed zerofill]{\texcast@val}%
+               \ifx\texcast@q@unit\@empty\else\noexpand\,\unexpanded\expandafter{\texcast@q@unit}\fi};}\fi
+      \fi
+    \fi
+    \setbox\texcast@ctlbox=\hbox to \texcast@q@w mm{\vrule width 0pt height \texcast@q@h mm depth 0pt
+      \ifx\texcast@q@label\@empty\else\llap{\raisebox{\dimexpr\texcast@q@h mm/2-.5ex\relax}{\texcast@q@label}\hspace{2mm}}\fi
+      \ifx\texcast@q@body\@empty\else\rlap{\pgfinterruptpicture\begin{tikzpicture}[overlay,x=1mm,y=1mm]\texcast@q@body\end{tikzpicture}\endpgfinterruptpicture}\fi\hfil}%
+    \edef\texcast@tmpa{\noexpand\tcPut[\unexpanded\expandafter{\texcast@m@put},id=\texcast@q@id]}%
+    \texcast@tmpa{\copy\texcast@ctlbox}%
+  \fi
+  \texcast@iffirststep{%
+    \ifx\texcast@q@panel\@empty
+      \pgfpointanchor{\texcast@q@id}{south west}\texcast@mmof\texcast@ex{\pgf@x}\texcast@mmof\texcast@ey{\pgf@y}%
+      \pgfpointanchor{\texcast@q@id}{north east}%
+      \texcast@mmof\texcast@ew{\dimexpr\pgf@x-\texcast@ex mm\relax}\texcast@mmof\texcast@eh{\dimexpr\pgf@y-\texcast@ey mm\relax}%
+      \texcast@hexof{\texcast@q@color}\let\texcast@q@hex\texcast@chex
+      \texcast@hexof{tcInk}\let\texcast@q@ink\texcast@chex\texcast@hexof{tcRule}\let\texcast@q@rule\texcast@chex
+      \edef\texcast@q@box{"x":\texcast@ex,"y":\texcast@ey,"w":\texcast@ew,"h":\texcast@eh,"canvas":[\tcCanvasWidth,\tcCanvasHeight],%
+        "color":"\texcast@q@hex","ink":"\texcast@q@ink","rule":"\texcast@q@rule","readout":\texcast@q@readout,}%
+    \else\def\texcast@q@box{"panel":true,}\fi
+    \def\texcast@q@json{}\@for\texcast@j:=\texcast@q@choices\do{\texcast@nospace\texcast@tmpb{\texcast@j}%
+      \edef\texcast@q@json{\texcast@q@json\ifx\texcast@q@json\@empty\else,\fi"\texcast@tmpb"}}%
+    \def\texcast@q@ljson{}\@for\texcast@j:=\texcast@q@texts\do{%
+      \edef\texcast@q@ljson{\texcast@q@ljson\ifx\texcast@q@ljson\@empty\else,\fi"\texcast@str\texcast@j"}}%
+    \texcast@writenow{{"control":"\texcast@q@id","slide":"\texcast@str\tcSlideName","target":"\texcast@str\texcast@q@target",%
+      "param":"\texcast@str{#3}","kind":"\texcast@q@kind","type":"\texcast@q@type","text":"\texcast@str\texcast@q@text",%
+      \ifx\texcast@q@min\@empty\else"min":\texcast@q@min,"max":\texcast@q@max,\fi
+      \ifx\texcast@q@by\@empty\else"by":\texcast@q@by,\fi"scale":"\texcast@q@scale",%
+      \ifx\texcast@q@choices\@empty\else"choices":[\texcast@q@json],"texts":[\texcast@q@ljson],\fi
+      \ifx\texcast@q@digits\@empty\else"digits":\texcast@q@digits,\fi
+      \ifx\texcast@q@unit\@empty\else"unit":"\texcast@str\texcast@q@unit",\fi
+      \texcast@q@box"from":\ifx\texcast@q@from\@empty1\else\texcast@q@from\fi,%
+      "until":\ifx\texcast@q@until\@empty null\else\texcast@q@until\fi}}}%
+  \endgroup}
+%
 \texcast@addshort\Component\tcComponent
+\texcast@addshort\Control\tcControl
 \endinput

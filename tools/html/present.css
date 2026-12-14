@@ -35,7 +35,7 @@ body.tc-strip .slide{max-height:calc(100vh - var(--tc-sh));}
 body.tc-strip #tc-progress{bottom:var(--tc-sh);}
 body.tc-strip #tc-hud{bottom:calc(var(--tc-sh) + 8px);}
 body.tc-strip #tc-toast{bottom:calc(var(--tc-sh) + 20px);}
-body.tc-strip .tc-tilt{bottom:calc(var(--tc-sh) + 12px);}
+body.tc-strip .tc-tools,body.tc-strip #tc-explore{bottom:calc(var(--tc-sh) + 12px);}
 #tc-strip .ft{all:unset;flex:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;box-sizing:border-box;padding:2px;}
 #tc-strip .ft img{display:block;height:calc(var(--tc-sh) - 34px);aspect-ratio:16/9;background:#fff;border-radius:2px;outline:2px solid transparent;outline-offset:1px;opacity:.7;transition:opacity .15s;}
 #tc-strip .ft .lb{font:11px/1.2 var(--tc-ui);color:#999;white-space:nowrap;}

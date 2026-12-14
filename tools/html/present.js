@@ -339,7 +339,7 @@
     ['Move', [['→ ↓ Space PgDn Enter', 'next step', 'ArrowRight'], ['← ↑ PgUp Backspace', 'previous step', 'ArrowLeft'],
       ['Shift + a move', 'the same, with no fade', null], ['Home · End', 'first slide · last slide', 'Home'], ['[ · ]', 'previous · next slide', ']'],
       ['3 Enter, 3.2 Enter, B1 Enter', 'go to a slide (and step)', 'goto']]],
-    ['Views', [['G or O', 'overview of all slides', 'g'], ['S or D', 'filmstrip', 's'], ['F', 'full screen', 'f'],
+    ['Views', [['G or O', 'overview of all slides', 'g'], ['S or D', 'filmstrip', 's'], ['F', 'full screen', 'f'], ['E', 'explore panel, on slides with controls', 'e'],
       ['B or .', 'black screen', 'b'], ['W or ,', 'white screen', 'w']]],
     ['Presenter', [['P', 'presenter window (notes, next step, timer)', 'p'], ['N', 'speaker notes on this screen', 'n']]],
     ['Display', [['A', 'fades on / off', 'a'], ['T', 'progress bar', 't'], ['H', 'slide and step number', 'h'],
@@ -356,12 +356,12 @@
   help.addEventListener('click', ev => { const r = ev.target.closest('.act'); if (r) helpRun(r.dataset.a); else if (ev.target === help || ev.target.closest('.x')) openHelp(false); });
   help.addEventListener('keydown', ev => { const r = ev.target.closest('.act'); if (r && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.stopPropagation(); helpRun(r.dataset.a); } });
 
-  function resetView() { setStatic(Q.has('static')); setBlank(null); gridStop(); closing = false; grid.classList.remove('show'); openStrip(false); openNotes(false); openHelp(false);
+  function resetView() { if (D.resetControls) D.resetControls(); if (D.explore) D.explore(false); setStatic(Q.has('static')); setBlank(null); gridStop(); closing = false; grid.classList.remove('show'); openStrip(false); openNotes(false); openHelp(false);
     closeMenu(); setBuf('', false); hudOn = progOn = false; const p = D.pos; D.show(p.slide, p.step, true); toast('View reset'); }
 
   // ---- keyboard
   let lastRep = 0, lastB = 0;
-  const TOGGLES = 'gobwfsdpnathr?.,[]';
+  const TOGGLES = 'gobwfsdpnathre?.,[]';
   function onKey(ev) {
     const k = keyOf(ev), lk = k.length === 1 ? k.toLowerCase() : k, mod = isMod(ev);
     if (k === 'F5' && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); if (!ev.repeat) fullscreen(); return; }   // remotes' start / stop: never a reload
@@ -401,16 +401,17 @@
     else if (lk === 't') { progOn = !progOn; status(); }
     else if (lk === 'h') { hudOn = !hudOn; status(); }
     else if (lk === 'r') resetView();
+    else if (lk === 'e') { if (D.explore) D.explore(); }
     else if (k === '?') openHelp(true);
     else if (k === 'ContextMenu') openMenu(innerWidth / 2 - 115, innerHeight / 3, false);
-    else if (k === 'Escape') { if (notesBox.classList.contains('show')) openNotes(false); else if (body.classList.contains('tc-strip')) openStrip(false); else return; }
+    else if (k === 'Escape') { if (D.explore && document.getElementById('tc-explore') && !document.getElementById('tc-explore').hidden) D.explore(false); else if (notesBox.classList.contains('show')) openNotes(false); else if (body.classList.contains('tc-strip')) openStrip(false); else return; }
     else return;
     ev.preventDefault(); startPresenting();
   }
   document.addEventListener('keydown', onKey);
 
   // ---- mouse: right two thirds next, left third back; a drag, a link or a panel does not move
-  const NOTAP = 'a,button,input,select,textarea,label,iframe,.component,[contenteditable],.tc-panel,.tc-overlay,#tc-strip,#tc-menu';
+  const NOTAP = 'a,button,input,select,textarea,label,iframe,.component,[contenteditable],.tc-panel,.tc-ctl,.tc-overlay,#tc-strip,#tc-menu';
   let down = null, lastTouch = 0;
   addEventListener('pointerdown', ev => { down = [ev.clientX, ev.clientY]; });
   addEventListener('click', ev => {

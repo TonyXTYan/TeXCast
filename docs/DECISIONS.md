@@ -352,3 +352,24 @@ components moving during the zoom, and it is a transform and opacity only, so no
 out again each frame. The current filmstrip frame is brought to the middle by scrolling the
 strip alone, so the page never scrolls; a mouse wheel scrolls the strip sideways. Both are off
 with animations off (A) or reduced motion.
+
+## 35. Controls belong to the slide; the explore panel is extra
+
+`\tcControl` binds a slider or a row of buttons to one parameter of a component. The control
+is drawn as part of the slide, in its colours and at its place (any `\tcPut` placement),
+rather than in a floating panel, so a deck can be designed around it and it reads as part of
+the figure. The label is set by TeX in both builds, so it has the slide's font; in a layers
+build the track and knob are left to the player (its value changes), in PDFs TeX draws them at
+the parameter's value on that page, so handouts show each step as it starts.
+
+Moving a control lays its value over the step's (`st.user`) without touching the key steps.
+The next step, R or Reset moves the value back to the step's own over 0.6 s, so the talk's
+story is always one key press away. Sliders map their travel by the parameter's type unless
+`scale=` says otherwise: a `speed` moves evenly in rapidity and a `log` evenly in its logarithm,
+the same rules the tweens use, so equal travel is an equal change in what the type measures.
+
+Every slide with controls also gets an explore panel (E, or an Explore button on touch screens)
+that lists all its controls in plain form; `panel` controls appear only there, for settings a
+speaker may want without cluttering the slide. A control never steps the deck: clicks and the
+arrow keys stay with it while it has focus.
+

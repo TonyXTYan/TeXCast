@@ -1,6 +1,8 @@
 % tween.tex: TeXCast example of tweening: a moving object and a component.
 % Part of TeXCast. LPPL 1.3c or later (see LICENSE). Made-up content.
 % Build: tools/texcast -m all -H examples/tween/tween.tex   (add -T 3 for in-between pages)
+% The third slide has controls: a slider and buttons on the slide, and one more in the
+% explore panel (E).
 \documentclass[aspectratio=169]{beamer}
 \usepackage[short]{texcast}
 \tcDefineRole{Box}{2A78D6}
@@ -22,6 +24,19 @@
     at={3}{phase=540,colour=D55181,label=Step 3,duration=2}]{wave}
   \Column{The wave is drawn by \texttt{wave.js}. In HTML it moves between steps; in the
     PDF each step is a still drawn by the same script.}
+\end{tcslide}
+
+\begin{tcslide}[steps=2]{Controls on the slide}
+  \Component[in=figure,align=north,script=wave.js,width=88,height=40,id=wave-two,
+    params={phase=0,amplitude=0.5,colour=2A78D6,label=Move the slider},
+    types={colour=color,label=discrete},
+    at={2}{amplitude=1,phase=90}]{wave}
+  \Control[in=figure,align=south west,width=30,choices={2A78D6,D55181},labels={Blue,Pink},text=Colour]{wave-two}{colour}
+  \Control[in=figure,align=south east,width=40,label={Amplitude},min=0,max=1.2,digits=2]{}{amplitude}
+  \Control[panel,min=0,max=720,by=15,digits=0,unit=degrees,text=Phase]{wave-two}{phase}
+  \Column{In HTML the slider and the buttons work; the next step glides the wave back to its
+    own values. Press E for the explore panel, which also has the phase. The PDF shows each
+    step as it starts.}
 \end{tcslide}
 
 \end{document}

@@ -115,7 +115,18 @@ if [ $same = 1 ] && [ "$(ls "$tmp"/M/p-*.png | wc -l)" = "$(ls "$tmp"/P0/p-*.png
 # thumbnails: with -P, a slide with a component (drawn live) gets a picture of its last step
 # from the slides PDF for the overview and filmstrip; other slides use their step images
 sh "$root/tools/texcast" -P -o "$tmp/tw" "$root/examples/tween/tween.tex" >"$tmp/log-tw.txt" 2>&1 || { cat "$tmp/log-tw.txt"; exit 1; }
-if [ "$(grep -o 'data-thumb="data:image/jpeg' "$tmp/tw/tween.html" | wc -l | tr -d ' ')" = 1 ]; then ok "the component slide carries a thumbnail"; else bad "the component slide carries a thumbnail"; fi
+if [ "$(grep -o 'data-thumb="data:image/jpeg' "$tmp/tw/tween.html" | wc -l | tr -d ' ')" = 2 ]; then ok "the component slides carry thumbnails"; else bad "the component slides carry thumbnails"; fi
+# controls (\tcControl): listed in the manifest and on their slide; the PDF shows each step's value
+if python3 -c 'import json,sys
+c=[json.loads(l) for l in open(sys.argv[1]) if l.startswith("{\"control\"")]
+assert len(c)==3, c
+b,s,p=c
+assert b["kind"]=="buttons" and b["choices"]==["2A78D6","D55181"] and b["type"]=="color" and b["target"]=="wave-two", b
+assert s["kind"]=="slider" and s["target"]=="wave-two" and s["param"]=="amplitude" and s["min"]==0 and s["digits"]==2 and s["w"]>39, s
+assert p.get("panel") and p["by"]==15 and "x" not in p, p' "$tmp/tw/tween.texcast.jsonl"; then ok "controls are in the manifest"; else bad "controls are in the manifest"; fi
+if has "$tmp/tw/tween.html" 'data-controls=' && has "$tmp/tw/tween.html" 'tc-explore'; then ok "controls reach the HTML"; else bad "controls reach the HTML"; fi
+if pdftotext -f 7 -l 7 "$tmp/tw/tween.pdf" - | grep -q '0\.50' && pdftotext -f 8 -l 8 "$tmp/tw/tween.pdf" - | grep -q '1\.00' \
+  && pdftotext -f 7 -l 7 "$tmp/tw/tween.pdf" - | grep -q 'Amplitude'; then ok "the PDF shows each step's value"; else bad "the PDF shows each step's value"; pdftotext -f 7 -l 8 "$tmp/tw/tween.pdf" - | head -20; fi
 if command -v node >/dev/null 2>&1; then
   for f in player.js present.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi

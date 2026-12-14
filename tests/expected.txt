@@ -5,8 +5,8 @@ examples/sample-deck/deck.tex handout pages=5 anim=4 page=5 slide=5 texcast=1
 examples/sample-article/article.tex print pages=1 slide=1 texcast=1 
 examples/media/media.tex slides pages=5 anim=1 embed=1 page=5 slide=2 texcast=1 
 examples/media/media.tex handout pages=2 anim=1 embed=1 page=2 slide=2 texcast=1 
-examples/tween/tween.tex slides -H pages=6 page=6 slide=2 texcast=1 tween=2 layers=1 
-examples/tween/tween.tex handout pages=2 page=2 slide=2 texcast=1 tween=2 
-examples/tween/tween.tex slides -T 3 pages=18 page=18 slide=2 texcast=1 tween=2 
+examples/tween/tween.tex slides -H pages=8 control=3 page=8 slide=3 texcast=1 tween=3 layers=1 
+examples/tween/tween.tex handout pages=3 control=3 page=3 slide=3 texcast=1 tween=3 
+examples/tween/tween.tex slides -T 3 pages=23 control=3 page=23 slide=3 texcast=1 tween=3 
 examples/morph/morph.tex slides -H pages=5 morph=11 page=5 slide=2 texcast=1 layers=11 
 examples/morph/morph.tex handout pages=2 morph=11 page=2 slide=2 texcast=1 

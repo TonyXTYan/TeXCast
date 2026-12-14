@@ -22,7 +22,14 @@ New features only; existing documents build and look the same.
 - Presenting add-on: the filmstrip slides up and the slide shrinks into place above it; the
   overview's zoom flies the live slide itself into its tile; a mouse wheel scrolls the filmstrip.
   Decision 34.
+- Controls: `\tcControl[keys]{<component>}{<parameter>}` (short `\Control`) puts a slider
+  (`min=`, `max=`, `by=`, `scale=`, `digits=`, `unit=`) or a row of buttons (`choices=`,
+  `labels=`) into the slide, bound to one parameter of a component. In HTML it sets the value
+  live and the next step glides it back; PDFs show each step's value. Every slide with controls
+  has an explore panel (E, or Explore on touch screens) listing them all, with `panel` ones
+  only there. The manifest gains `"control"` records and slides `data-controls`. Decision 35.
 - `examples/backdrop` has a carried backdrop and a zoom transition.
+- `examples/tween` has a slide with controls.
 - Fixed: on a slide with build steps and two or more components (or moving objects,
   morphs or embeds), every page after the first used the last one's id, so the PDF showed
   the last component's still in each one's place. Ids now count from the slide's start

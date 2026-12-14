@@ -92,6 +92,10 @@ with `latexmk -lualatex`.
   a component with the same `carry=` name on the next slide (any backdrop of the same kind)
   keeps running and glides to its new values. Components can also take drags and the
   device's tilt. Decisions 30 to 32.
+- **Controls**: `\tcControl[min=0, max=1, ...]{component}{parameter}` puts a slider or buttons
+  into the slide that set a component's parameter live in HTML; E opens an explore panel with
+  all of a slide's controls. See the last slide of [`examples/tween`](examples/tween) and
+  decision 35.
 
 ## Tests
 

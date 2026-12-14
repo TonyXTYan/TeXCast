@@ -29,7 +29,44 @@ html,body{margin:0;height:100%;background:#111;}
 /* a slide whose live figure takes drags; the Motion button for figures that follow the device's tilt */
 .slide.tc-grab{touch-action:none;cursor:grab;}
 .slide.tc-grab:active{cursor:grabbing;}
-.tc-tilt{position:fixed;left:12px;bottom:12px;z-index:31;padding:7px 13px;border:1px solid #fff5;border-radius:18px;
+.tc-tools{position:fixed;left:12px;bottom:12px;z-index:31;display:flex;gap:8px;}
+.tc-tilt{padding:7px 13px;border:1px solid #fff5;border-radius:18px;
   background:#000a;color:#fff;font:14px system-ui,-apple-system,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
 .tc-tilt.on{background:#2d5faecc;border-color:#9cf;}
 .tc-tilt[hidden]{display:none;}
+/* controls (\tcControl): drawn into the slide in its own colours; sizes in the slide's millimetres (--mm) */
+.tc-ctl{position:absolute;z-index:3;--p:0;--mm:4px;--k:3.2;--L:100%;--c:#13232c;--ink:#13232c;--rule:#c3cdd2;}
+.tc-ctl[hidden]{display:none;}
+.tc-slider .tk{position:absolute;left:0;top:50%;width:var(--L);height:calc(var(--mm)*.28);transform:translateY(-50%);
+  background:var(--rule);border-radius:99px;}
+.tc-slider .fill{position:absolute;left:0;top:50%;width:calc(var(--p)*100%);height:calc(var(--mm)*.5);transform:translateY(-50%);
+  background:var(--c);border-radius:99px;}
+.tc-slider .knob{position:absolute;top:50%;left:calc(var(--p)*100%);width:calc(var(--mm)*var(--k));height:calc(var(--mm)*var(--k));
+  transform:translate(-50%,-50%);border-radius:50%;background:var(--c);transition:box-shadow .15s;}
+.tc-slider:hover .knob,.tc-slider:has(input:focus-visible) .knob{box-shadow:0 0 0 calc(var(--mm)*.9) color-mix(in srgb,var(--c) 28%,transparent);}
+.tc-slider input{position:absolute;top:0;height:100%;margin:0;padding:0;left:calc(var(--mm)*var(--k)*-.5);
+  width:calc(var(--L) + var(--mm)*var(--k));opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:none;touch-action:none;}
+.tc-slider input::-webkit-slider-thumb{-webkit-appearance:none;width:calc(var(--mm)*var(--k));height:calc(var(--mm)*var(--k)*2);}
+.tc-slider input::-moz-range-thumb{width:calc(var(--mm)*var(--k));height:calc(var(--mm)*var(--k)*2);border:0;}
+.tc-slider output{position:absolute;top:50%;left:calc(var(--L) + var(--mm)*2);transform:translateY(-50%);white-space:nowrap;
+  font:calc(var(--mm)*3.1)/1 var(--tc-font,system-ui,-apple-system,"Helvetica Neue",sans-serif);color:var(--ink);font-variant-numeric:tabular-nums;}
+.tc-buttons button{position:absolute;box-sizing:border-box;margin:0;padding:0;background:transparent;cursor:pointer;
+  border:calc(var(--mm)*.35) solid transparent;border-radius:calc(var(--mm)*1);transition:border-color .2s,background .2s;}
+.tc-buttons button:hover{background:color-mix(in srgb,var(--c) 12%,transparent);}
+.tc-buttons button.on{border-color:var(--c);}
+.tc-buttons button:focus-visible{outline:calc(var(--mm)*.3) solid color-mix(in srgb,var(--c) 50%,transparent);outline-offset:calc(var(--mm)*.3);}
+/* the explore panel (E): every control on the slide, plain */
+#tc-explore{position:fixed;right:12px;bottom:12px;z-index:32;width:min(340px,calc(100vw - 24px));max-height:60vh;overflow:auto;box-sizing:border-box;
+  padding:10px 14px 12px;border:1px solid #fff3;border-radius:12px;background:#0d0f12e6;color:#eee;
+  font:13px system-ui,-apple-system,sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 8px 28px #0008;}
+#tc-explore[hidden]{display:none;}
+#tc-explore .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+#tc-explore .hd b{flex:1;font-weight:600;letter-spacing:.02em;}
+#tc-explore .hd button{background:none;border:1px solid #fff3;border-radius:6px;color:#ccc;font:inherit;padding:2px 9px;cursor:pointer;}
+#tc-explore .hd .x{border:0;font-size:18px;line-height:1;padding:0 4px;}
+#tc-explore .row{display:grid;grid-template-columns:minmax(5em,9em) 1fr;align-items:center;gap:10px;margin:7px 0;}
+#tc-explore .tc-ctl{position:relative;height:22px;--mm:3.2px;--k:4.4;--L:calc(100% - 64px);--c:#8fc8ff;--ink:#eee;--rule:#ffffff40;}
+#tc-explore .tc-buttons{display:flex;flex-wrap:wrap;gap:5px;height:auto;}
+#tc-explore .tc-buttons button{position:static;border:1px solid #fff3;border-radius:6px;padding:3px 9px;color:#ddd;font:inherit;}
+#tc-explore .tc-buttons button.on{border-color:var(--c);color:#fff;background:#8fc8ff22;}
+#tc-explore .tc-slider output{font:12px system-ui,-apple-system,sans-serif;}

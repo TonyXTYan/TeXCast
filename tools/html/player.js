@@ -27,6 +27,10 @@
                             screen's rotation); null when it is turned off. On touch screens a
                             Motion button shows on its slide; a tap asks the browser (iOS asks
                             the user) and turns the readings on or off.
+   Controls (data-controls, from \tcControl): sliders and buttons drawn into the slide, each
+   setting one parameter of a component. Moving one sets the value at once; the next step (or
+   R, or Reset) glides it back to the step's own. The explore panel (E, or the Explore button
+   on touch screens) lists every control on the slide, with those given only to the panel.
    Add-ons (window.TeXCast.addons, set by steps2html before this script) build on
    TeXCast.deck below; with the "present" add-on, it handles keys, clicks and the hash. */
 (function(){
@@ -86,7 +90,7 @@
     if(moving){if(animate)leave(old,slides[ns],ns>s?1:-1,carried);else release(old);}
     const was={slide:s,step:k+1};
     s=ns;k=nk;embeds(slides[ns],k+1);tweens(slides[ns],k+1,glide,hand);morphs(slides[ns],k+1,glide?was.step:null);
-    interactive();
+    controls(slides[ns],k+1);interactive();
     const anims=JSON.parse(slides[ns].dataset.anims||'[]');
     anims.forEach(a=>{if(a.script&&TeXCast.scripts[a.script])TeXCast.scripts[a.script](slides[ns],k+1,a);});
     slides[ns].querySelectorAll('.tc-link').forEach(a=>{a.hidden=!(' '+a.dataset.steps+' ').includes(' '+(k+1)+' ');});
@@ -114,11 +118,14 @@
     if(!el.dataset.tweens||!Tween){if(hand)Object.values(hand.map).forEach(drop);return;}
     const st=el._tc||(el._tc={list:JSON.parse(el.dataset.tweens),p:1,live:{},raf:0});
     if(step===null){ // leaving the slide: stop, and remove what is drawn live
-      cancelAnimationFrame(st.raf);st.raf=0;cancelAnimationFrame(st.graf);st.graf=0;st.glide={};
+      cancelAnimationFrame(st.raf);st.raf=0;cancelAnimationFrame(st.graf);st.graf=0;st.glide={};st.user={};st.back={};
       Object.values(st.live).forEach(drop);st.live={};return;
     }
     if(hand){st.hand=hand;}
     st.D=st.D||Tween.durations(st.list.flatMap(t=>Object.values(t.tracks||{})));
+    if(st.user&&Object.keys(st.user).length&&st.target!==step){ // values set by controls glide back to the new step's
+      if(glide&&!still){st.back=st.back||{};for(const id in st.user){const x=st.live[id];if(x&&x.v)st.back[id]={from:x.v,t0:performance.now()};}}
+      st.user={};}
     st.target=step;
     if(!glide||still){cancelAnimationFrame(st.raf);st.raf=0;st.p=step;draw(el,st);settle(el,st);return;}
     if(!st.raf){let last=performance.now();
@@ -134,8 +141,9 @@
   // after a hand-over: drop what was not taken, and keep drawing while carried values glide
   function settle(el,st){
     if(st.hand){Object.values(st.hand.map).forEach(drop);st.hand=null;}
-    if(st.graf||!st.glide||!Object.keys(st.glide).length)return;
-    const f=()=>{st.graf=0;if(!Object.keys(st.glide).length)return;draw(el,st);if(Object.keys(st.glide).length)st.graf=requestAnimationFrame(f);};
+    const busy=()=>Object.keys(st.glide||{}).length||Object.keys(st.back||{}).length;
+    if(st.graf||!busy())return;
+    const f=()=>{st.graf=0;if(!busy())return;draw(el,st);if(busy())st.graf=requestAnimationFrame(f);};
     st.graf=requestAnimationFrame(f);
   }
   // which carried component a tween is: its carry name, or a backdrop's kind
@@ -191,6 +199,10 @@
         const g=st.glide&&st.glide[t.tween];
         if(g){const u=Math.min(1,(performance.now()-g.t0)/(1000*g.d));
           v=mix(t,g.from,v,Tween.ease('ease-in-out',u));if(u>=1)delete st.glide[t.tween];}
+        const us=st.user&&st.user[t.tween],bk=st.back&&st.back[t.tween];
+        if(us)v=Object.assign({},v,us);
+        else if(bk){const u=Math.min(1,(performance.now()-bk.t0)/600);
+          v=mix(t,bk.from,v,Tween.ease('ease-in-out',u));if(u>=1)delete st.back[t.tween];}
         const box={width:t.w,height:t.h},key=JSON.stringify(v);
         if(!x){const node=document.createElement('div');node.className='component'+(t.behind?' behind':'');node.dataset.component=t.tween;
           place(node,t);if(t.behind)el.insertBefore(node,el.firstChild);else el.appendChild(node);x=st.live[t.tween]={node};
@@ -198,6 +210,7 @@
         x.v=v;if(x.key===key)return;x.key=key;
         try{if(x.inst&&x.inst.update)x.inst.update(v);else if(c.svg)x.node.innerHTML=c.svg(v,box);}catch(e){console.error(e);}
       }});
+    syncCtls(el);
   }
   // ---------------------------------------------------------------- morphs
   const ease=p=>p<.5?4*p*p*p:1-Math.pow(2-2*p,3)/2;
@@ -245,13 +258,102 @@
           shown(t,step)?(v.opacity==null?1:v.opacity):0);});}
     return out;
   }
+  // ---------------------------------------------------------------- controls
+  // A value a control sets goes in the slide's st.user and is laid over the step's values in
+  // draw(); a step change, R or Reset moves it to st.back, which glides it back (0.6 s).
+  const SCALE={linear:[x=>x,x=>x],log:[Math.log,Math.exp],
+    speed:[x=>Math.atanh(Math.max(-.999999999,Math.min(.999999999,x))),Math.tanh]};
+  const ctlsOf=el=>el._ctls||(el._ctls=JSON.parse(el.dataset.controls||'[]'));
+  const asNum=x=>typeof x==='number'?x:/^\s*-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i.test(String(x))?+x:x;
+  const sc=c=>SCALE[c.scale]||SCALE.linear;
+  function toPos(c,v){const S=sc(c),a=S[0](c.min),b=S[0](c.max);v=+v;
+    return b===a||!isFinite(v)?0:Math.max(0,Math.min(1,(S[0](v)-a)/(b-a)));}
+  function fromPos(c,p){const S=sc(c),a=S[0](c.min),b=S[0](c.max);
+    let v=S[1](a+(b-a)*p);if(c.by)v=Math.round(v/c.by)*c.by;
+    return Math.max(Math.min(c.min,c.max),Math.min(Math.max(c.min,c.max),v));}
+  const hex=v=>String(v).replace(/^#/,'').toUpperCase();
+  function choiceValue(c,i){const v=c.choices[i];return c.type==='color'?'#'+hex(v):c.type==='discrete'?v:asNum(v);}
+  function sameChoice(c,v,i){const w=c.choices[i];if(v==null)return false;
+    if(c.type==='color')return hex(v)===hex(w);
+    const a=asNum(v),b=asNum(w);return typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<1e-9:String(v)===String(w);}
+  function setParam(el,c,v){const st=el._tc;if(!st)return;
+    st.user=st.user||{};(st.user[c.target]=st.user[c.target]||{})[c.param]=v;
+    if(st.back)delete st.back[c.target];draw(el,st);}
+  function unset(el,glide){const st=el._tc;if(!st||!st.user)return;
+    const ids=Object.keys(st.user);if(!ids.length)return;
+    if(glide&&!quiet()){st.back=st.back||{};ids.forEach(id=>{const x=st.live[id];if(x&&x.v)st.back[id]={from:x.v,t0:performance.now()};});}
+    st.user={};draw(el,st);settle(el,st);}
+  // one control's element; in the panel it has a name and plain buttons
+  function buildCtl(el,c,inPanel){
+    const n=document.createElement('div');n.className='tc-ctl tc-'+c.kind;
+    const name=i=>String((c.texts&&c.texts[i])||c.choices[i]);
+    if(!inPanel){n.style.setProperty('--c','#'+c.color);n.style.setProperty('--ink','#'+c.ink);n.style.setProperty('--rule','#'+c.rule);
+      n.style.setProperty('--k',2*Math.min(.32*c.h,1.6));n.style.setProperty('--L',100*(c.w-(c.readout>0?c.readout+2:0))/c.w+'%');}
+    if(c.kind==='slider'){
+      n.innerHTML='<div class="tk"><i class="fill"></i><i class="knob"></i></div>';
+      const r=document.createElement('input');r.type='range';r.min=0;r.max=1000;r.step=1;r.setAttribute('aria-label',c.text||c.param);
+      r.addEventListener('input',()=>setParam(el,c,fromPos(c,r.value/1000)));n.appendChild(r);
+      if(inPanel||c.digits!=null)n.appendChild(document.createElement('output'));
+    }else c.choices.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name(i));
+      if(inPanel)b.textContent=name(i);
+      else{const seg=c.w/c.choices.length;
+        Object.assign(b.style,{left:100*(i*seg+.5)/c.w+'%',width:100*(seg-1)/c.w+'%',top:100*.3/c.h+'%',height:100*(c.h-.6)/c.h+'%'});}
+      b.addEventListener('click',ev=>{ev.stopPropagation();setParam(el,c,choiceValue(c,i));});n.appendChild(b);});
+    // the slider's own keys stay with it; a click on a control never steps on
+    n.addEventListener('keydown',ev=>{if(/^(Arrow|Page|Home|End)/.test(ev.key))ev.stopPropagation();
+      if(ev.key==='Escape')ev.target.blur();});
+    n.addEventListener('click',ev=>ev.stopPropagation());
+    return n;}
+  function syncOne(c,n,v){if(!n||v===undefined)return;
+    if(c.kind==='slider'){const p=toPos(c,v),r=n.querySelector('input');
+      n.style.setProperty('--p',p);r.value=Math.round(1000*p);r.setAttribute('aria-valuetext',fmt(c,v));
+      const o=n.querySelector('output');if(o)o.textContent=fmt(c,v);}
+    else n.querySelectorAll('button').forEach((b,i)=>{const on=sameChoice(c,v,i);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
+  const fmt=(c,v)=>(typeof asNum(v)==='number'?asNum(v).toFixed(c.digits==null?2:c.digits):String(v))+(c.unit?'\u2009'+c.unit:'');
+  function syncCtls(el){const list=el._ctls;if(!list||!list.length)return;const st=el._tc;
+    list.forEach(c=>{const x=st&&st.live[c.target],v=x&&x.v?x.v[c.param]:undefined;
+      if(c.node){if(!c.mm||!c.node.style.getPropertyValue('--mm'))sizeCtl(c);syncOne(c,c.node,v);}
+      syncOne(c,c.pnode,v);});}
+  function sizeCtl(c){const w=c.node.offsetWidth;if(!w)return;c.mm=w/c.w;c.node.style.setProperty('--mm',c.mm+'px');}
+  addEventListener('resize',()=>slides.forEach(el=>(el._ctls||[]).forEach(c=>{if(c.node)sizeCtl(c);})));
+  function controls(el,step){const list=ctlsOf(el);if(!list.length)return;
+    if(!el._ctlOn){el._ctlOn=1;list.forEach(c=>{if(c.panel)return;c.node=buildCtl(el,c,false);place(c.node,c);el.appendChild(c.node);});}
+    list.forEach(c=>{if(c.node)c.node.hidden=!shown(c,step);});
+    list.forEach(c=>{if(c.node)sizeCtl(c);});syncCtls(el);}
+  // the explore panel
+  const ex=document.createElement('div');ex.id='tc-explore';ex.className='tc-panel';ex.setAttribute('role','dialog');
+  ex.setAttribute('aria-label','Explore');ex.hidden=true;
+  ex.innerHTML='<div class="hd"><b>Explore</b><button type="button" class="rs">Reset</button><button type="button" class="x" aria-label="Close">\u00d7</button></div><div class="rows"></div>';
+  document.body.appendChild(ex);
+  ex.querySelector('.rs').addEventListener('click',ev=>{ev.stopPropagation();unset(slides[s],true);});
+  ex.querySelector('.x').addEventListener('click',ev=>{ev.stopPropagation();openExplore(false);});
+  ex.addEventListener('click',ev=>ev.stopPropagation());
+  let exOn=false,exFor=null;
+  function fillExplore(){const el=slides[s],list=ctlsOf(el).filter(c=>shown(c,k+1));
+    if(!list.length){openExplore(false);return;}
+    const key=el.id+'.'+(k+1);if(exFor===key)return;exFor=key;
+    const rows=ex.querySelector('.rows');rows.innerHTML='';
+    list.forEach(c=>{const row=document.createElement('div');row.className='row';
+      const lab=document.createElement('span');lab.textContent=c.text||c.param;row.appendChild(lab);
+      c.pnode=buildCtl(el,c,true);row.appendChild(c.pnode);rows.appendChild(row);});
+    ctlsOf(el).forEach(c=>{if(!list.includes(c))c.pnode=null;});
+    syncCtls(el);}
+  function openExplore(on){
+    if(on&&!ctlsOf(slides[s]).some(c=>shown(c,k+1)))on=false;
+    if(!on)slides.forEach(el=>(el._ctls||[]).forEach(c=>{c.pnode=null;}));
+    exOn=on;exFor=null;ex.hidden=!on;exBtn.classList.toggle('on',on);exBtn.setAttribute('aria-pressed',on);
+    if(on)fillExplore();}
   // ---------------------------------------------------------------- drags and tilt
   // the current slide's running components, those over the pages first
   function liveNow(){const st=slides[s]._tc;if(!st)return[];
     return Object.values(st.live).filter(x=>x.inst).sort((a,b)=>a.node.classList.contains('behind')-b.node.classList.contains('behind'));}
   const coarse=matchMedia('(pointer: coarse)').matches,canTilt=coarse&&'DeviceOrientationEvent' in window;
+  const tools=document.createElement('div');tools.className='tc-tools';document.body.appendChild(tools);
   const tiltBtn=document.createElement('button');tiltBtn.className='tc-tilt';tiltBtn.type='button';tiltBtn.hidden=true;
-  tiltBtn.textContent='Motion';tiltBtn.title='Use the device\'s motion';document.body.appendChild(tiltBtn);
+  tiltBtn.textContent='Motion';tiltBtn.title='Use the device\'s motion';tools.appendChild(tiltBtn);
+  const exBtn=document.createElement('button');exBtn.className='tc-tilt tc-exbtn';exBtn.type='button';exBtn.hidden=true;
+  exBtn.textContent='Explore';exBtn.title='Explore this slide (E)';tools.appendChild(exBtn);
+  exBtn.addEventListener('click',ev=>{ev.stopPropagation();openExplore(!exOn);});
   let tiltOn=false;
   function onTilt(e){const so=(screen.orientation&&screen.orientation.angle)||+window.orientation||0;
     liveNow().forEach(x=>{if(x.inst.tilt)try{x.inst.tilt({alpha:e.alpha,beta:e.beta,gamma:e.gamma,screen:so});}catch(err){console.error(err);}});}
@@ -267,10 +369,12 @@
   // after each move: mark a slide whose components take drags, show the Motion button where one takes tilt
   function interactive(){const live=liveNow();
     slides[s].classList.toggle('tc-grab',live.some(x=>x.inst.drag));
-    tiltBtn.hidden=!(canTilt&&live.some(x=>x.inst.tilt));}
+    tiltBtn.hidden=!(canTilt&&live.some(x=>x.inst.tilt));
+    exBtn.hidden=!(coarse&&ctlsOf(slides[s]).length);
+    if(exOn)fillExplore();}
   let grab=null;
   addEventListener('pointerdown',ev=>{
-    if(ev.button>0||grab||ev.target.closest&&ev.target.closest('a,button,iframe,input,select,textarea,label,[contenteditable],.tc-overlay,.tc-panel,#tc-strip,#tc-menu'))return;
+    if(ev.button>0||grab||ev.target.closest&&ev.target.closest('a,button,iframe,input,select,textarea,label,[contenteditable],.tc-overlay,.tc-panel,.tc-ctl,#tc-strip,#tc-menu'))return;
     const x=liveNow().find(x=>{if(!x.inst.drag)return false;const r=x.node.getBoundingClientRect();
       return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom;});
     if(x)grab={x,id:ev.pointerId,X:ev.clientX,Y:ev.clientY,on:false};},true);
@@ -289,14 +393,17 @@
   // for add-ons: slide i counts from 0, step from 1
   TeXCast.deck={slides,get pos(){return{slide:s,step:k+1};},steps:stepsOf,
     show:(i,step,instant)=>show(i,step-1,1,instant),next,prev,layersAt,
-    find:id=>slides.findIndex(x=>x.id===id),grabbed:0,justGrabbed};
+    find:id=>slides.findIndex(x=>x.id===id),grabbed:0,justGrabbed,
+    explore:on=>openExplore(on==null?!exOn:on),resetControls:()=>unset(slides[s],true)};
   if(!addons.includes('present')){
     document.addEventListener('keydown',e=>{
       if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
       else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
       else if(e.key==='Home')show(0,0,1);
-      else if(e.key==='End')show(slides.length-1,0,1);});
-    document.addEventListener('click',e=>{if(e.target.closest('a,button,iframe,.component')||justGrabbed())return;(e.clientX<innerWidth/3?prev:next)();});
+      else if(e.key==='End')show(slides.length-1,0,1);
+      else if((e.key==='e'||e.key==='E')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)openExplore(!exOn);
+      else if(e.key==='Escape'&&exOn)openExplore(false);});
+    document.addEventListener('click',e=>{if(e.target.closest('a,button,iframe,input,label,.component,.tc-ctl,.tc-panel')||justGrabbed())return;(e.clientX<innerWidth/3?prev:next)();});
     addEventListener('hashchange',()=>{const i=fromHash();if(i)show(i[0],i[1],0);});
   }
   function fromHash(){const m=location.hash.slice(1).match(/^(.*)\.(\d+)$/);

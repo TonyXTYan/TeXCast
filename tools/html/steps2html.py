@@ -38,7 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def read_manifest(path):
-    pages, slides, anims, embeds, tweens, layers, morphs = {}, [], {}, {}, {}, {}, {}
+    pages, slides, anims, embeds, tweens, layers, morphs, controls = {}, [], {}, {}, {}, {}, {}, {}
     with open(path, encoding='utf-8') as f:
         for line in f:
             line = line.strip()
@@ -49,6 +49,8 @@ def read_manifest(path):
                 layers[int(rec['page'])] = rec
             elif 'tween' in rec:
                 tweens.setdefault(rec['slide'], []).append(rec)
+            elif 'control' in rec:
+                controls.setdefault(rec['slide'], []).append(rec)
             elif 'morph' in rec:
                 morphs.setdefault(rec['slide'], []).append(rec)
             elif 'page' in rec:
@@ -60,7 +62,7 @@ def read_manifest(path):
                 embeds.setdefault(rec['slide'], []).append(rec)
             elif 'slide' in rec:
                 slides.append(rec)
-    return pages, slides, anims, embeds, tweens, layers, morphs
+    return pages, slides, anims, embeds, tweens, layers, morphs, controls
 
 
 def read_decklinks(path):
@@ -243,7 +245,7 @@ def main():
     if not shutil.which('pdftocairo'):
         sys.exit('steps2html: pdftocairo (Poppler) is needed')
     manifest = a.manifest or os.path.splitext(a.pdf)[0] + '.texcast.jsonl'
-    pages, slides, anims, embeds, tweens, layers, morphs = read_manifest(manifest)
+    pages, slides, anims, embeds, tweens, layers, morphs, controls = read_manifest(manifest)
     if not pages:
         sys.exit('steps2html: the manifest lists no pages; build in slides mode first')
     n = len(pages)
@@ -281,6 +283,7 @@ def main():
                      + (f' data-embeds="{html.escape(json.dumps(embeds[name]))}"' if name in embeds else '')
                      + (f' data-tweens="{html.escape(json.dumps(tweens[name]))}"' if name in tweens else '')
                      + (f' data-morphs="{html.escape(json.dumps(morphs[name]))}"' if name in morphs else '')
+                     + (f' data-controls="{html.escape(json.dumps(controls[name]))}"' if name in controls else '')
                      + (f' data-thumb="{thumbs[name]}"' if name in thumbs else '')
                      + f'>{imgs}{links_html(links.get(name, []))}</section>')
     with open(os.path.join(HERE, 'player.css'), encoding='utf-8') as f:
