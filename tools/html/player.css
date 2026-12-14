@@ -48,7 +48,7 @@ html,body{margin:0;height:100%;background:#111;}
   width:calc(var(--L) + var(--mm)*var(--k));opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:none;touch-action:none;}
 .tc-slider input::-webkit-slider-thumb{-webkit-appearance:none;width:calc(var(--mm)*var(--k));height:calc(var(--mm)*var(--k)*2);}
 .tc-slider input::-moz-range-thumb{width:calc(var(--mm)*var(--k));height:calc(var(--mm)*var(--k)*2);border:0;}
-.tc-slider output{position:absolute;top:50%;left:calc(var(--L) + var(--mm)*2);transform:translateY(-50%);white-space:nowrap;
+.tc-slider output{position:absolute;top:50%;left:calc(var(--L) + var(--mm)*(var(--k)/2 + 1.2));transform:translateY(-50%);white-space:nowrap;
   font:calc(var(--mm)*3.1)/1 var(--tc-font,system-ui,-apple-system,"Helvetica Neue",sans-serif);color:var(--ink);font-variant-numeric:tabular-nums;}
 .tc-buttons button{position:absolute;box-sizing:border-box;margin:0;padding:0;background:transparent;cursor:pointer;
   border:calc(var(--mm)*.35) solid transparent;border-radius:calc(var(--mm)*1);transition:border-color .2s,background .2s;}

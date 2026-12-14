@@ -450,7 +450,7 @@
           \noexpand\draw[\texcast@q@color,line width=1.4pt,line cap=round](0,\texcast@q@mid)--(\texcast@q@x,\texcast@q@mid);%
           \noexpand\fill[\texcast@q@color](\texcast@q@x,\texcast@q@mid)circle(\texcast@q@r);}%
         \ifx\texcast@q@digits\@empty\else
-          \pgfmathsetmacro\texcast@q@ro{\texcast@q@L+2}%
+          \pgfmathsetmacro\texcast@q@ro{\texcast@q@L+\texcast@q@r+1.2}% clear of the knob at the end
           \edef\texcast@q@body{\unexpanded\expandafter{\texcast@q@body}%
             \noexpand\node[anchor=west,text=tcInk,font=\noexpand\footnotesize,inner sep=0pt]at(\texcast@q@ro,\texcast@q@mid)
               {\noexpand\pgfmathprintnumber[fixed,precision=\texcast@q@digits,fixed zerofill]{\texcast@val}%
