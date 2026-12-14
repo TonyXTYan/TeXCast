@@ -126,7 +126,7 @@ assert s["kind"]=="slider" and s["target"]=="wave-two" and s["param"]=="amplitud
 assert p.get("panel") and p["by"]==15 and "x" not in p, p' "$tmp/tw/tween.texcast.jsonl"; then ok "controls are in the manifest"; else bad "controls are in the manifest"; fi
 if has "$tmp/tw/tween.html" 'data-controls=' && has "$tmp/tw/tween.html" 'tc-explore'; then ok "controls reach the HTML"; else bad "controls reach the HTML"; fi
 if pdftotext -f 7 -l 7 "$tmp/tw/tween.pdf" - | grep -q '0\.50' && pdftotext -f 8 -l 8 "$tmp/tw/tween.pdf" - | grep -q '1\.00' \
-  && pdftotext -f 7 -l 7 "$tmp/tw/tween.pdf" - | grep -q 'Amplitude'; then ok "the PDF shows each step's value"; else bad "the PDF shows each step's value"; pdftotext -f 7 -l 8 "$tmp/tw/tween.pdf" - | head -20; fi
+  && pdftotext -f 7 -l 7 "$tmp/tw/tween.pdf" - | grep -q 'Amplitude'; then ok "the PDF shows each step's value"; else bad "the PDF shows each step's value"; pdfinfo "$tmp/tw/tween.pdf" | grep Pages; for n in 6 7 8; do echo "-- page $n"; pdftotext -f $n -l $n "$tmp/tw/tween.pdf" - 2>&1 | head -12; done; fi
 if command -v node >/dev/null 2>&1; then
   for f in player.js present.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi
