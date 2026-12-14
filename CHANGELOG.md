@@ -6,6 +6,11 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- HTML motion setting: `?motion=on|off|auto` animates, or not, whatever the system's
+  reduced-motion setting says, and is remembered in the browser (`texcast:motion`). It applies
+  to the player, the presenting add-on, component scripts that check `matchMedia`, and the
+  page's CSS. With the add-on, the menu and help show the setting in force, and A under
+  reduced motion turns animations on and reloads at the same step. Decision 38.
 - HTML slide transitions: the old slide now leaves on top of the new one, so a dark deck no
   longer dips between slides, and its live parts run until it has gone. `transition=` on
   `tcslide` (`fade`, the default, `push`, `zoom`, `none`) and `\tcSetTransition{..}` for the

@@ -12,6 +12,8 @@
             a held move key moves at most every 0.4 s; F5 never reloads.
    URL      #<slide>.<step> or #<number>.<step> (#3.2, #B1): go there, also when the hash changes (internal links)
             ?static: start with fades off · ?invert=on|dark: slides drawn inverted (dark: only in dark mode)
+            ?motion=on|off|auto: animate or not whatever the system's reduced-motion setting says (motion.js);
+            under reduced motion, A turns animations on (saved) and reloads at the same step
             ?presenter: this page is the presenter window
    Events   'texcast:present' on window, detail {blank, static}, after each change of those. */
 (function(){
@@ -108,6 +110,16 @@
   const root = document.documentElement, body = document.body;
   let staticMode = Q.has('static'), blankC = null, hudOn = false, progOn = false, presenting = false;
   const setStatic = on => { staticMode = on; root.classList.toggle('tc-static', on); announce(); };
+  // the motion setting (motion.js): which one is in force, in words
+  const M = TC.motion || {choice: 'auto', system: false, reduced: false, set() {}};
+  const motionWhy = () => M.choice === 'off' ? 'motion=off' : M.choice === 'on' ? (M.system ? 'motion=on, system: reduce motion' : 'motion=on')
+    : M.system ? 'system: reduce motion' : '';
+  const animsOn = () => !staticMode && !M.reduced;
+  const motionText = () => (M.reduced ? 'Animations off' : `Fades ${staticMode ? 'off' : 'on'}`) + (motionWhy() ? ` (${motionWhy()})` : '');
+  function toggleAnims() {
+    if (M.reduced) { toast('Animations on: reloading'); setTimeout(() => M.set('on'), 300); return; }
+    setStatic(!staticMode); toast(staticMode ? 'Fades off' : 'Fades on');
+  }
   setStatic(staticMode);
   const ui = el('div', {id: 'tc-ui'}, body);
   const blank = el('div', {id: 'tc-blank'}, ui), toastE = el('div', {id: 'tc-toast', role: 'status'}, ui);
@@ -148,7 +160,7 @@
     prog.firstChild.style.width = (backup(p.slide) ? 100 : 100 * (done + p.step) / Math.max(1, total)) + '%';
     prog.classList.toggle('backup', backup(p.slide));
     prog.classList.toggle('show', progOn);
-    hud.textContent = `${LBL[p.slide]} · ${p.step}/${D.steps(p.slide)}`; hud.classList.toggle('show', hudOn);
+    hud.textContent = `${LBL[p.slide]} · ${p.step}/${D.steps(p.slide)}` + (M.reduced || M.choice !== 'auto' ? ` · ${motionText()}` : ''); hud.classList.toggle('show', hudOn);
   }
 
   // ---- full screen (in a frame without allow="fullscreen" the browser refuses: say so)
@@ -304,7 +316,7 @@
     const it = (label, key, act, on) => ({label, key, act, on});
     return [it('Next', '→', () => next()), it('Previous', '←', () => back()), it('First slide', 'Home', () => go(0, 1)), it('Last slide', 'End', end), null,
       it('Go to slide…', '3 ⏎', () => setBuf('', true)), it('Overview', 'G', () => openGrid(true)), it('Filmstrip', 'S', () => openStrip(!body.classList.contains('tc-strip')), body.classList.contains('tc-strip')), null,
-      it('Full screen', 'F', fullscreen, !!document.fullscreenElement), it('Black screen', 'B', () => setBlank('black')), it('Fades', 'A', () => setStatic(!staticMode), !staticMode), null,
+      it('Full screen', 'F', fullscreen, !!document.fullscreenElement), it('Black screen', 'B', () => setBlank('black')), it(M.reduced ? `Animations (${motionWhy()})` : motionWhy() ? `Fades (${motionWhy()})` : 'Fades', 'A', toggleAnims, animsOn()), null,
       it('Presenter window', 'P', presenterWindow), it('Speaker notes here', 'N', () => openNotes(!notesBox.classList.contains('show')), notesBox.classList.contains('show')),
       it('Help', '?', () => openHelp(true))];
   }
@@ -342,14 +354,14 @@
     ['Views', [['G or O', 'overview of all slides', 'g'], ['S or D', 'filmstrip', 's'], ['F', 'full screen', 'f'], ['E', 'explore panel, on slides with controls', 'e'],
       ['B or .', 'black screen', 'b'], ['W or ,', 'white screen', 'w']]],
     ['Presenter', [['P', 'presenter window (notes, next step, timer)', 'p'], ['N', 'speaker notes on this screen', 'n']]],
-    ['Display', [['A', 'fades on / off', 'a'], ['T', 'progress bar', 't'], ['H', 'slide and step number', 'h'],
+    ['Display', [['A', 'fades on / off (under reduced motion: animations on, then reload)', 'a'], ['T', 'progress bar', 't'], ['H', 'slide and step number', 'h'],
       ['R', 'reset the view', 'r'], ['Right-click, long-press', 'menu', 'menu'], ['? · Esc', 'this help · close', null]]]];
   const help = el('div', {id: 'tc-help', class: 'tc-overlay', role: 'dialog', 'aria-label': 'Keys'}, body);
   help.innerHTML = '<div class="box"><button class="x" aria-label="Close">×</button><h2>Keys</h2><div class="groups">' +
     KEYS.map(([g, rows]) => `<section><h3>${esc(g)}</h3><dl>${rows.map(([k, w, a]) => `<div${a ? ` class="act" tabindex="0" data-a="${esc(a)}"` : ''}><dt>${esc(k)}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl></section>`).join('') +
     '</div><p class="st"></p></div>';
   function openHelp(on) { help.classList.toggle('show', on);
-    if (on) help.querySelector('.st').textContent = `Fades ${staticMode ? 'off' : 'on'} · speaker notes ${NOTES ? 'in this build' : 'not in this build'} · ${N} slides`; }
+    if (on) help.querySelector('.st').textContent = `${motionText()} · speaker notes ${NOTES ? 'in this build' : 'not in this build'} · ${N} slides`; }
   function helpRun(a) { openHelp(false);
     if (a === 'goto') setBuf('', true); else if (a === 'menu') openMenu(innerWidth / 2 - 115, innerHeight / 3, false);
     else onKey({key: a, preventDefault() {}, repeat: false}); }
@@ -397,7 +409,7 @@
     else if (lk === 's' || lk === 'd') openStrip(!body.classList.contains('tc-strip'));
     else if (lk === 'p') presenterWindow();
     else if (lk === 'n') openNotes(!notesBox.classList.contains('show'));
-    else if (lk === 'a') { setStatic(!staticMode); toast(staticMode ? 'Fades off' : 'Fades on'); }
+    else if (lk === 'a') toggleAnims();
     else if (lk === 't') { progOn = !progOn; status(); }
     else if (lk === 'h') { hudOn = !hudOn; status(); }
     else if (lk === 'r') resetView();

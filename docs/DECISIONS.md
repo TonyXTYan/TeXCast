@@ -397,3 +397,21 @@ manifest invalid and the build stopped. Now a parameter with no type whose start
 keys are not all plain decimal numbers is text: it is written as a string and switches like
 `discrete`. Parameters that are numbers, or that have a type, are unchanged, so existing
 documents build the same. Give `types={name=switch}` to change a word as its step starts.
+
+## 38. Motion can be turned on or off over the system's setting
+
+The player honours the system's reduced-motion setting: fades, glides, morphs and slide
+transitions are cut. A speaker whose laptop has Reduce Motion on for everyday use then gets
+a deck with no animation, and the system setting is the only way back. So every HTML build
+now starts with a small script (`motion.js`) that reads `?motion=on`, `off` or `auto` from
+the address, keeps the choice in the browser (localStorage key `texcast:motion`, shared by
+TeXCast decks on one site) and takes the parameter back out of the address. While a choice
+is set, every check of `prefers-reduced-motion` gives that answer: `matchMedia`, which the
+player, the presenting add-on and component scripts call, and the page's own CSS `@media`
+rules, which are rewritten in place. One switch at the start covers all of them, including
+component scripts that check the setting themselves, so none needs to know about it. With
+nothing set, nothing is changed, so existing decks behave as before. With the presenting
+add-on, the menu and help name the setting in force (for example "Animations (system: reduce
+motion)"), and A under reduced motion saves "on" and reloads at the same step, since parts
+of the player read the setting once at load. Embedded pages (iframes) are separate pages
+and keep the system setting.

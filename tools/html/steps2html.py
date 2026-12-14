@@ -290,6 +290,8 @@ def main():
         css = f.read()
     with open(os.path.join(HERE, 'player.js'), encoding='utf-8') as f:
         js = f.read()
+    with open(os.path.join(HERE, 'motion.js'), encoding='utf-8') as f:
+        motion = script(f.read())
     # tween.js, the component registry, then each component script once, then the player
     pre = ''
     files = []
@@ -320,7 +322,7 @@ def main():
         tail = script(add)
     doc = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
            f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-           f'<title>{html.escape(a.title)}</title><style>{css}</style></head>'
+           f'<title>{html.escape(a.title)}</title><style>{css}</style>{motion}</head>'
            f'<body>{head}<main id="deck">{"".join(parts)}</main>{pre}{script(js)}{tail}</body></html>')
     with open(a.out, 'w', encoding='utf-8') as f:
         f.write(doc)

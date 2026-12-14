@@ -96,6 +96,9 @@ with `latexmk -lualatex`.
   into the slide that set a component's parameter live in HTML; E opens an explore panel with
   all of a slide's controls. See the last slide of [`examples/tween`](examples/tween) and
   decision 35.
+- **Motion setting**: `?motion=on|off|auto` in the address animates, or not, whatever the
+  system's reduced-motion setting says; it is remembered in the browser. See
+  [PRESENTING.md](docs/PRESENTING.md#address-options) and decision 38.
 
 ## Tests
 
@@ -104,6 +107,7 @@ l3build check          # unit tests in testfiles/
 sh tests/examples.sh   # builds every example in every mode and checks the results
 sh tests/html.sh       # the HTML player with and without the presenting add-on
 node tests/tween.test.js  # the tween maths shared by the player and the stills
+node tests/motion.test.js # the ?motion= setting
 ```
 
 ## Collaborate

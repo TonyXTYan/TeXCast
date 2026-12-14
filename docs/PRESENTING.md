@@ -78,6 +78,13 @@ links. Other addresses (`javascript:`, `file:`, absolute paths) are dropped.
 
 - `#why-blue.2`, `#3.2` or `#B1`: open on that slide and step.
 - `?static`: start with fades off.
+- `?motion=on`, `?motion=off`, `?motion=auto`: animate, or not, whatever the system's
+  reduced-motion setting says; `auto` follows the system again. The choice is kept in the
+  browser for TeXCast decks on that site, and works without the add-on too. Under reduced
+  motion the menu reads "Animations (system: reduce motion)", and A turns animations on and
+  reloads at the same step. Help (?) and the position (H) name the setting in force.
+  Component scripts that check `matchMedia('(prefers-reduced-motion: reduce)')` get the same
+  answer, and can also read `window.TeXCast.motion.reduced`.
 - `?invert=on`: draw the slides inverted (light on dark); `?invert=dark` only does so when
   the system is in dark mode.
 

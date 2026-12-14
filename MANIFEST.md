@@ -16,7 +16,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 ## Tools (`tools/`)
 
 - `texcast`: build script
-- `html/steps2html.py`, `html/player.css`, `html/player.js`: HTML player
+- `html/steps2html.py`, `html/player.css`, `html/player.js`, `html/motion.js`: HTML player and its motion setting
 - `html/tween.js`: how values move between key steps (player and stills)
 - `html/stills.js`: PDF stills of components
 - `html/present.js`, `html/present.css`: presenting add-on for the HTML player
@@ -24,7 +24,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 ## Tests
 
 - `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`,
-  `tests/tween.test.js`, `tests/html.sh`
+  `tests/tween.test.js`, `tests/motion.test.js`, `tests/html.sh`
 
 ## Examples and documentation
 

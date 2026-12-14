@@ -20,6 +20,7 @@ H=$tmp/H/deck.html P=$tmp/P/deck.html N=$tmp/N/deck.html
 notes=$tmp/N/aux/deck/deck.texcast-notes.jsonl
 if has "$H" 'addons:\[' || has "$H" 'tc-notes' || has "$H" 'tc-progress'; then bad "-H has no add-on"; else ok "-H has no add-on"; fi
 if has "$P" 'addons:\["present"\]' && has "$P" 'tc-progress' && ! has "$P" 'id="tc-notes"'; then ok "-P has the add-on and no notes"; else bad "-P has the add-on and no notes"; fi
+for f in "$H" "$P"; do if python3 -c 'import sys; h=open(sys.argv[1]).read(); i=h.find("texcast:motion"); assert 0<i<h.find("</head>")' "$f"; then ok "motion setting in the head of $(basename "$(dirname "$f")")"; else bad "motion setting in the head of $(basename "$(dirname "$f")")"; fi; done
 if has "$N" 'id="tc-notes"'; then ok "-N carries the notes"; else bad "-N carries the notes"; fi
 if [ -f "$notes" ] && python3 -c 'import json,sys
 n=[json.loads(l) for l in open(sys.argv[1])]
@@ -128,6 +129,6 @@ if has "$tmp/tw/tween.html" 'data-controls=' && has "$tmp/tw/tween.html" 'tc-exp
 if pdftotext -f 7 -l 7 "$tmp/tw/tween.pdf" - | grep -q '0\.50' && pdftotext -f 8 -l 8 "$tmp/tw/tween.pdf" - | grep -q '1\.00' \
   && pdftotext -f 7 -l 7 "$tmp/tw/tween.pdf" - | grep -q 'Amplitude'; then ok "the PDF shows each step's value"; else bad "the PDF shows each step's value"; pdfinfo "$tmp/tw/tween.pdf" | grep Pages; for n in 6 7 8; do echo "-- page $n"; pdftotext -layout -f $n -l $n "$tmp/tw/tween.pdf" - 2>&1 | sed "s/^/  |/"; done; fi
 if command -v node >/dev/null 2>&1; then
-  for f in player.js present.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
+  for f in player.js present.js motion.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi
 [ $fail = 0 ] && echo "All HTML tests passed." || { echo "HTML tests failed."; exit 1; }

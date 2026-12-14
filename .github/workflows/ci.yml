@@ -21,6 +21,7 @@ jobs:
         run: |
           l3build check
           node tests/tween.test.js
+          node tests/motion.test.js
       - name: Example builds
         run: sh tests/examples.sh
       - name: HTML tests
