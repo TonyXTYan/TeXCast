@@ -307,8 +307,10 @@
        \noexpand\color{tcMuted}\noexpand\scriptsize\noexpand\texttt{\texcast@c@id}, step \texcast@s}}}\fi
   \edef\texcast@tmpa{\noexpand\tcPut[\unexpanded\expandafter{\texcast@m@put},id=\texcast@c@id]}%
   \expandafter\texcast@tmpa\expandafter{\texcast@tmpb}%
+  % its lower left corner on every page, for \tcLabel
+  \pgfpointanchor{\texcast@c@id}{south west}\texcast@mmof\texcast@ex{\pgf@x}\texcast@mmof\texcast@ey{\pgf@y}%
+  \expandafter\xdef\csname texcast@cbox@\texcast@c@id\endcsname{{\texcast@ex}{\texcast@ey}}%
   \texcast@iffirststep{%
-    \pgfpointanchor{\texcast@c@id}{south west}\texcast@mmof\texcast@ex{\pgf@x}\texcast@mmof\texcast@ey{\pgf@y}%
     \pgfpointanchor{\texcast@c@id}{north east}%
     \texcast@mmof\texcast@ew{\dimexpr\pgf@x-\texcast@ex mm\relax}\texcast@mmof\texcast@eh{\dimexpr\pgf@y-\texcast@ey mm\relax}%
     \def\texcast@typeof##1{\@ifundefined{texcast@ty@##1}{number}{\csname texcast@ty@##1\endcsname}}%
@@ -326,6 +328,86 @@
       "tracks":{\texcast@json}}}%
     \ifx\texcast@c@behind\@empty\else\immediate\write\@auxout{\string\texcast@backdropslide{\tcSlideName}}\fi}%
   \endgroup}
+%
+% ---------------------------------------------------------------- labels on a component's points
+% \tcLabel[keys]{<component>}{<point>}{<content>}: a label typeset by LaTeX that sits on a point
+% the component reports, so it stays on what it names while the figure moves. A component
+% reports its points with anchors() (see tools/html/player.js): {name: [x, y, opacity]}, in mm
+% from its lower left corner, y up. In the HTML player the label follows its point live, through
+% tweens and the component's own animation; in PDFs it sits where the point was on each step,
+% which tools/texcast reads from the component's stills (<id>-<step>.points.tex beside them).
+%   anchor=<anchor>  which point of the label sits on the component's point (a TikZ anchor:
+%                    west puts the label to the right of it; default south west)
+%   dx=, dy=         a nudge in mm (default 0)
+%   from=, until=    the steps it shows on (default: all of the component's)
+% <component> is the component's id=; empty means the latest one on this slide. Opacity in the
+% point's third value fades the label (0 hides it), and a point the component does not report
+% on a step hides it there.
+\texcast@idcounter{texcastlabel}
+\pgfkeys{/texcast/label/.is family,/texcast/label/.cd,
+  anchor/.store in=\texcast@l@anchor, dx/.store in=\texcast@l@dx, dy/.store in=\texcast@l@dy,
+  from/.store in=\texcast@l@from, until/.store in=\texcast@l@until}
+% one line of a .points.tex file: \texcast@point{<name>}{<x>}{<y>}{<opacity>}
+\newcommand\texcast@point[4]{\edef\texcast@tmpa{#1}\ifx\texcast@tmpa\texcast@l@point
+  \def\texcast@l@x{#2}\def\texcast@l@y{#3}\def\texcast@l@a{#4}\fi}
+\def\texcast@cboxsplit#1#2#3#4{\def#3{#1}\def#4{#2}}
+\NewDocumentCommand\tcLabel{O{} m m +m}{\begingroup
+  \def\texcast@l@anchor{south west}\def\texcast@l@dx{0}\def\texcast@l@dy{0}%
+  \def\texcast@l@from{}\def\texcast@l@until{}%
+  \pgfkeys{/texcast/label/.cd,#1}%
+  \texcast@nextid{texcastlabel}\edef\texcast@l@id{tc-label-\texcast@idnum}%
+  \edef\texcast@l@target{#2}\edef\texcast@l@point{#3}%
+  \ifx\texcast@l@target\@empty\edef\texcast@tmpa{\tcSlideName}%
+    \ifx\texcast@tmpa\texcast@lastcompslide\let\texcast@l@target\texcast@lastcomp\else
+      \PackageError{texcast}{\string\tcLabel\space names no component, and there is none above it on this slide}
+        {Give the component an id= and name it, or put the label after the component.}\fi\fi
+  \@ifundefined{texcast@cbox@\texcast@l@target}{%
+    \PackageError{texcast}{\string\tcLabel: no component `\texcast@l@target' above it}
+      {Put the label after the component it names.}\def\texcast@l@bx{0}\def\texcast@l@by{0}}{%
+    \expandafter\expandafter\expandafter\texcast@cboxsplit\csname texcast@cbox@\texcast@l@target\endcsname
+      \texcast@l@bx\texcast@l@by}%
+  \pgfmathsetmacro\texcast@l@cx{\tcCanvasWidth/2}\pgfmathsetmacro\texcast@l@cy{\tcCanvasHeight/2}%
+  \texcast@iffirststep{%
+    \texcast@writenow{{"tween":"\texcast@str\texcast@l@id","slide":"\texcast@str\tcSlideName","kind":"label",%
+      "component":"\texcast@str\texcast@l@target","point":"\texcast@str\texcast@l@point",%
+      "from":\ifx\texcast@l@from\@empty1\else\texcast@l@from\fi,"until":\ifx\texcast@l@until\@empty null\else\texcast@l@until\fi,%
+      "anchor":[\texcast@l@cx,\texcast@l@cy],"dx":\texcast@l@dx,"dy":\texcast@l@dy,"canvas":[\tcCanvasWidth,\tcCanvasHeight]}}}%
+  \iftexcast@layers
+    % the label goes on a page of its own at the end, centred on the page; the player moves it
+    \texcast@iffirststep{\pgfmathsetmacro\texcast@tmpa{\texcast@l@cx+\texcast@l@dx}%
+      \pgfmathsetmacro\texcast@tmpb{\texcast@l@cy+\texcast@l@dy}%
+      \xdef\texcast@layerqueue{\unexpanded\expandafter{\texcast@layerqueue}%
+        \noexpand\texcast@layerpage{\texcast@l@id}{\tcSlideName}{anchor=\texcast@l@anchor,inner sep=0pt}%
+        {\texcast@tmpa}{\texcast@tmpb}{\unexpanded{#4}}}}%
+  \else
+    % this step (the last one in handouts and print), if the label shows on it
+    \edef\texcast@s{\tcThisStep}\ifnum\texcast@s=99 \edef\texcast@s{\ifdefined\texcast@s@steps\texcast@s@steps\else1\fi}\fi
+    \def\texcast@l@on{1}%
+    \ifx\texcast@l@from\@empty\else\ifnum\texcast@s<\texcast@l@from\relax\def\texcast@l@on{0}\fi\fi
+    \ifx\texcast@l@until\@empty\else\ifnum\texcast@s>\texcast@l@until\relax\def\texcast@l@on{0}\fi\fi
+    \ifnum\texcast@l@on=1
+      \def\texcast@l@x{}%
+      \edef\texcast@tmpa{\TeXCastComponentDir/\texcast@l@target-\texcast@s\ifnum\texcast@thissub>0 -\texcast@thissub\fi.points.tex}%
+      \IfFileExists{\texcast@tmpa}{\makeatletter\input{\texcast@tmpa}}{}%
+      \ifx\texcast@l@x\@empty
+        \texcast@log{component}{slide \tcSlideNumber\space(\tcSlideName): no point `\texcast@l@point' of
+          \texcast@l@target\space for step \texcast@s\space yet (tools/texcast reads it from the component's stills)}%
+      \else
+        \pgfmathsetmacro\texcast@tmpa{\texcast@l@bx+\texcast@l@x+\texcast@l@dx}%
+        \pgfmathsetmacro\texcast@tmpb{\texcast@l@by+\texcast@l@y+\texcast@l@dy}%
+        \pgfmathtruncatemacro\texcast@tmpc{\texcast@l@a>0.001 ? (\texcast@l@a<0.999 ? 2 : 1) : 0}%
+        \ifcase\texcast@tmpc\or
+          \node[anchor=\texcast@l@anchor,inner sep=0pt] at (\texcast@tmpa,\texcast@tmpb) {#4};%
+        \or
+          \begin{scope}[opacity=\texcast@l@a]
+            \node[anchor=\texcast@l@anchor,inner sep=0pt] at (\texcast@tmpa,\texcast@tmpb) {#4};%
+          \end{scope}%
+        \fi
+      \fi
+    \fi
+  \fi
+  \endgroup}
+\texcast@addshort\Label\tcLabel
 %
 % ---------------------------------------------------------------- backdrops
 % A slide with a component drawn behind (behind): in a layers build (the HTML) its pages

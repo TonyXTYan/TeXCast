@@ -6,6 +6,12 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- Labels on live figures: `\tcLabel[anchor=, dx=, dy=, from=, until=]{component}{point}{content}`
+  (short `\Label`) typesets a label with LaTeX and keeps it on a point the component reports
+  with `anchors()`. The HTML player follows the point every frame; PDFs place it on each step
+  from points that `stills.js` writes beside the stills (`<id>-<step>.points.tex`). The
+  manifest gains records of kind `"label"`. See the second slide of `examples/tween`.
+  Decision 39.
 - HTML motion setting: `?motion=on|off|auto` animates, or not, whatever the system's
   reduced-motion setting says, and is remembered in the browser (`texcast:motion`). It applies
   to the player, the presenting add-on, component scripts that check `matchMedia`, and the

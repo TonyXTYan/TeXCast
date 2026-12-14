@@ -27,6 +27,12 @@
                             screen's rotation); null when it is turned off. On touch screens a
                             Motion button shows on its slide; a tap asks the browser (iOS asks
                             the user) and turns the readings on or off.
+     anchors()              points of the figure (a component drawn by svg() gives them as
+                            anchors(params, box) beside it), {name: [x, y, opacity]} in mm from the
+                            component's lower left corner, y up (opacity optional). Labels
+                            (\tcLabel, kind "label") are layer images that sit on these points;
+                            the player reads them every frame while the slide shows, so a label
+                            follows its point through tweens and the component's own animation.
    Controls (data-controls, from \tcControl): sliders and buttons drawn into the slide, each
    setting one parameter of a component. Moving one sets the value at once; the next step (or
    R, or Reset) glides it back to the step's own. The explore panel (E, or the Explore button
@@ -118,7 +124,8 @@
     if(!el.dataset.tweens||!Tween){if(hand)Object.values(hand.map).forEach(drop);return;}
     const st=el._tc||(el._tc={list:JSON.parse(el.dataset.tweens),p:1,live:{},raf:0});
     if(step===null){ // leaving the slide: stop, and remove what is drawn live
-      cancelAnimationFrame(st.raf);st.raf=0;cancelAnimationFrame(st.graf);st.graf=0;st.glide={};st.user={};st.back={};
+      cancelAnimationFrame(st.raf);st.raf=0;cancelAnimationFrame(st.graf);st.graf=0;cancelAnimationFrame(st.lraf);st.lraf=0;
+      st.glide={};st.user={};st.back={};
       Object.values(st.live).forEach(drop);st.live={};return;
     }
     if(hand){st.hand=hand;}
@@ -127,6 +134,7 @@
       if(glide&&!still){st.back=st.back||{};for(const id in st.user){const x=st.live[id];if(x&&x.v)st.back[id]={from:x.v,t0:performance.now()};}}
       st.user={};}
     st.target=step;
+    follow(el,st);
     if(!glide||still){cancelAnimationFrame(st.raf);st.raf=0;st.p=step;draw(el,st);settle(el,st);return;}
     if(!st.raf){let last=performance.now();
       const tick=now=>{const dt=Math.max(0,(now-last)/1000);last=now;
@@ -173,6 +181,27 @@
     return out;
   }
   function shown(t,step){return step>=(t.from||1)&&(t.until==null||step<=t.until);}
+  // labels: each frame while the slide shows, put each label's image on its component's point
+  function follow(el,st){
+    if(st.lraf||!st.list.some(t=>t.kind==='label'))return;
+    const f=()=>{st.lraf=requestAnimationFrame(f);pin(el,st);};
+    st.lraf=requestAnimationFrame(f);
+  }
+  function pin(el,st){
+    st.list.forEach(t=>{
+      if(t.kind!=='label')return;
+      const img=t._img||(t._img=el.querySelector('img.layer[data-layer="'+CSS.escape(t.tween)+'"]'));if(!img)return;
+      const c=st.list.find(u=>u.tween===t.component),x=st.live[t.component];
+      let p=null;
+      try{const def=c&&TeXCast.components[c.component];
+        p=!c||!x?null:x.inst&&x.inst.anchors?(x.inst.anchors()||{})[t.point]
+          :def&&def.anchors?(def.anchors(x.v||{},{width:c.w,height:c.h})||{})[t.point]:null;}catch(e){console.error(e);}
+      const o=p&&shown(t,st.target)?(p[2]==null?1:+p[2]):0;
+      if(!(o>0)||!isFinite(p[0])||!isFinite(p[1])){if(img.style.opacity!=='0')img.style.opacity='0';t._pos=null;return;}
+      const W=t.canvas[0],H=t.canvas[1],dx=c.x+p[0]-t.anchor[0],dy=c.y+p[1]-t.anchor[1];
+      t._pos={t:'translate('+(100*dx/W).toFixed(3)+'%,'+(-100*dy/H).toFixed(3)+'%)',o:Math.min(1,o)};
+      img.style.zIndex=3;img.style.transform=t._pos.t;img.style.opacity=String(t._pos.o);});
+  }
   function draw(el,st){
     const step=st.target;
     st.list.forEach(t=>{
@@ -210,6 +239,7 @@
         x.v=v;if(x.key===key)return;x.key=key;
         try{if(x.inst&&x.inst.update)x.inst.update(v);else if(c.svg)x.node.innerHTML=c.svg(v,box);}catch(e){console.error(e);}
       }});
+    pin(el,st);
     syncCtls(el);
   }
   // ---------------------------------------------------------------- morphs
@@ -255,7 +285,9 @@
       list.forEach(t=>{if(t.kind!=='move')return;const v=Tween.values(t.tracks||{},step,D),W=t.canvas[0],H=t.canvas[1];
         pic(t.tween,{o:100*t.anchor[0]/W+'% '+100*(H-t.anchor[1])/H+'%',
           t:'translate('+100*(v.x||0)/W+'%,'+(-100*(v.y||0)/H)+'%) rotate('+(-(v.rotate||0))+'deg) scale('+(v.scale==null?1:v.scale)+')'},
-          shown(t,step)?(v.opacity==null?1:v.opacity):0);});}
+          shown(t,step)?(v.opacity==null?1:v.opacity):0);});
+      list.forEach(t=>{if(t.kind!=='label'||i!==s)return;const live=(el._tc&&el._tc.list||[]).find(u=>u.tween===t.tween);
+        if(live&&live._pos&&shown(t,step))pic(t.tween,{o:'',t:live._pos.t},live._pos.o);});}
     return out;
   }
   // ---------------------------------------------------------------- controls

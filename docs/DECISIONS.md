@@ -415,3 +415,25 @@ add-on, the menu and help name the setting in force (for example "Animations (sy
 motion)"), and A under reduced motion saves "on" and reloads at the same step, since parts
 of the player read the setting once at load. Embedded pages (iframes) are separate pages
 and keep the system setting.
+
+## 39. Labels typeset by LaTeX ride on a component's points
+
+A live figure often needs words on it: names of points, a formula beside a curve. Drawn by
+the script, they don't look like the rest of the slide (another font, no maths); put with
+`\tcPut`, they stay where they were put while the figure moves under them.
+`\tcLabel[anchor=, dx=, dy=, from=, until=]{<component>}{<point>}{<content>}` typesets the
+content with LaTeX and puts it on a point that the component reports. A component reports its
+points with `anchors()` on what `mount()` returns (or `anchors(params, box)` beside `svg()`):
+`{name: [x, y, opacity]}` in mm from its lower left corner, y up, the same units as its box.
+The component knows where its points are; LaTeX knows how the words look. Neither has to
+know the other's work.
+
+In the HTML the label is a layer image (made like a moving object's, from a page of its own in
+the layers build), and the player reads the points every frame while the slide shows, so the
+label follows its point through tweens, carried glides and the component's own animation. A
+point with opacity 0, or one the component doesn't report, hides the label, so a figure can
+fade its labels in and out as its picture changes. In PDFs, stills.js asks the component for
+its points with each still and writes them beside it (`<id>-<step>.points.tex`); LaTeX puts the
+label there on each step. A missing point is reported like a missing still ("TeXCast
+component:"), so `-S` fails on it. The manifest gains records of kind `"label"`.
+Components and decks without labels are unchanged; a label is opt-in.

@@ -96,6 +96,9 @@ with `latexmk -lualatex`.
   into the slide that set a component's parameter live in HTML; E opens an explore panel with
   all of a slide's controls. See the last slide of [`examples/tween`](examples/tween) and
   decision 35.
+- **Labels on live figures**: `\tcLabel[anchor=west]{component}{point}{$i^+$}` typesets a label
+  with LaTeX and keeps it on a point the component's script reports, in HTML as it moves and in
+  PDFs on each step. See the second slide of [`examples/tween`](examples/tween) and decision 39.
 - **Motion setting**: `?motion=on|off|auto` in the address animates, or not, whatever the
   system's reduced-motion setting says; it is remembered in the browser. See
   [PRESENTING.md](docs/PRESENTING.md#address-options) and decision 38.

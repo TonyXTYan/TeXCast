@@ -128,6 +128,14 @@ assert p.get("panel") and p["by"]==15 and "x" not in p, p' "$tmp/tw/tween.texcas
 if has "$tmp/tw/tween.html" 'data-controls=' && has "$tmp/tw/tween.html" 'tc-explore'; then ok "controls reach the HTML"; else bad "controls reach the HTML"; fi
 if pdftotext -f 7 -l 7 "$tmp/tw/tween.pdf" - | grep -q '0\.50' && pdftotext -f 8 -l 8 "$tmp/tw/tween.pdf" - | grep -q '1\.00' \
   && pdftotext -f 7 -l 7 "$tmp/tw/tween.pdf" - | grep -q 'Amplitude'; then ok "the PDF shows each step's value"; else bad "the PDF shows each step's value"; pdfinfo "$tmp/tw/tween.pdf" | grep Pages; for n in 6 7 8; do echo "-- page $n"; pdftotext -layout -f $n -l $n "$tmp/tw/tween.pdf" - 2>&1 | sed "s/^/  |/"; done; fi
+# labels (\tcLabel): in the manifest, on the component's points in the PDF, and a layer in the HTML
+if python3 -c 'import json,sys
+l=[json.loads(x) for x in open(sys.argv[1]) if "\"kind\":\"label\"" in x]
+assert len(l)==1 and l[0]["component"]=="tc-component-1" and l[0]["point"]=="crest", l' "$tmp/tw/tween.texcast.jsonl"; then ok "a label is in the manifest"; else bad "a label is in the manifest"; fi
+if grep -q 'texcast@point{crest}{11}{31}' "$tmp/tw/aux/stills/tc-component-1-1.points.tex" \
+  && grep -q 'texcast@point{crest}{33}{45}' "$tmp/tw/aux/stills/tc-component-1-3.points.tex"; then ok "stills give the component's points"; else bad "stills give the component's points"; fi
+if [ "$(pdftotext "$tmp/tw/tween.pdf" - | grep -c 'a crest')" = 3 ]; then ok "the PDF has the label on each step"; else bad "the PDF has the label on each step"; fi
+if has "$tmp/tw/tween.html" 'data-layer="tc-label-1"' && has "$tmp/tw/tween.html" 'function pin'; then ok "the HTML moves the label"; else bad "the HTML moves the label"; fi
 if command -v node >/dev/null 2>&1; then
   for f in player.js present.js motion.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi
