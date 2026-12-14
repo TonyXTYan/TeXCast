@@ -370,6 +370,10 @@ the same rules the tweens use, so equal travel is an equal change in what the ty
 
 Every slide with controls also gets an explore panel (E, or an Explore button on touch screens)
 that lists all its controls in plain form; `panel` controls appear only there, for settings a
-speaker may want without cluttering the slide. A control never steps the deck: clicks and the
-arrow keys stay with it while it has focus.
+speaker may want without cluttering the slide. A click on a control never steps the deck. A
+slider reached with Tab keeps the arrow keys while it has focus; after a drag it lets go of
+focus, and Page Up and Page Down always step the deck, so a presentation clicker keeps working
+after someone has touched a slider. The label is a node in the control's own little picture,
+because the control is built inside the slide's picture, where loose text is set in TikZ's null
+font and vanishes.
 

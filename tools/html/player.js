@@ -292,15 +292,20 @@
     if(c.kind==='slider'){
       n.innerHTML='<div class="tk"><i class="fill"></i><i class="knob"></i></div>';
       const r=document.createElement('input');r.type='range';r.min=0;r.max=1000;r.step=1;r.setAttribute('aria-label',c.text||c.param);
-      r.addEventListener('input',()=>setParam(el,c,fromPos(c,r.value/1000)));n.appendChild(r);
+      r.addEventListener('input',()=>setParam(el,c,fromPos(c,r.value/1000)));
+      // after a drag the arrow keys go back to the deck, so a clicker still steps on
+      let byPointer=false;r.addEventListener('pointerdown',()=>{byPointer=true;});
+      r.addEventListener('change',()=>{if(byPointer){byPointer=false;r.blur();}});n.appendChild(r);
       if(inPanel||c.digits!=null)n.appendChild(document.createElement('output'));
     }else c.choices.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name(i));
       if(inPanel)b.textContent=name(i);
       else{const seg=c.w/c.choices.length;
         Object.assign(b.style,{left:100*(i*seg+.5)/c.w+'%',width:100*(seg-1)/c.w+'%',top:100*.3/c.h+'%',height:100*(c.h-.6)/c.h+'%'});}
       b.addEventListener('click',ev=>{ev.stopPropagation();setParam(el,c,choiceValue(c,i));});n.appendChild(b);});
-    // the slider's own keys stay with it; a click on a control never steps on
-    n.addEventListener('keydown',ev=>{if(/^(Arrow|Page|Home|End)/.test(ev.key))ev.stopPropagation();
+    // a focused slider keeps its arrow keys (Tab reaches it); Page keys, which clickers send,
+    // always step the deck; a click on a control never steps on
+    n.addEventListener('keydown',ev=>{if(/^Page/.test(ev.key)&&ev.target.type==='range')ev.preventDefault();
+      else if(/^(Arrow|Home|End)/.test(ev.key))ev.stopPropagation();
       if(ev.key==='Escape')ev.target.blur();});
     n.addEventListener('click',ev=>ev.stopPropagation());
     return n;}

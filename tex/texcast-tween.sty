@@ -457,10 +457,14 @@
                \ifx\texcast@q@unit\@empty\else\noexpand\,\unexpanded\expandafter{\texcast@q@unit}\fi};}\fi
       \fi
     \fi
+    % the label is a node too: this box is built inside the slide's picture, where loose text
+    % would be set in TikZ's null font and vanish (it is drawn in both builds)
+    \ifx\texcast@q@label\@empty\else
+      \ifx\texcast@q@lpos\@empty\def\texcast@tmpa{anchor=east}\edef\texcast@tmpb{-2,\texcast@q@mid}%
+      \else\def\texcast@tmpa{anchor=south west}\pgfmathsetmacro\texcast@tmpb{\texcast@q@h+1.2}\edef\texcast@tmpb{0,\texcast@tmpb}\fi
+      \edef\texcast@q@body{\unexpanded\expandafter{\texcast@q@body}%
+        \noexpand\node[\texcast@tmpa,text=tcInk,font=\noexpand\tcBodyFont,inner sep=0pt]at(\texcast@tmpb){\unexpanded\expandafter{\texcast@q@label}};}\fi
     \setbox\texcast@ctlbox=\hbox to \texcast@q@w mm{\vrule width 0pt height \texcast@q@h mm depth 0pt
-      \ifx\texcast@q@label\@empty\else\ifx\texcast@q@lpos\@empty
-        \llap{\raisebox{\dimexpr\texcast@q@h mm/2-.5ex\relax}{\texcast@q@label}\hspace{2mm}}\else
-        \rlap{\raisebox{\dimexpr\texcast@q@h mm+1.2mm\relax}{\texcast@q@label}}\fi\fi
       \ifx\texcast@q@body\@empty\else\rlap{\pgfinterruptpicture\begin{tikzpicture}[overlay,x=1mm,y=1mm]\texcast@q@body\end{tikzpicture}\endpgfinterruptpicture}\fi\hfil}%
     \edef\texcast@tmpa{\noexpand\tcPut[\unexpanded\expandafter{\texcast@m@put},id=\texcast@q@id]}%
     \texcast@tmpa{\copy\texcast@ctlbox}%
