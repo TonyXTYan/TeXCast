@@ -103,6 +103,30 @@ with `latexmk -lualatex`.
   system's reduced-motion setting says; it is remembered in the browser. See
   [PRESENTING.md](docs/PRESENTING.md#address-options) and decision 38.
 
+## Example: special relativity, from lessons to a talk
+
+A separate demo uses TeXCast with [SR Kit](https://github.com/TonyXTYan/SRKit), a
+special-relativity library, to see what a real course and a real talk need; many of the
+features listed above began as gaps it found. The demo's site is
+[tonyxtyan.github.io/demo_TeXCast_SRKit](https://tonyxtyan.github.io/demo_TeXCast_SRKit/).
+
+- **[The showcase talk](https://tonyxtyan.github.io/demo_TeXCast_SRKit/showcase/showcase.html)**,
+  "How far could you go in one lifetime?" (also as
+  [slides](https://tonyxtyan.github.io/demo_TeXCast_SRKit/showcase/showcase.pdf) and a
+  [handout](https://tonyxtyan.github.io/demo_TeXCast_SRKit/showcase/showcase-handout.pdf)):
+  17 slides over live scenes, from a clock made of light to a 1 g trip past the centre of the
+  Galaxy to Andromeda, with the real sky as the ship sees it. It uses backdrops and components
+  with tweened parameters, figures carried from slide to slide, transitions, morphing charts,
+  sliders and the explore panel, LaTeX labels on moving figures, deck parts, speaker notes and
+  the presenter window, and the strict fit check. Its numbers are computed by SR Kit.
+- **[Lesson 1, Light and the postulates](https://tonyxtyan.github.io/demo_TeXCast_SRKit/lessons/01-light/lesson.html)**
+  ([slides](https://tonyxtyan.github.io/demo_TeXCast_SRKit/lessons/01-light/lesson.pdf),
+  [handout](https://tonyxtyan.github.io/demo_TeXCast_SRKit/lessons/01-light/lesson-handout.pdf)):
+  a spacetime diagram built up one layer per step, then a boost into the ship's frame as one
+  smooth turn, drawn by a component whose speed is tweened. Lessons in the series link to each
+  other with `\tcDeckLink`, and later lessons embed panels of SR Kit's Relativistic Navigator
+  as components.
+
 ## Tests
 
 ```sh
