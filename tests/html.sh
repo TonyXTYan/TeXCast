@@ -132,8 +132,9 @@ if pdftotext -f 7 -l 7 "$tmp/tw/tween.pdf" - | grep -q '0\.50' && pdftotext -f 8
 if python3 -c 'import json,sys
 l=[json.loads(x) for x in open(sys.argv[1]) if "\"kind\":\"label\"" in x]
 assert len(l)==1 and l[0]["component"]=="tc-component-1" and l[0]["point"]=="crest", l' "$tmp/tw/tween.texcast.jsonl"; then ok "a label is in the manifest"; else bad "a label is in the manifest"; fi
-if grep -q 'texcast@point{crest}{11}{31}' "$tmp/tw/aux/stills/tc-component-1-1.points.tex" \
-  && grep -q 'texcast@point{crest}{33}{45}' "$tmp/tw/aux/stills/tc-component-1-3.points.tex"; then ok "stills give the component's points"; else bad "stills give the component's points"; ls "$tmp/tw/aux/stills"; for f in "$tmp"/tw/aux/stills/*.points.tex; do echo "-- $f"; cat "$f"; done; fi
+# (the crest is found on a sampled curve, so its place is checked to the millimetre)
+if grep -Eq 'texcast@point\{crest\}\{11(\.[0-9]+)?\}\{31(\.[0-9]+)?\}' "$tmp/tw/aux/stills/tc-component-1-1.points.tex" \
+  && grep -Eq 'texcast@point\{crest\}\{33(\.[0-9]+)?\}\{45(\.[0-9]+)?\}' "$tmp/tw/aux/stills/tc-component-1-3.points.tex"; then ok "stills give the component's points"; else bad "stills give the component's points"; ls "$tmp/tw/aux/stills"; for f in "$tmp"/tw/aux/stills/*.points.tex; do echo "-- $f"; cat "$f"; done; fi
 if [ "$(pdftotext "$tmp/tw/tween.pdf" - | grep -c 'a crest')" = 3 ]; then ok "the PDF has the label on each step"; else bad "the PDF has the label on each step"; fi
 if has "$tmp/tw/tween.html" 'data-layer="tc-label-1"' && has "$tmp/tw/tween.html" 'function pin'; then ok "the HTML moves the label"; else bad "the HTML moves the label"; fi
 if has "$tmp/tw/tween.html" 'function mirror' && has "$tmp/tw/tween.html" 'mirror-ready' && has "$tmp/tw/tween.html" 'setUser'; then ok "the presenter window shows the deck live"; else bad "the presenter window shows the deck live"; fi
