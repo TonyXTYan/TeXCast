@@ -121,5 +121,6 @@ body.tc-presenter #deck{display:none;}
 #tc-pv .frame{position:relative;}
 #tc-pv .frame iframe{display:block;width:100%;height:100%;border:0;pointer-events:none;background:#fff;}
 #tc-pv .frame .end{position:absolute;inset:0;background:#fff;}
+#tc-pv .frame .end[hidden]{display:none;}
 .tc-mirror .tc-tools,.tc-mirror #tc-explore,.tc-mirror #tc-ui{display:none!important;}
 .tc-mirror body{cursor:default;}
