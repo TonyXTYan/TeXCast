@@ -16,8 +16,9 @@ New features only; existing documents build and look the same.
   The manifest gains `"carry"` and `"carrytime"`, and slide records `"transition"`. Decision 31.
 - A component may take drags and the device's tilt: `drag()` and `tilt()` on what its
   `mount()` returns. A Motion button on touch screens turns tilt on (iOS asks once). Decision 32.
-- Presenting add-on: the overview zooms out of the slide and into the one chosen; thumbnails
-  are no longer lazy-loaded, so the filmstrip shows them in Safari. Decision 33.
+- Presenting add-on: the overview zooms out of the slide and into the one chosen; the filmstrip
+  shows its thumbnails again (its label update had been overwriting them), and thumbnails are no
+  longer lazy-loaded. Decision 33.
 - `examples/backdrop` has a carried backdrop and a zoom transition.
 - Fixed: on a slide with build steps and two or more components (or moving objects,
   morphs or embeds), every page after the first used the last one's id, so the PDF showed

@@ -334,6 +334,9 @@ screen's rotation); what they mean is the figure's business.
 Opening the overview (G) now zooms out of the slide on screen into its tile, and choosing a
 tile zooms back into that slide, as in Keynote and PowerPoint: one moving tile shows where
 you are. It is the tile's picture that moves (Web Animations), so it costs nothing while
-the grid is still. Thumbnails in the overview and the filmstrip are no longer lazy-loaded:
-they are data URLs already in the page, and Safari did not load lazy images in a
-horizontally scrolled strip, so the filmstrip showed empty frames.
+the grid is still. The filmstrip had lost its thumbnails: since thumbnails became a
+picture wrapped in a span (decision 29's components), the strip's label update wrote the
+slide's name into the first span it found, which was the picture. Labels now carry their own
+class (`lb`), and the overview's fade uses it too, so the tile that flies is never faded.
+Thumbnails are also no longer lazy-loaded: they are data URLs already in the page, and lazy
+images in a horizontally scrolled strip may not load in every browser.

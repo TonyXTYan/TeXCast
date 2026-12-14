@@ -164,7 +164,7 @@
   let gridSel = 0;
   function buildGrid() {
     const tiles = S.map((s, i) => `${i && backup(i) && !backup(i - 1) ? '<div class="gsep">Backup</div>' : ''}<button class="tile" data-i="${i}">` +
-      `${thumb(i)}<span>${esc(LBL[i])} <i>· ${D.steps(i)} step${D.steps(i) > 1 ? 's' : ''}</i></span></button>`).join('');
+      `${thumb(i)}<span class="lb">${esc(LBL[i])} <i>· ${D.steps(i)} step${D.steps(i) > 1 ? 's' : ''}</i></span></button>`).join('');
     grid.innerHTML = `<button class="x" aria-label="Close">×</button><div class="tiles">${tiles}</div>`;
   }
   function fitGrid() {
@@ -195,7 +195,7 @@
     const kf = [{transform: far}, {transform: 'none'}], fade = [{opacity: 0}, {opacity: 1}];
     gridAnims.push(p.animate(out ? kf.slice().reverse() : kf, o));
     gridAnims.push(grid.animate(out ? [{backgroundColor: '#111e'}, {backgroundColor: '#1110'}] : [{backgroundColor: '#1110'}, {backgroundColor: '#111e'}], o));
-    grid.querySelectorAll('.tile:not(.fly)>span,.tile:not(.fly)>.tc-pic,.gsep,.tile.fly>span,.x').forEach(e =>
+    grid.querySelectorAll('.tile:not(.fly)>.lb,.tile:not(.fly)>.tc-pic,.gsep,.tile.fly>.lb,.x').forEach(e =>
       gridAnims.push(e.animate(out ? fade.slice().reverse() : fade, Object.assign({}, o, {duration: o.duration * .8, delay: out ? 0 : o.duration * .2}))));
     gridAnims[0].onfinish = () => { t.classList.remove('fly'); if (done) done(); };
   }
@@ -226,14 +226,14 @@
   const strip = el('div', {id: 'tc-strip', role: 'navigation', 'aria-label': 'Slides'}, body);
   function buildStrip() {
     strip.innerHTML = S.map((s, i) => `${i && backup(i) && !backup(i - 1) ? '<div class="fsep"><span>Backup</span></div>' : ''}` +
-      `<button class="ft" data-i="${i}" tabindex="-1">${thumb(i)}<span>${esc(LBL[i])}</span></button>`).join('');
+      `<button class="ft" data-i="${i}" tabindex="-1">${thumb(i)}<span class="lb">${esc(LBL[i])}</span></button>`).join('');
   }
   function openStrip(on) { if (on && !strip.firstChild) buildStrip(); body.classList.toggle('tc-strip', on); if (on) markStrip(true); }
   function markStrip(jump) {
     if (!body.classList.contains('tc-strip')) return;
     const p = D.pos;
     strip.querySelectorAll('.ft').forEach(f => { const c = +f.dataset.i === p.slide; f.classList.toggle('cur', c);
-      f.querySelector('span').textContent = LBL[+f.dataset.i] + (c ? ` · ${p.step}/${D.steps(p.slide)}` : ''); });
+      f.querySelector('.lb').textContent = LBL[+f.dataset.i] + (c ? ` · ${p.step}/${D.steps(p.slide)}` : ''); });
     const c = strip.querySelector('.ft.cur'); if (c) c.scrollIntoView({inline: 'center', block: 'nearest', behavior: jump ? 'auto' : 'smooth'});
   }
   strip.addEventListener('click', ev => { const f = ev.target.closest('.ft'); if (!f) return; const i = +f.dataset.i; go(i, ev.shiftKey ? D.steps(i) : 1); });
