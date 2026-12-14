@@ -43,4 +43,9 @@ test('discrete switches when the change finishes', () => {
   const t = {type: 'discrete', initial: 'a', keys: [{step: 2, value: 'b'}]};
   assert.strictEqual(T.at(t, 1.99, {}), 'a'); assert.strictEqual(T.at(t, 2, {}), 'b');
 });
+test('switch switches as soon as the change starts, eased or not', () => {
+  const t = {type: 'switch', initial: 'gal', keys: [{step: 2, value: 'radar', duration: 4, ease: 'ease-in'}]};
+  assert.strictEqual(T.at(t, 1, {}), 'gal'); assert.strictEqual(T.at(t, 1.01, {}), 'radar'); assert.strictEqual(T.at(t, 2, {}), 'radar');
+  assert.strictEqual(T.interp('switch', 'a', 'b', 0), 'a');
+});
 console.log(`tween.js: ${n} tests passed`);

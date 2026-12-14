@@ -29,6 +29,8 @@ New features only; existing documents build and look the same.
   has an explore panel (E, or Explore on touch screens) listing them all, with `panel` ones
   only there. `label above` and `backdrop=` place a label over the control and a panel behind
   it. The manifest gains `"control"` records and slides `data-controls`. Decision 35.
+- A tween type `switch`: like `discrete`, but the new value is taken as soon as its change starts,
+  for a figure that animates the change itself (such as a chart that morphs). Decision 36.
 - `examples/backdrop` has a carried backdrop and a zoom transition.
 - `examples/tween` has a slide with controls.
 - Fixed: on a slide with build steps and two or more components (or moving objects,

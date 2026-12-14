@@ -39,7 +39,7 @@
 %   width=<mm>, height=<mm>   its size (required)
 %   params={<name>=<value>, ..}   starting values; a parameter without one starts at
 %                        the value of its first key
-%   types={<name>=<type>, ..}     number (default), speed, log, color, discrete
+%   types={<name>=<type>, ..}     number (default), speed, log, color, discrete, switch
 %                        (see tools/html/tween.js); a color is six hex digits, RRGGBB
 %   at={<step>}{..}      key steps, as above
 %   id=<name>            its name (default tc-component-<n>)
@@ -135,9 +135,9 @@
     \edef\texcast@json{\texcast@json\ifx\texcast@json\@empty\else,\fi
       "\texcast@n":{"type":"\texcast@ty","initial":\texcast@initialof\texcast@n,"keys":[\texcast@keys]}}}}
 % a value as JSON: numbers as they are, everything else as a string
-\newcommand\texcast@jsonval[1]{\ifnum0\ifx\texcast@ty\texcast@t@color1\fi\ifx\texcast@ty\texcast@t@discrete1\fi>0
+\newcommand\texcast@jsonval[1]{\ifnum0\ifx\texcast@ty\texcast@t@color1\fi\ifx\texcast@ty\texcast@t@discrete1\fi\ifx\texcast@ty\texcast@t@switch1\fi>0
   "\texcast@str{#1}"\else#1\fi}
-\def\texcast@t@color{color}\def\texcast@t@discrete{discrete}
+\def\texcast@t@color{color}\def\texcast@t@discrete{discrete}\def\texcast@t@switch{switch}
 %
 % ---------------------------------------------------------------- moving objects
 \pgfkeys{/texcast/put/.cd,at/.code 2 args={\expandafter\def\expandafter\texcast@p@keys\expandafter{\texcast@p@keys{#1}{#2}}}}

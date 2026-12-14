@@ -167,7 +167,7 @@
   function mix(t,a,b,u){
     const out={};
     for(const n in b){const ty=(t.tracks&&t.tracks[n]&&t.tracks[n].type)||'number',x=a[n],y=b[n];
-      if(x==null||ty==='discrete'||(ty!=='color'&&(typeof x!=='number'||typeof y!=='number'))){out[n]=y;continue;}
+      if(x==null||ty==='discrete'||ty==='switch'||(ty!=='color'&&(typeof x!=='number'||typeof y!=='number'))){out[n]=y;continue;}
       try{out[n]=ty==='color'?Tween.interp('color',String(x).replace(/^#/,''),String(y).replace(/^#/,''),u):Tween.interp(ty,x,y,u);}
       catch(e){out[n]=y;}}
     return out;
@@ -272,7 +272,7 @@
     let v=S[1](a+(b-a)*p);if(c.by)v=Math.round(v/c.by)*c.by;
     return Math.max(Math.min(c.min,c.max),Math.min(Math.max(c.min,c.max),v));}
   const hex=v=>String(v).replace(/^#/,'').toUpperCase();
-  function choiceValue(c,i){const v=c.choices[i];return c.type==='color'?'#'+hex(v):c.type==='discrete'?v:asNum(v);}
+  function choiceValue(c,i){const v=c.choices[i];return c.type==='color'?'#'+hex(v):c.type==='discrete'||c.type==='switch'?v:asNum(v);}
   function sameChoice(c,v,i){const w=c.choices[i];if(v==null)return false;
     if(c.type==='color')return hex(v)===hex(w);
     const a=asNum(v),b=asNum(w);return typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<1e-9:String(v)===String(w);}

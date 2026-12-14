@@ -379,3 +379,13 @@ font and vanishes. `backdrop=<colour>` draws a rounded panel behind a control th
 picture; it is part of the control's own drawing, not padding on its node, so the box the player
 positions its live control over stays the box TeX drew.
 
+## 36. A value that switches as its change starts
+
+`discrete` values switch when their change has finished, which suits a caption that should
+change once a picture has moved. Some figures animate a change themselves: a chart that
+morphs from one set of coordinates to another, or a mode that cross-fades. For those, waiting
+until the step's other values have moved (or giving the key a tiny duration so it finishes
+first) delays the figure's own animation. The type `switch` is the same as `discrete` except
+that it takes the new value as soon as the change starts. It is not eased, and a control or a
+carried figure treats it as `discrete`. The step's duration still applies to its other keys.
+

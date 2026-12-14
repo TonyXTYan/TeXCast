@@ -16,6 +16,8 @@
      log     a positive number; moves evenly in its logarithm (distances, scales)
      color   six hex digits, RRGGBB; moves in the OKLab colour space
      discrete anything else (text, flags): switches when the change has finished
+     switch   the same, but switches as soon as the change starts: for a value whose change the
+              figure animates itself (a chart that morphs to another), or that should be seen at once
    Easings: linear, ease-in, ease-out, ease-in-out (default; cubic). */
 (function (root) {
   'use strict';
@@ -67,6 +69,7 @@
         return labToHex(x.map((v, i) => v + (y[i] - v) * u));
       }
       case 'discrete': return u < 1 ? a : b;
+      case 'switch': return u > 0 ? b : a;
       default: throw new Error('TeXCast tween: unknown type "' + type + '"');
     }
   }
@@ -92,7 +95,7 @@
       if (k) {
         const d = k.duration == null ? DEFAULT_DURATION : +k.duration, Ds = (D && D[s + 1]) || d;
         const local = d > 0 ? Math.min(1, f * Ds / d) : 1;
-        return show(type, interp(type, v, k.value, type === 'discrete' ? local : ease(k.ease, local)));
+        return show(type, interp(type, v, k.value, type === 'discrete' || type === 'switch' ? local : ease(k.ease, local)));
       }
     }
     return show(type, v);
