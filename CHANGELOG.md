@@ -27,7 +27,8 @@ New features only; existing documents build and look the same.
   `labels=`) into the slide, bound to one parameter of a component. In HTML it sets the value
   live and the next step glides it back; PDFs show each step's value. Every slide with controls
   has an explore panel (E, or Explore on touch screens) listing them all, with `panel` ones
-  only there. The manifest gains `"control"` records and slides `data-controls`. Decision 35.
+  only there. `label above` and `backdrop=` place a label over the control and a panel behind
+  it. The manifest gains `"control"` records and slides `data-controls`. Decision 35.
 - `examples/backdrop` has a carried backdrop and a zoom transition.
 - `examples/tween` has a slide with controls.
 - Fixed: on a slide with build steps and two or more components (or moving objects,

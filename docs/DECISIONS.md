@@ -375,5 +375,7 @@ slider reached with Tab keeps the arrow keys while it has focus; after a drag it
 focus, and Page Up and Page Down always step the deck, so a presentation clicker keeps working
 after someone has touched a slider. The label is a node in the control's own little picture,
 because the control is built inside the slide's picture, where loose text is set in TikZ's null
-font and vanishes.
+font and vanishes. `backdrop=<colour>` draws a rounded panel behind a control that sits over a busy
+picture; it is part of the control's own drawing, not padding on its node, so the box the player
+positions its live control over stays the box TeX drew.
 

@@ -346,6 +346,8 @@
 %                      (default the values)
 %   label={<TeX>}      drawn to the left of the control
 %   label above        draw the label above it instead, flush left
+%   backdrop=<colour>  a rounded panel of this colour behind it (and a label above it),
+%                      for a control over a busy picture
 %   text={<words>}     its name in the explore panel and for screen readers (default the
 %                      parameter's name)
 %   digits=<n>         show the slider's value with n decimals, right of it
@@ -367,6 +369,7 @@
   unit/.store in=\texcast@q@unit, readout/.store in=\texcast@q@readout, color/.store in=\texcast@q@color,
   width/.store in=\texcast@q@w, height/.store in=\texcast@q@h,
   panel/.code={\def\texcast@q@panel{1}}, label above/.code={\def\texcast@q@lpos{1}},
+  backdrop/.store in=\texcast@q@back,
   from/.code={\def\texcast@q@from{#1}\edef\texcast@m@put{\unexpanded\expandafter{\texcast@m@put},from=#1}},
   until/.code={\def\texcast@q@until{#1}\edef\texcast@m@put{\unexpanded\expandafter{\texcast@m@put},until=#1}},
   .unknown/.code={\texcast@passputkey{#1}}}
@@ -380,7 +383,7 @@
   \convertcolorspec{\texcast@cmodel}{\texcast@cspec}{HTML}\texcast@chex}
 \NewDocumentCommand\tcControl{O{} m m}{\begingroup
   \def\texcast@q@min{}\def\texcast@q@max{}\def\texcast@q@by{}\def\texcast@q@scale{}%
-  \def\texcast@q@choices{}\def\texcast@q@labels{}\def\texcast@q@texts{}\def\texcast@q@label{}\def\texcast@q@lpos{}\def\texcast@q@text{#3}%
+  \def\texcast@q@choices{}\def\texcast@q@labels{}\def\texcast@q@texts{}\def\texcast@q@label{}\def\texcast@q@lpos{}\def\texcast@q@back{}\def\texcast@q@text{#3}%
   \def\texcast@q@digits{}\def\texcast@q@unit{}\def\texcast@q@readout{}\def\texcast@q@color{tcInk}%
   \def\texcast@q@w{}\def\texcast@q@h{5}\def\texcast@q@panel{}\def\texcast@q@from{}\def\texcast@q@until{}%
   \def\texcast@m@put{}%
@@ -464,6 +467,12 @@
       \else\def\texcast@tmpa{anchor=south west}\pgfmathsetmacro\texcast@tmpb{\texcast@q@h+1.2}\edef\texcast@tmpb{0,\texcast@tmpb}\fi
       \edef\texcast@q@body{\unexpanded\expandafter{\texcast@q@body}%
         \noexpand\node[\texcast@tmpa,text=tcInk,font=\noexpand\tcBodyFont,inner sep=0pt]at(\texcast@tmpb){\unexpanded\expandafter{\texcast@q@label}};}\fi
+    % a backdrop: a rounded panel behind the control (and a label above it), so it reads over a busy picture
+    \ifx\texcast@q@back\@empty\else
+      \def\texcast@tmpc{2.2}\ifx\texcast@q@lpos\@empty\else\ifx\texcast@q@label\@empty\else\def\texcast@tmpc{6.6}\fi\fi
+      \pgfmathsetmacro\texcast@tmpc{\texcast@q@h+\texcast@tmpc}\pgfmathsetmacro\texcast@tmpd{\texcast@q@w+2.2}%
+      \edef\texcast@q@body{\noexpand\fill[\texcast@q@back,fill opacity=.82,rounded corners=1.4mm](-2.2,-2.2)rectangle(\texcast@tmpd,\texcast@tmpc);%
+        \unexpanded\expandafter{\texcast@q@body}}\fi
     \setbox\texcast@ctlbox=\hbox to \texcast@q@w mm{\vrule width 0pt height \texcast@q@h mm depth 0pt
       \ifx\texcast@q@body\@empty\else\rlap{\pgfinterruptpicture\begin{tikzpicture}[overlay,x=1mm,y=1mm]\texcast@q@body\end{tikzpicture}\endpgfinterruptpicture}\fi\hfil}%
     \edef\texcast@tmpa{\noexpand\tcPut[\unexpanded\expandafter{\texcast@m@put},id=\texcast@q@id]}%
