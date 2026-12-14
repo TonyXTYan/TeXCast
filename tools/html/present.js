@@ -177,32 +177,38 @@
   }
   function markGrid() { grid.querySelectorAll('.tile').forEach(t => t.classList.toggle('sel', +t.dataset.i === gridSel));
     const s = grid.querySelector('.tile.sel'); if (s) s.scrollIntoView({block: 'nearest'}); }
-  // the grid zooms out of the slide on screen and back into the slide chosen: that slide's tile
-  // flies between its place in the grid and the slide's place, while the rest fades
+  // the grid zooms out of the slide on screen and back into the slide chosen: the live slide itself
+  // shrinks into its tile (and grows back out of the chosen one), lifted above the grid, while the
+  // grid fades in and its tiles settle around it; the slide and the tile's picture cross over in the
+  // last (opening) or first (closing) 30 %. Transforms and opacity only; nothing is left behind.
   const moves = () => !staticMode && !matchMedia('(prefers-reduced-motion: reduce)').matches && !!Element.prototype.animate;
-  const ZOOM = {duration: 420, easing: 'cubic-bezier(.3,0,.15,1)', fill: 'both'};
+  const EASE = 'cubic-bezier(.2,.7,.2,1)', GRID_MS = 360;
   let gridAnims = [], closing = false;
-  function gridStop() { gridAnims.forEach(a => { try { a.cancel(); } catch (e) {} }); gridAnims = []; }
-  // the transform that puts box r over the slide's box
-  function overSlide(r) { const q = S[D.pos.slide].getBoundingClientRect();
-    return `translate(${q.left - r.left}px,${q.top - r.top}px) scale(${q.width / Math.max(1, r.width)},${q.height / Math.max(1, r.height)})`; }
+  function gridStop() { gridAnims.forEach(a => { try { a.cancel(); } catch (e) {} }); gridAnims = []; body.classList.remove('tc-gzoom'); }
   function gridZoom(i, out, done) {
     gridStop();
-    const t = grid.querySelector(`.tile[data-i="${i}"]`), p = t && t.querySelector('.tc-pic');
-    if (!p || !moves()) { if (done) done(); return; }
-    const far = overSlide(p.getBoundingClientRect()), o = Object.assign({}, ZOOM, {duration: out ? 380 : 420});
-    p.style.transformOrigin = '0 0'; t.classList.add('fly');
-    const kf = [{transform: far}, {transform: 'none'}], fade = [{opacity: 0}, {opacity: 1}];
-    gridAnims.push(p.animate(out ? kf.slice().reverse() : kf, o));
-    gridAnims.push(grid.animate(out ? [{backgroundColor: '#111e'}, {backgroundColor: '#1110'}] : [{backgroundColor: '#1110'}, {backgroundColor: '#111e'}], o));
-    grid.querySelectorAll('.tile:not(.fly)>.lb,.tile:not(.fly)>.tc-pic,.gsep,.tile.fly>.lb,.x').forEach(e =>
-      gridAnims.push(e.animate(out ? fade.slice().reverse() : fade, Object.assign({}, o, {duration: o.duration * .8, delay: out ? 0 : o.duration * .2}))));
-    gridAnims[0].onfinish = () => { t.classList.remove('fly'); if (done) done(); };
+    if (!moves()) { if (done) done(); return; }
+    const opening = !out, sl = S[D.pos.slide], t = grid.querySelector(`.tile[data-i="${i}"]`), pic = t && t.querySelector('.tc-pic'), tl = grid.querySelector('.tiles');
+    const o = {duration: GRID_MS, easing: EASE}, full = sl && sl.getBoundingClientRect(), pr = pic && pic.getBoundingClientRect();
+    const inView = pr && pr.width && pr.bottom > 0 && pr.top < innerHeight && pr.right > 0 && pr.left < innerWidth && full && full.width;
+    gridAnims.push(grid.animate([{opacity: opening ? 0 : 1}, {opacity: opening ? 1 : 0}], o));
+    if (tl && pr) { const tr = tl.getBoundingClientRect(), org = `${pr.left + pr.width / 2 - tr.left}px ${pr.top + pr.height / 2 - tr.top}px`;
+      const kf = [{transformOrigin: org, transform: 'scale(.94)'}, {transformOrigin: org, transform: 'none'}];
+      gridAnims.push(tl.animate(opening ? kf : kf.slice().reverse(), o)); }
+    if (inView) {
+      body.classList.add('tc-gzoom');
+      const T = r => `translate(${r.left - full.left}px,${r.top - full.top}px) scale(${r.width / full.width})`;
+      const kf = [{transformOrigin: '0 0', transform: T(full)}, {transformOrigin: '0 0', transform: T(pr)}];
+      gridAnims.push(sl.animate(opening ? kf : kf.slice().reverse(), o));
+      gridAnims.push(sl.animate(opening ? [{opacity: 1}, {opacity: 1, offset: .7}, {opacity: 0}] : [{opacity: 0}, {opacity: 1, offset: .3}, {opacity: 1}], GRID_MS));
+      gridAnims.push(pic.animate(opening ? [{opacity: 0}, {opacity: 0, offset: .7}, {opacity: 1}] : [{opacity: 1}, {opacity: 0, offset: .3}, {opacity: 0}], GRID_MS));
+    }
+    gridAnims[0].onfinish = () => { gridStop(); if (done) done(); };
   }
   function openGrid(on, to) {
     if (closing) return;
     if (on) { if (!grid.firstChild) buildGrid(); gridSel = D.pos.slide; grid.classList.add('show'); fitGrid(); markGrid();
-      gridZoom(gridSel, false, gridStop); return; }
+      gridZoom(gridSel, false); return; }
     if (!grid.classList.contains('show')) return;
     if (to != null) go(to, 1);
     const i = to != null ? to : D.pos.slide;
@@ -228,14 +234,39 @@
     strip.innerHTML = S.map((s, i) => `${i && backup(i) && !backup(i - 1) ? '<div class="fsep"><span>Backup</span></div>' : ''}` +
       `<button class="ft" data-i="${i}" tabindex="-1">${thumb(i)}<span class="lb">${esc(LBL[i])}</span></button>`).join('');
   }
-  function openStrip(on) { if (on && !strip.firstChild) buildStrip(); body.classList.toggle('tc-strip', on); if (on) markStrip(true); }
+  // S glides: the strip slides up from the bottom (down on close) while the slide moves and shrinks
+  // into its new place above it (a transform only, so nothing is laid out again each frame)
+  const STRIP_MS = 280;
+  let stripAnim = null;
+  function openStrip(on) {
+    const was = body.classList.contains('tc-strip');
+    if (on && !strip.firstChild) buildStrip();
+    const sl = was !== !!on && moves() ? S[D.pos.slide] : null, r0 = sl && sl.getBoundingClientRect();
+    if (stripAnim) { stripAnim.cancel(); stripAnim = null; }
+    body.classList.toggle('tc-strip', !!on);
+    body.classList.toggle('tc-stripout', !!sl && !on);   // keeps the strip on screen while it slides away
+    if (sl) {
+      const r1 = sl.getBoundingClientRect(), k = r1.width ? r0.width / r1.width : 1;
+      if (Math.abs(k - 1) > 0.002 || Math.abs(r0.top - r1.top) > 0.5)
+        sl.animate([{transformOrigin: '0 0', transform: `translate(${r0.left - r1.left}px,${r0.top - r1.top}px) scale(${k})`},
+          {transformOrigin: '0 0', transform: 'none'}], {duration: STRIP_MS, easing: EASE});
+      const a = stripAnim = strip.animate(on ? [{transform: 'translateY(100%)'}, {transform: 'none'}] : [{transform: 'none'}, {transform: 'translateY(100%)'}],
+        {duration: STRIP_MS, easing: EASE, fill: on ? 'none' : 'forwards'});
+      a.finished.then(() => { if (stripAnim === a) stripAnim = null; if (!on) { body.classList.remove('tc-stripout'); a.cancel(); } }, () => {});
+    }
+    if (on) markStrip(true);
+  }
   function markStrip(jump) {
     if (!body.classList.contains('tc-strip')) return;
     const p = D.pos;
     strip.querySelectorAll('.ft').forEach(f => { const c = +f.dataset.i === p.slide; f.classList.toggle('cur', c);
       f.querySelector('.lb').textContent = LBL[+f.dataset.i] + (c ? ` · ${p.step}/${D.steps(p.slide)}` : ''); });
-    const c = strip.querySelector('.ft.cur'); if (c) c.scrollIntoView({inline: 'center', block: 'nearest', behavior: jump ? 'auto' : 'smooth'});
+    const c = strip.querySelector('.ft.cur'); if (!c) return;
+    const left = c.offsetLeft - (strip.clientWidth - c.offsetWidth) / 2;   // the current slide to the middle, the page itself never scrolls
+    if (Math.abs(strip.scrollLeft - left) > 2) strip.scrollTo({left, behavior: jump || !moves() ? 'auto' : 'smooth'});
   }
+  // a mouse wheel scrolls the strip sideways
+  strip.addEventListener('wheel', ev => { if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { strip.scrollLeft += ev.deltaY; ev.preventDefault(); } }, {passive: false});
   strip.addEventListener('click', ev => { const f = ev.target.closest('.ft'); if (!f) return; const i = +f.dataset.i; go(i, ev.shiftKey ? D.steps(i) : 1); });
 
   // ---- speaker notes here (N) and the presenter window (P)

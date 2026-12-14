@@ -19,6 +19,9 @@ New features only; existing documents build and look the same.
 - Presenting add-on: the overview zooms out of the slide and into the one chosen; the filmstrip
   shows its thumbnails again (its label update had been overwriting them), and thumbnails are no
   longer lazy-loaded. Decision 33.
+- Presenting add-on: the filmstrip slides up and the slide shrinks into place above it; the
+  overview's zoom flies the live slide itself into its tile; a mouse wheel scrolls the filmstrip.
+  Decision 34.
 - `examples/backdrop` has a carried backdrop and a zoom transition.
 - Fixed: on a slide with build steps and two or more components (or moving objects,
   morphs or embeds), every page after the first used the last one's id, so the PDF showed

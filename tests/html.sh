@@ -102,7 +102,7 @@ if has "$Bm" '"carrytime":1.5' && [ "$(grep -c '"behind":true' "$Bm")" = 2 ]; th
   ok "carry time reaches the manifest"; else bad "carry time reaches the manifest"; fi
 if has "$B" 'function handoff' && has "$B" 'tc-tilt' && ! has "$B" 'loading="lazy"'; then
   ok "the player carries components and offers tilt"; else bad "the player carries components and offers tilt"; fi
-if has "$P" 'function gridZoom' && has "$P" "querySelector('.lb')" && ! has "$P" 'loading="lazy"'; then ok "overview zooms, thumbnails load at once"; else bad "overview zooms, thumbnails load at once"; fi
+if has "$P" 'function gridZoom' && has "$P" 'tc-stripout' && has "$P" "querySelector('.lb')" && ! has "$P" 'loading="lazy"'; then ok "overview zooms, thumbnails load at once"; else bad "overview zooms, thumbnails load at once"; fi
 # morphs: versions are layers in HTML, and the slides PDF is the same as without morph=
 m=examples/morph/morph.tex
 sh "$root/tools/texcast" -H -o "$tmp/M" "$root/$m" >"$tmp/log-M.txt" 2>&1 || { cat "$tmp/log-M.txt"; exit 1; }

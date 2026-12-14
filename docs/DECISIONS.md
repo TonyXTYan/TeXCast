@@ -340,3 +340,15 @@ slide's name into the first span it found, which was the picture. Labels now car
 class (`lb`), and the overview's fade uses it too, so the tile that flies is never faded.
 Thumbnails are also no longer lazy-loaded: they are data URLs already in the page, and lazy
 images in a horizontally scrolled strip may not load in every browser.
+
+## 34. The filmstrip glides; the overview flies the live slide
+
+The filmstrip (S) slides up from the bottom while the slide moves and shrinks into its place
+above it, and slides away again on close. The overview's zoom
+now flies the slide itself, still running, into its tile (lifted above the grid), with the
+other tiles settling from 94 % around it; the slide and the tile's picture cross over in the
+last 30 % (the first 30 % on the way back). Moving the slide, not a picture of it, keeps live
+components moving during the zoom, and it is a transform and opacity only, so nothing is laid
+out again each frame. The current filmstrip frame is brought to the middle by scrolling the
+strip alone, so the page never scrolls; a mouse wheel scrolls the strip sideways. Both are off
+with animations off (A) or reduced motion.
