@@ -1,0 +1,47 @@
+% thesis-kaobook.tex: TeXCast compatibility test for kaobook (KOMA scrbook with wide
+% margins, margin figures and full-width figures). Made-up content. kaobook is on CTAN but
+% not in Ubuntu's TeX Live; CI fetches it (see .github/workflows/compat.yml).
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE). Run: sh tests/compat/run.sh
+\documentclass[a4paper,fontsize=10pt,twoside=true,secnumdepth=2]{kaobook}
+\usepackage{amsmath}
+\usepackage{kaorefs}
+\usepackage[slides-dir=../figures]{texcast}
+\input{../figures/setup}
+\begin{document}
+\frontmatter
+\tableofcontents
+\mainmatter
+\chapter{Introduction}
+This is a made-up test chapter. It checks that TeXCast figures build inside kaobook, in the
+text column, in the margin and across text and margin.%
+\sidenote{A sidenote, as kaobook likes them.}
+Figure~\ref{fig:wave} is an animated figure in the text column, shown in its final state.
+\begin{equation}
+  E = \hbar\omega, \qquad \langle \hat{n}\rangle = \frac{1}{e^{\hbar\omega/k_BT}-1}.
+  \label{eq:one}
+\end{equation}
+
+\begin{figure}
+  \tcSlide{fig-wave}
+  \caption{An animated figure in its final state (made-up data).}
+  \label{fig:wave}
+\end{figure}
+
+\begin{marginfigure}
+  \tcSlide{fig-wave}
+  \caption{The same figure in the margin.}
+  \label{fig:margin}
+\end{marginfigure}
+
+\section{A section}
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
+labore et dolore magna aliqua. See equation~\eqref{eq:one} and Figure~\ref{fig:margin}.
+
+\chapter{Results}
+\begin{figure*}
+  \tcSlide{fig-component}
+  \caption{A slide across the text and the margin, with a component drawn by a script.}
+  \label{fig:component}
+\end{figure*}
+More made-up text so the float has company.
+\end{document}

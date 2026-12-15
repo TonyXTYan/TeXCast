@@ -43,9 +43,10 @@ doc() { # file
   if ! kpsewhich "$cls.cls" >/dev/null 2>&1; then row "$base" "$cls" - - "missing class" - ""; return; fi
   for eng in pdflatex lualatex; do
     o="$out/$base-$eng"; rm -rf "$o"
+    t0=$(date +%s)
     if sh "$root/tools/texcast" -m print -e "$eng" -o "$o" "$f" >"$o.txt" 2>&1; then
       p=$(pdfinfo "$o/$base.pdf" | awk '/^Pages:/{print $2}')
-      row "$base" "$cls" "$eng" print ok "$p" "$(notes "$o/aux/$base/$base.log")"
+      row "$base" "$cls" "$eng" print ok "$p" "$(($(date +%s)-t0)) s $(notes "$o/aux/$base/$base.log")"
       [ "$eng" = pdflatex ] && png "$o/$base.pdf" "$base-$eng"
     else
       err=$(grep -m1 -A2 '^!' "$o/aux/$base/out.txt" 2>/dev/null | tr '\n|' '  ' | cut -c1-160)
