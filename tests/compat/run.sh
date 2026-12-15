@@ -15,15 +15,16 @@ row() { printf '| %s | %s | %s | %s | %s | %s | %s |\n' "$@" >>"$res"; }
 classof() { sed -n 's/^\\documentclass\(\[[^]]*\]\)\{0,1\}{\([^}]*\)}.*/\2/p;/^\\documentclass\[/,/]{/s/.*]{\([^}]*\)}.*/\1/p' "$1" | head -1; }
 png() { # pdf label
   [ "${TEXCAST_COMPAT_PNG:-}" = 1 ] || return 0
-  d=$(mktemp -d); pdftoppm -r "${3:-45}" -png "$1" "$d/p" 2>/dev/null
-  for f in "$d"/p*.png; do [ -f "$f" ] || continue
-    echo "=====PNG $2 $(basename "$f")"; base64 -w0 "$f"; echo; echo "=====END"; done; rm -rf "$d"; }
+  _t=$(mktemp -d); pdftoppm -r "${3:-45}" -png "$1" "$_t/p" 2>/dev/null
+  for _f in "$_t"/p*.png; do [ -f "$_f" ] || continue
+    echo "=====PNG $2 $(basename "$_f")"; base64 -w0 "$_f"; echo; echo "=====END"; done; rm -rf "$_t"; }
 notes() { # log -> short notes
   l=$1; n=""
   c=$(grep -c '^TeXCast fit:' "$l" 2>/dev/null); [ "${c:-0}" -gt 0 ] && n="$n fit=$c"
   c=$(grep -c '^TeXCast component:' "$l" 2>/dev/null); [ "${c:-0}" -gt 0 ] && n="$n no-still=$c"
   c=$(grep -c '^Overfull' "$l" 2>/dev/null); [ "${c:-0}" -gt 0 ] && n="$n overfull=$c"
   c=$(grep -c 'Font shape .* undefined\|Font shape .* not available' "$l" 2>/dev/null); [ "${c:-0}" -gt 0 ] && n="$n font-subst=$c"
+  c=$(grep -c 'Option clash' "$l" 2>/dev/null); [ "${c:-0}" -gt 0 ] && n="$n option-clash=$c"
   c=$(grep -c 'There were undefined references' "$l" 2>/dev/null); [ "${c:-0}" -gt 0 ] && n="$n undef-refs"
   c=$(grep -c 'Package texcast Warning\|Package texcast Info' "$l" 2>/dev/null); [ "${c:-0}" -gt 0 ] && n="$n texcast-msgs=$c"
   echo "${n# }"; }
@@ -39,7 +40,8 @@ doc() { # file
     else
       err=$(grep -m1 -A2 '^!' "$o/aux/$base/out.txt" 2>/dev/null | tr '\n|' '  ' | cut -c1-160)
       row "$base" "$cls" "$eng" print FAILED - "$err"
-      echo "----- $base $eng"; sed -n '/^!/,+8p' "$o/aux/$base/out.txt" 2>/dev/null | head -30
+      echo "----- $base $eng"; tail -15 "$o.txt"; sed -n '/^!/,+8p' "$o/aux/$base/out.txt" 2>/dev/null | head -30
+      tail -25 "$o/aux/$base/out.txt" 2>/dev/null
     fi
   done
   # what the slides and HTML modes do with a class that is not beamer
@@ -48,6 +50,7 @@ doc() { # file
   h=no; [ -f "$o/$base.html" ] && h=yes
   w=$(grep -h "needs the beamer class" "$o/aux/$base/$base.log" 2>/dev/null | head -1 | sed 's/.*Mode/Mode/' | cut -c1-80)
   row "$base" "$cls" lualatex "slides -H" "exit $st, html=$h" - "$w"
+  [ "$st" = 0 ] || { echo "----- $base slides -H"; tail -15 "$o.txt"; }
 }
 for f in "$root"/tests/compat/revtex/*.tex "$root"/tests/compat/thesis/*.tex "$root"/tests/compat/optica/*.tex; do
   [ -f "$f" ] && doc "$f"

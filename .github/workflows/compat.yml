@@ -19,7 +19,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin \
-            python3-pypdf texlive-publishers texlive-science
+            python3-pypdf texlive-publishers texlive-science texlive-fonts-extra
       - name: Fetch Optica's universal template (not in TeX Live; not stored in this repository)
         run: |
           mkdir -p "$RUNNER_TEMP/optica"
@@ -36,8 +36,8 @@ jobs:
             p=$(kpsewhich "$f") && echo "$f: $p $(grep -m1 -h 'Provides\(Class\|Package\)\|fileversion\|filedate' "$p" | tr -s ' ' | cut -c1-120)" || echo "$f: missing"
           done
           if [ -n "${TEXCAST_OPTICA:-}" ]; then
-            for f in $(find "$TEXCAST_OPTICA" -name '*.cls' -o -name '*.sty'); do echo "== $f"; head -40 "$f"; done
-            for f in $(find "$TEXCAST_OPTICA" -name '*.tex'); do echo "== $f"; grep -n 'documentclass\|usepackage\|journal' "$f" | head -30; done
+            grep -n 'RequirePackage\|newcommand\|DeclareOption' "$TEXCAST_OPTICA/optica-article.cls" | cut -c1-140
+            sed -n '1,24p;/begin{document}/,/end{abstract}/p' "$TEXCAST_OPTICA/Optica-template.tex" | cut -c1-140
           fi
       - name: Build the test documents
         run: TEXINPUTS="${TEXCAST_OPTICA:+$TEXCAST_OPTICA//:}" TEXCAST_COMPAT_PNG=1 sh tests/compat/run.sh build/compat
