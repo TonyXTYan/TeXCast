@@ -28,6 +28,16 @@ notes() { # log -> short notes
   c=$(grep -c 'There were undefined references' "$l" 2>/dev/null); [ "${c:-0}" -gt 0 ] && n="$n undef-refs"
   c=$(grep -c 'Package texcast Warning\|Package texcast Info' "$l" 2>/dev/null); [ "${c:-0}" -gt 0 ] && n="$n texcast-msgs=$c"
   echo "${n# }"; }
+control() { # file engine base class: the same document without TeXCast, to tell its faults from the class's
+  _c="$(dirname "$1")/control-$3.tex"
+  sed -e '/texcast}/d' -e '/figures\/setup/d' -e 's/\\tcSlide{[^}]*}/\\fbox{figure}/' "$1" >"$_c"
+  _o="$out/control-$3-$2"; mkdir -p "$_o"
+  if ( cd "$(dirname "$1")" && latexmk -"$2" -interaction=nonstopmode -halt-on-error -outdir="$_o" "control-$3.tex" >"$_o.txt" 2>&1 ); then
+    row "$3 (no TeXCast)" "$4" "$2" print ok - "control: fails only with TeXCast"
+  else
+    row "$3 (no TeXCast)" "$4" "$2" print FAILED - "control: $(grep -m1 '^!' "$_o.txt" | tr '|' ' ' | cut -c1-120)"
+  fi
+  rm -f "$_c"; }
 doc() { # file
   f=$1; base=$(basename "$f" .tex); cls=$(classof "$f")
   if ! kpsewhich "$cls.cls" >/dev/null 2>&1; then row "$base" "$cls" - - "missing class" - ""; return; fi
@@ -42,13 +52,14 @@ doc() { # file
       row "$base" "$cls" "$eng" print FAILED - "$err"
       echo "----- $base $eng"; tail -15 "$o.txt"; sed -n '/^!/,+8p' "$o/aux/$base/out.txt" 2>/dev/null | head -30
       tail -25 "$o/aux/$base/out.txt" 2>/dev/null
+      control "$f" "$eng" "$base" "$cls"
     fi
   done
   # what the slides and HTML modes do with a class that is not beamer
   o="$out/$base-slides"; rm -rf "$o"
   sh "$root/tools/texcast" -m slides -H -o "$o" "$f" >"$o.txt" 2>&1; st=$?
   h=no; [ -f "$o/$base.html" ] && h=yes
-  w=$(grep -h "needs the beamer class" "$o/aux/$base/$base.log" 2>/dev/null | head -1 | sed 's/.*Mode/Mode/' | cut -c1-80)
+  w=$(grep -c '^note' "$o.txt"); w="notes printed: $w"
   row "$base" "$cls" lualatex "slides -H" "exit $st, html=$h" - "$w"
   [ "$st" = 0 ] || { echo "----- $base slides -H"; tail -15 "$o.txt"; }
 }

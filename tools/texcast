@@ -34,9 +34,19 @@ src=$1; dir=$(dirname -- "$src"); base=$(basename -- "$src" .tex)
 mkdir -p "$out"; out=$(CDPATH= cd -- "$out" && pwd)
 TEXINPUTS="$here/../tex//:${TEXINPUTS:-}"; export TEXINPUTS
 max_print_line=10000; export max_print_line   # keep each "TeXCast fit:" line whole in the log
-if grep -q '\\documentclass[^{]*{beamer}' "$src"; then beamer=1; else beamer=; fi
+# beamer or not: the \documentclass line may run over several lines (options on their own lines)
+if sed -n '/^[^%]*\\documentclass/,/}/p' "$src" | tr -d '\n ' | grep -q '\\documentclass\(\[[^]]*\]\)\{0,1\}{beamer}'
+then beamer=1; else beamer=; fi
 [ -n "$mode" ] || { [ -n "$beamer" ] && mode=slides || mode=print; }
 case $mode in all) modes="slides handout";; slides|handout|print) modes=$mode;; *) usage >&2; exit 2;; esac
+# slides, handouts and the HTML player are made from beamer pages; any other class (an article,
+# REVTeX, a thesis) has one output, print, where every figure shows its final state
+if [ -z "$beamer" ]; then
+  [ "$modes" = print ] || echo "note    $base is not a beamer document, so it builds in print mode only (slides and handouts need beamer)"
+  modes=print
+  [ -n "$html" ] && printf '%s\n' "note    no HTML for $base: the HTML player is made from beamer slides. To see a figure animate, \\tcSlide its file in a beamer deck too (see tests/compat/deck)."
+  html= present= notes=
+fi
 stills="$out/aux/stills"
 latex() { # job pretex: one LaTeX build into $out/aux/<job>; extra latexmk options follow
   _j=$1; _p=$2; shift 2
