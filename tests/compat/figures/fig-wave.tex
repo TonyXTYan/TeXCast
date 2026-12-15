@@ -1,0 +1,27 @@
+% fig-wave.tex: an animated figure with no slide furniture (layout=plain), as a paper
+% would use it. Made-up content. Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+% Uses only long names (\tcPut, ..), so it works with or without the short option.
+% Steps: 1 axes; 2 the curve is drawn; 3 a trial curve shows on this step only; 4 the
+% marker moves to the peak (tween), the caption box morphs, the peak is highlighted.
+\begin{tcslide}[steps=4,layout=plain,name=fig-wave]{}
+  \tcPut[in=page,align=south west]{%
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \useasboundingbox (0,0) rectangle (160,90);
+      \draw[tcRule,line width=.4pt,->] (14,12) -- (150,12) node[below left,text=tcMuted] {\tcSmallFont time $t$};
+      \draw[tcRule,line width=.4pt,->] (14,12) -- (14,84) node[below left,text=tcMuted] {\tcSmallFont signal $s(t)$};
+      \draw[tc from=2,tcSignal,line width=1.2pt,domain=0:130,samples=120,smooth]
+        plot ({14+\x},{12+30+28*exp(-((\x-60)/30)^2)*cos(8*\x)});
+      \draw[tc only=3,tcTrial,line width=.8pt,dash pattern=on 2pt off 1.5pt,domain=0:130,samples=80,smooth]
+        plot ({14+\x},{12+30+20*cos(6*\x)});
+      \node[tc from=4,anchor=south,text=tcSignalInk] at (74,73) {\tcSmallFont peak};
+    \end{tikzpicture}}
+  % a marker that glides to the peak on step 4 (in print: drawn where it ends)
+  \tcPut[in=page,align=south west,id=marker,at={4}{x=60,y=58}]{%
+    \tikz[x=1mm,y=1mm]\fill[tcSignal] (0,0) circle (2);}
+  % a caption box that changes shape on step 3 (morph)
+  \tcPut[morph=cap,in=page,align=north east,until=2]{%
+    \fcolorbox{tcRule}{tcPanel}{\tcSmallFont $s(t)=e^{-(t-t_0)^2/\tau^2}\cos\omega t$}}
+  \tcPut[morph=cap,in=page,align=south east,from=3]{%
+    \fcolorbox{tcRule}{tcPanel}{\parbox{38mm}{\tcSmallFont\raggedright A pulse:
+      envelope $\tau$ and carrier $\omega$, made-up numbers.}}}
+\end{tcslide}

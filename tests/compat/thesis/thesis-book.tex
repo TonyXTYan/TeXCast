@@ -1,0 +1,46 @@
+% thesis-book.tex: TeXCast compatibility test for the standard book class with packages a typical university template loads. Made-up content.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE). Run: sh tests/compat/run.sh
+\documentclass[12pt,a4paper,twoside,openright]{book}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=30mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{setspace}\onehalfspacing
+\usepackage{fancyhdr}\pagestyle{fancy}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage[slides-dir=../figures]{texcast}
+\input{../figures/setup}
+\begin{document}
+\frontmatter
+\tableofcontents
+\mainmatter
+\chapter{Introduction}
+This is a made-up test chapter. It checks that TeXCast figures build inside this thesis class.
+Figure~\ref{fig:wave} is an animated figure with no slide furniture, shown in its final state.
+Figure~\ref{fig:component} is a whole slide with a component drawn by a script.
+\begin{equation}
+  E = \hbar\omega, \qquad \langle \hat{n}\rangle = \frac{1}{e^{\hbar\omega/k_BT}-1}.
+  \label{eq:one}
+\end{equation}
+\section{A section}
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
+labore et dolore magna aliqua. See equation~\eqref{eq:one}.
+
+\begin{figure}
+  \centering
+  \tcSlide{fig-wave}
+  \caption{An animated figure in its final state (made-up data).}
+  \label{fig:wave}
+\end{figure}
+
+\chapter{Results}
+\begin{figure}
+  \centering
+  \tcSlide{fig-component}
+  \caption{A slide used as a figure, with a component drawn by a script.}
+  \label{fig:component}
+\end{figure}
+More made-up text so the float has company.
+\end{document}

@@ -1,0 +1,15 @@
+% fig-component.tex: an animated figure as a full slide (title, column, footer), with a
+% component drawn by a script and a label typeset by LaTeX. Made-up content.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+\begin{tcslide}[steps=3,name=fig-component,credit={Made-up example}]{A travelling wave}
+  \tcComponent[in=figure,align=center,script=../../../examples/tween/wave.js,width=88,height=50,
+    params={phase=0,amplitude=0.3,colour=2A78D6,label=Step 1},
+    types={colour=color,label=discrete},
+    at={2}{phase=180,amplitude=1},
+    at={3}{phase=540,colour=D55181,label=Step 3}]{wave}
+  \tcLabel[anchor=south,dy=1.5]{}{crest}{\tcSmallFont a crest}
+  \tcColumn{The wave obeys
+    \[ \frac{\partial^2 u}{\partial t^2} = c^2 \frac{\partial^2 u}{\partial x^2}. \]
+    \tcFrom{2}{Its amplitude grows on step~2,}
+    \tcFrom{3}{and its colour changes on step~3.}}
+\end{tcslide}
