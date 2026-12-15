@@ -6,6 +6,13 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- Compatibility tests with journal and thesis classes (`tests/compat/`, the Compatibility
+  workflow, `docs/COMPATIBILITY.md`): REVTeX 4.2 (PRL, PRA, PRX, preprint), Optica's template,
+  classicthesis, memoir, KOMA-Script, `book` and kaobook, with pdfLaTeX and LuaLaTeX.
+- `tools/texcast` on a class other than beamer builds print and says that slides, handouts and
+  HTML need beamer, instead of stopping at the HTML step; beamer is found when the
+  `\documentclass` options run over several lines. Decision 41.
+
 - Presenter window (`-P`): the current and next steps now show the deck live, in frames of its
   own (`?mirror`), so live figures, glides, morphs, transitions, control values and drags show
   there as in the room; the next step stands still. The player tells add-ons of control values

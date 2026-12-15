@@ -459,3 +459,18 @@ live figures never start. To let a window follow another, the player now tells a
 control values and resets (`texcast:param`) and of drags (`texcast:drag`), and
 `TeXCast.deck` gains `user(i)`, `setUser(i, values)` and `drag(id, drag)`.
 Decks are unchanged; only the presenter window looks different.
+
+## 41. Other classes build in print only, and the build script says so
+
+Slides, handouts and the HTML player are made from beamer pages: a frame per slide, a page per
+step. A paper or thesis in any other class (REVTeX, Optica's template, memoir, KOMA-Script,
+kaobook) has no steps, so TeXCast draws each figure in its final state and print is its only
+output. `tools/texcast -m slides`, `-m all` or `-H` on such a document used to build print
+anyway and then stop with an error from the HTML step about missing pages. It now prints a
+note saying that only print applies and how to see the figure animate (put its slide file in a
+beamer deck too), builds print, and exits as a print build would. The script also finds
+`{beamer}` when the `\documentclass` options run over several lines. How a paper's figures
+should animate, through a deck made from the paper or through the paper's own HTML (v0.4), is
+still open. The class tests that led to this are in `tests/compat/` and
+[COMPATIBILITY.md](COMPATIBILITY.md).
+

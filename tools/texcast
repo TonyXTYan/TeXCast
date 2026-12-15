@@ -44,7 +44,7 @@ case $mode in all) modes="slides handout";; slides|handout|print) modes=$mode;; 
 if [ -z "$beamer" ]; then
   [ "$modes" = print ] || echo "note    $base is not a beamer document, so it builds in print mode only (slides and handouts need beamer)"
   modes=print
-  [ -n "$html" ] && printf '%s\n' "note    no HTML for $base: the HTML player is made from beamer slides. To see a figure animate, \\tcSlide its file in a beamer deck too (see tests/compat/deck)."
+  [ -n "$html" ] && printf '%s\n' "note    no HTML for $base: the HTML player is made from beamer slides. To see a figure animate, \\tcSlide its file in a beamer deck too (see docs/COMPATIBILITY.md)."
   html= present= notes=
 fi
 stills="$out/aux/stills"

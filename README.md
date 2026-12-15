@@ -135,7 +135,11 @@ sh tests/examples.sh   # builds every example in every mode and checks the resul
 sh tests/html.sh       # the HTML player with and without the presenting add-on
 node tests/tween.test.js  # the tween maths shared by the player and the stills
 node tests/motion.test.js # the ?motion= setting
+sh tests/compat/run.sh    # TeXCast figures in REVTeX, Optica, thesis classes and kaobook
 ```
+
+Which journal and thesis classes TeXCast has been tried with, and what works, is in
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Collaborate
 
