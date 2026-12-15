@@ -4,7 +4,7 @@
 % Part of TeXCast. LPPL 1.3c or later (see LICENSE). Run: sh tests/compat/run.sh
 \documentclass[a4paper,fontsize=10pt,twoside=true,secnumdepth=2]{kaobook}
 \usepackage{amsmath}
-\usepackage{kaorefs}
+% kaorefs (with kaotheorems) stops with "\openbox" or "\thmname already defined" on TeX Live 2023, TeXCast or not
 \usepackage[slides-dir=../figures]{texcast}
 \input{../figures/setup}
 \begin{document}
