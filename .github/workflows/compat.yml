@@ -30,14 +30,18 @@ jobs:
           else
             echo "Optica template could not be downloaded"
           fi
-      - name: Fetch kaobook from CTAN (not in Ubuntu's TeX Live; LPPL 1.3c; not stored in this repository)
+      - name: Fetch kaobook (on CTAN, not in Ubuntu's TeX Live; LPPL 1.3c; not stored in this repository)
         run: |
-          if curl -fsSL -o "$RUNNER_TEMP/kaobook.zip" https://mirrors.ctan.org/macros/latex/contrib/kaobook.zip; then
-            unzip -o -q "$RUNNER_TEMP/kaobook.zip" -d "$RUNNER_TEMP"
-            echo "TEXCAST_KAOBOOK=$RUNNER_TEMP/kaobook" >>"$GITHUB_ENV"
-            ls "$RUNNER_TEMP/kaobook"; grep -h -m3 'Provides\|LPPL\|Public License' "$RUNNER_TEMP/kaobook/kaobook.cls"
+          # CTAN first; its upstream repository if the mirror redirect fails
+          if curl -fSL -o "$RUNNER_TEMP/kaobook.zip" https://mirrors.ctan.org/macros/latex/contrib/kaobook.zip \
+             && unzip -o -q "$RUNNER_TEMP/kaobook.zip" -d "$RUNNER_TEMP"; then echo "kaobook from CTAN"
           else
-            echo "kaobook could not be downloaded"
+            rm -rf "$RUNNER_TEMP/kaobook"
+            git clone -q --depth 1 https://github.com/fmarotta/kaobook "$RUNNER_TEMP/kaobook" && echo "kaobook from GitHub $(git -C "$RUNNER_TEMP/kaobook" rev-parse --short HEAD)"
+          fi
+          if [ -f "$RUNNER_TEMP/kaobook/kaobook.cls" ]; then
+            echo "TEXCAST_KAOBOOK=$RUNNER_TEMP/kaobook" >>"$GITHUB_ENV"
+            grep -h -m4 'ProvidesClass\|LPPL\|Public License' "$RUNNER_TEMP/kaobook/kaobook.cls"
           fi
       - name: Which classes are installed
         run: |
