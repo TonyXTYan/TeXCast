@@ -110,4 +110,13 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
-      - run: echo "Preview at ${{ steps.deployment.outputs.page_url }}${{ needs.compat.outputs.preview }}"
+      - name: Check that the preview loads
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}${{ needs.compat.outputs.preview }}
+        run: |
+          echo "Preview at $URL"
+          sleep 20
+          for p in "" figure-decks/revtex-prl-figures.html deck-lualatex/figures-deck.html revtex-prl/revtex-prl-pdflatex.pdf; do
+            code=$(curl -s -o /dev/null -w '%{http_code} %{size_download}' "$URL$p"); echo "$code $URL$p"
+          done
+          curl -fsS "$URL" | grep -q 'name="robots" content="noindex' && echo "index asks not to be indexed"
