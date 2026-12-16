@@ -21,6 +21,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `html/stills.js`: PDF stills of components
 - `html/present.js`, `html/present.css`: presenting add-on for the HTML player
 - `html/loop.js`: looping add-on for the HTML player (figures that play by themselves)
+- `pages/previews.sh`, `pages/previews_manifest.py`: the Pages site's branch previews, previews page and `previews.json`
 
 ## Tests
 

@@ -25,6 +25,9 @@ New features only; existing documents build and look the same.
 - Compatibility preview: the Compatibility workflow keeps the PDFs and HTML as an artifact,
   and on `claude/dev/<name>` branches puts them on the Pages site, unlisted, at `dev/<name>/`.
 
+- Pages site: every deploy, from `main` or a `claude/dev/*` branch, publishes the examples from
+  `main` and every current branch preview under `/dev/<name>/`, listed on `/dev/` and in
+  `/previews.json` (schema 1). A preview stays until its branch is deleted. Decision 45.
 - Presenter window (`-P`): the current and next steps now show the deck live, in frames of its
   own (`?mirror`), so live figures, glides, morphs, transitions, control values and drags show
   there as in the room; the next step stands still. The player tells add-ons of control values

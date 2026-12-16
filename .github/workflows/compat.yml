@@ -2,10 +2,9 @@ name: Compatibility
 # Builds TeXCast figures inside common journal and thesis classes (tests/compat/run.sh).
 # Informational: a class that breaks shows in the job summary; the job itself fails only
 # when the script cannot run. The PDFs and HTML are kept as the run's "compat-preview"
-# artifact. On a claude/dev/<name> branch they are also put on the Pages site, unlisted, at
-# /dev/<name>/ (a page that asks not to be indexed, linked from nowhere on the public site);
-# the rest of the site is rebuilt from main exactly as pages.yml does, so it stays the same.
-# The next deploy from main removes the preview again.
+# artifact. On a claude/dev/<name> branch the Pages workflow then publishes the site with every
+# current preview, this one at /dev/<name>/ (pages.yml, tools/pages/previews.sh); its pages ask
+# not to be indexed, and the preview stays until the branch is deleted.
 on:
   push:
     branches: ['compat/**', 'claude/dev/**']
@@ -73,61 +72,13 @@ jobs:
         with:
           name: compat-preview
           path: preview
-      - name: Site from main, with the preview under dev/ (claude/dev branches only)
-        id: site
-        if: startsWith(github.ref_name, 'claude/dev/')
-        run: |
-          git fetch -q --depth 1 origin main
-          git worktree add -q main-site FETCH_HEAD
-          cd main-site
-          # the same commands as .github/workflows/pages.yml on main
-          tools/texcast -m all -H -o site/demo examples/demo/demo.tex
-          tools/texcast -m all -H -o site/sample-deck examples/sample-deck/deck.tex
-          tools/texcast -m print -o site/sample-article examples/sample-article/article.tex
-          tools/texcast -m all -H -o site/media examples/media/media.tex
-          cp examples/media/live.html site/media/
-          tools/texcast -m all -H -o site/tween examples/tween/tween.tex
-          tools/texcast -m all -H -o site/morph examples/morph/morph.tex
-          rm -rf site/*/aux
-          cp docs/site-index.html site/index.html
-          name=${GITHUB_REF_NAME#claude/dev/}; name=$(printf '%s' "$name" | tr -c 'A-Za-z0-9._-' '-')
-          mkdir -p site/dev && cp -R ../preview "site/dev/$name"
-          echo "preview=dev/$name/" >>"$GITHUB_OUTPUT"
-      - if: steps.site.outcome == 'success'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: main-site/site
-  deploy:
+  pages:
+    # the site with every preview, this one included (pages.yml)
     needs: compat
-    if: needs.compat.outputs.preview != ''
-    runs-on: ubuntu-24.04
+    if: startsWith(github.ref_name, 'claude/dev/')
+    uses: ./.github/workflows/pages.yml
     permissions:
+      contents: read
       pages: write
       id-token: write
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}${{ needs.compat.outputs.preview }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
-      - name: Check that the preview loads
-        env:
-          URL: ${{ steps.deployment.outputs.page_url }}${{ needs.compat.outputs.preview }}
-        run: |
-          echo "Preview at $URL"
-          sleep 20
-          curl -fsS "$URL" -o index.html
-          # every page the listing links to must load
-          links=$(grep -o 'href="[^"#:]*"' index.html | sed 's/^href="//;s/"$//' | sort -u)
-          bad=0; n=0
-          for p in $links; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "$URL$p"); n=$((n+1))
-            [ "$code" = 200 ] || { echo "$code $URL$p"; bad=$((bad+1)); }
-          done
-          echo "$n linked pages checked, $bad not loading"
-          for p in $links; do case $p in */latexml/*.html) echo "$p embeds: $(curl -s "$URL$p" | grep -c 'class="texcast-figure"') live figures";; esac; done
-          grep -q 'name="robots" content="noindex' index.html && echo "index asks not to be indexed"
-          [ "$bad" = 0 ]
+      actions: read
