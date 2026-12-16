@@ -47,7 +47,7 @@ doc() { # file
     if sh "$root/tools/texcast" -m print -e "$eng" -o "$o" "$f" >"$o.txt" 2>&1; then
       p=$(pdfinfo "$o/$base.pdf" | awk '/^Pages:/{print $2}')
       row "$base" "$cls" "$eng" print ok "$p" "$(($(date +%s)-t0)) s $(notes "$o/aux/$base/$base.log")"
-      [ "$eng" = pdflatex ] && png "$o/$base.pdf" "$base-$eng"
+      [ "$eng" = pdflatex ] && png "$o/$base.pdf" "$base-$eng" "$([ "$base" = revtex-prl ] && echo 110 || echo 45)"
     else
       err=$(grep -m1 -A2 '^!' "$o/aux/$base/out.txt" 2>/dev/null | tr '\n|' '  ' | cut -c1-160)
       row "$base" "$cls" "$eng" print FAILED - "$err"
@@ -66,6 +66,19 @@ doc() { # file
 }
 for f in "$root"/tests/compat/revtex/*.tex "$root"/tests/compat/thesis/*.tex "$root"/tests/compat/optica/*.tex; do
   [ -f "$f" ] && doc "$f"
+done
+# a paper's figure deck (decision 43): -H on a paper builds its figures as a deck, with looping HTML
+for f in "$root/tests/compat/revtex/revtex-prl.tex" "$root/tests/compat/thesis/thesis-memoir.tex"; do
+  base=$(basename "$f" .tex); o="$out/figdeck-$base"; rm -rf "$o"
+  if sh "$root/tools/texcast" -H -o "$o" "$f" >"$o.txt" 2>&1 && [ -f "$o/$base-figures.html" ]; then
+    p=$(pdfinfo "$o/$base-figures.pdf" | awk '/^Pages:/{print $2}')
+    lp=no; grep -q 'texcast-loop' "$o/$base-figures.html" && lp=yes
+    row "$base" "$(classof "$f")" lualatex "-H (figure deck)" ok "$p" "looping=$lp $(grep -c '^\\tcSlide' "$o/aux/$base/$base.texcast-deck.tex") figures $(notes "$o/aux/$base-figures/$base-figures.log")"
+    [ "$base" = revtex-prl ] && png "$o/$base-figures.pdf" "figdeck-$base" 30
+  else
+    row "$base" "$(classof "$f")" lualatex "-H (figure deck)" FAILED - "$(tail -3 "$o.txt" | tr '\n|' '  ' | cut -c1-160)"
+    cat "$o.txt"; cat "$o/aux/$base/$base.texcast-deck.tex" 2>/dev/null; tail -30 "$o/aux/$base-figures/out.txt" 2>/dev/null
+  fi
 done
 # the same figures in a beamer deck: every mode, HTML with the presenting add-on, in-between pages
 d="$root/tests/compat/deck/figures-deck.tex"

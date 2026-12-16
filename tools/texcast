@@ -9,6 +9,11 @@ usage: texcast [options] FILE.tex
             filmstrip, presenter window, menu, touch, links (see tools/html/present.js)
   -N        also put the speaker notes (\tcNote) in the HTML (implies -P); leave this
             off for pages others will see
+  -L        loop: in the HTML, each slide's steps play over and over by themselves, with a
+            button (and the L key) to stop and start them (implies -H)
+            For a paper or thesis (any class but beamer), -H builds its figure deck: the
+            figures it took with \tcSlide, as a beamer deck, with looping HTML
+            (FILE-figures.html, FILE-figures.pdf)
   -o DIR    output folder (default: build/ beside FILE)
   -f NAMES  only these slides (comma list of slide names): a fast partial build
   -e ENGINE lualatex (default) | pdflatex
@@ -22,9 +27,9 @@ U
 }
 set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-mode= html= out= only= engine=lualatex strict= samples=0 present= notes=
-while getopts m:HPNo:f:e:ST:h o; do case $o in
-  m) mode=$OPTARG;; H) html=1;; P) html=1 present=1;; N) html=1 present=1 notes=1;; S) strict=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
+mode= html= out= only= engine=lualatex strict= samples=0 present= notes= loop=
+while getopts m:HPNLo:f:e:ST:h o; do case $o in
+  m) mode=$OPTARG;; H) html=1;; L) html=1 loop=1;; P) html=1 present=1;; N) html=1 present=1 notes=1;; S) strict=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
   T) samples=$OPTARG;;
   h) usage; exit 0;; *) usage >&2; exit 2;; esac; done
 shift $((OPTIND - 1))
@@ -44,15 +49,17 @@ case $mode in all) modes="slides handout";; slides|handout|print) modes=$mode;; 
 if [ -z "$beamer" ]; then
   [ "$modes" = print ] || echo "note    $base is not a beamer document, so it builds in print mode only (slides and handouts need beamer)"
   modes=print
-  [ -n "$html" ] && printf '%s\n' "note    no HTML for $base: the HTML player is made from beamer slides. To see a figure animate, \\tcSlide its file in a beamer deck too (see docs/COMPATIBILITY.md)."
+  figdeck=$html figpresent=$present
+  [ -n "$html" ] && echo "note    $base is not a beamer document: its HTML is made from its figure deck, the figures it takes with \\tcSlide as a beamer deck (see docs/COMPATIBILITY.md)"
   html= present= notes=
 fi
+texfile="$base.tex"
 stills="$out/aux/stills"
 latex() { # job pretex: one LaTeX build into $out/aux/<job>; extra latexmk options follow
   _j=$1; _p=$2; shift 2
   mkdir -p "$out/aux/$_j"
   ( cd "$dir" && latexmk -"$engine" -interaction=nonstopmode -halt-on-error -outdir="$out/aux/$_j" -jobname="$_j" \
-      -usepretex="\\def\\TeXCastComponentDir{$stills}$_p" "$@" "$base.tex" >"$out/aux/$_j/out.txt" 2>&1 )
+      -usepretex="\\def\\TeXCastComponentDir{$stills}$_p" "$@" "$texfile" >"$out/aux/$_j/out.txt" 2>&1 )
 }
 failed() { echo "FAILED  $1 (log: $out/aux/$1/$1.log)"; grep -A4 '^!' "$out/aux/$1/out.txt" | head -6 | sed 's/^/    /'; }
 # components: make their stills, then build again so the PDF shows them
@@ -93,9 +100,20 @@ one() { # mode
     [ -n "$present" ] && set -- "$@" --present
     [ -n "$present" ] && [ "$hjob" != "$job" ] && set -- "$@" --thumbs "$aux/$job.pdf"
     [ -n "$notes" ] && set -- "$@" --notes "$aux/$job.texcast-notes.jsonl"
+    [ -n "$loop" ] && set -- "$@" --loop
     python3 -I "$here/html/steps2html.py" "$@"
   fi
 }
 status=0
 for m in $modes; do one "$m" || status=1; done
+# a paper's figure deck (written by its print build): slides, then HTML where the figures loop
+if [ -n "${figdeck:-}" ] && [ "$status" = 0 ]; then
+  deck="$out/aux/$base/$base.texcast-deck.tex"
+  if [ -f "$deck" ] && grep -q '^\\tcSlide{' "$deck"; then
+    texfile=$deck base=$base-figures html=1 loop=1 present=$figpresent
+    one slides || status=1
+  else
+    echo "note    no figure deck for $base: it takes no figure with \\tcSlide"
+  fi
+fi
 exit $status

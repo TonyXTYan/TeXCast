@@ -30,11 +30,14 @@
 %   style  = <name>   loads texcast-style-<name>.tex (default: default)
 %   short  = true | false   also define short names (\Slide, \Put, \From, ..) when free
 %   slides-dir = <folder>   where \tcSlide{name} finds <name>.tex (default: slides)
+%   deck-preamble = <file>  for a paper or thesis: input in the figure deck that
+%            tools/texcast -H makes from it (the macros its figures need; see below)
 %
 \def\texcast@version{0.1.0}
 \def\texcast@mode{auto}
 \def\texcast@style{default}
 \def\texcast@slidesdir{slides}
+\def\texcast@deckpreamble{}
 \newif\iftexcast@short
 \DeclareKeys[texcast]{
   mode.store = \texcast@mode,
@@ -43,6 +46,7 @@
   short.if = texcast@short,
   short.usage = load,
   slides-dir.store = \texcast@slidesdir,
+  deck-preamble.store = \texcast@deckpreamble,
 }
 \ProcessKeyOptions[texcast]
 % A build script may set the mode from outside: latexmk -usepretex='\def\TeXCastMode{handout}'

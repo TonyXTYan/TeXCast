@@ -27,23 +27,41 @@ show their last still, and nothing is reported by the fit check. LaTeX's font-si
 
 ## What a paper or thesis gets
 
-In any class other than beamer, TeXCast has one output: print, with every figure in its final
-state. `tools/texcast -m slides`, `-m all` or `-H` on such a document now says so and builds
-print (decision 41). To see a figure animate, `\tcSlide` the same figure file in a beamer deck,
-as `tests/compat/deck/figures-deck.tex` does; HTML for whole papers is planned with LaTeXML
-(roadmap v0.4).
+In any class other than beamer, a paper's PDF shows every figure in its final state. Its
+animation comes from its figure deck (decision 43): the print build writes a beamer deck of
+every figure the paper takes with `\tcSlide`, and `tools/texcast -H paper.tex` builds it as
+`paper-figures.pdf` and `paper-figures.html`, where each figure loops by itself (decision 44).
+Macros of the paper's own that its figures use go in a file named by the `deck-preamble=`
+option. HTML for whole papers is planned with LaTeXML (roadmap v0.4).
+
+A figure meant for a page, not a screen, should have its own size:
+`\begin{tcslide}[size={86}{54}]` for a one-column figure (decision 42). It prints at that
+size, so its text prints at the size it was written; `tests/compat/figures/fig-pulse.tex` is
+an example.
 
 ## Known limits
 
-- A slide is a 160 × 90 mm canvas scaled to the line width. In a two-column journal (about
-  86 mm) it is drawn at about half size, so its body text (8.8 pt) prints at under 5 pt; in a
-  kaobook margin at about a third. Full-width figures and thesis pages are fine.
-- In print, a slide with title and footer still says "Slide n" in its footer; use
+- A slide without `size=` is a 160 × 90 mm canvas scaled to the line width. In a two-column
+  journal (about 86 mm) it is drawn at about half size, so its body text (8.8 pt) prints at
+  under 5 pt. Use `size=` for such figures.
+- A figure wider than its line (a column figure in a kaobook margin) is scaled down to fit,
+  and the fit check says so.
+- In print, a slide with title and footer still says "Slide n" in its footer; use `size=` or
   `layout=plain` for figures that should look like figures.
+- A figure written inline in a paper (a `tcslide` in the paper itself) is not in its figure
+  deck; put it in a file of its own.
+
+## Preview
+
+The Compatibility workflow keeps what it builds (each document's PDF with both engines, and the
+deck's PDFs and HTML) as the run's `compat-preview` artifact. On a `claude/dev/<name>` branch it
+also puts them on the Pages site at `dev/<name>/`, behind a page that asks search engines not to
+index it and that nothing on the public site links to. The rest of the site is rebuilt from
+main, as `pages.yml` does; the next deploy from main removes the preview.
 
 ## Adding a class
 
-Add a made-up document under `tests/compat/<group>/` that shows `fig-wave` and
+Add a made-up document under `tests/compat/<group>/` that shows `fig-pulse` and
 `fig-component` in figures, loading the class the way its own template does. Classes that are
 not in TeX Live are fetched in `.github/workflows/compat.yml`; check their licence first, and do
 not store them in this repository unless it allows that.

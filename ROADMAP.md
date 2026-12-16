@@ -30,7 +30,17 @@ minor and patch releases never break existing documents.
   - A kaobook-style layout: a content column with a margin column beside it.
   - Reader preferences in the page: dark mode, which side the margin goes on, and figures
     inline as placed in the LaTeX or overridden (for example moved to the margin).
+  - Figures drawn at their printed size by default; the reader can change the size in the
+    page's view settings.
   - Click or tap a figure to zoom into it.
+- Planned, not built: figures that animate in place in a paper's or thesis's HTML.
+  - By default each figure loops by itself, like a GIF, with no click needed (decision 44).
+  - A figure built to be stepped through (sub-figures a, b, c, d, or moving between parts to
+    explain it) steps only when the reader clicks or taps. Authors build those only when the
+    figure can't be explained without them.
+  - One setting in the page's view settings turns all animation on or off.
+  - Until then, `tools/texcast -H` on a paper builds its figure deck: the paper's figures as
+    a beamer deck, with HTML where each figure loops (decision 43).
 
 ## v0.5: fast feedback
 

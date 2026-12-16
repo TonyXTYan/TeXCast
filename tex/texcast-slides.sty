@@ -40,7 +40,7 @@
   \ifnum\texcast@nowpart=0 \texcast@log{ref}{part "#1" is not in \string\tcDeckParts}\fi}
 \newcommand\tcBackup{\setcounter{texcastslide}{0}\gdef\texcast@prefix{B}\gdef\texcast@nowpart{0}%
   \gdef\texcast@nowpartname{Backup}\global\texcast@backuptrue}
-\newcommand\tcSlide[1]{\gdef\texcast@pendingname{#1}\input{\texcast@slidesdir/#1}}
+\newcommand\tcSlide[1]{\texcast@deckslide{#1}\gdef\texcast@pendingname{#1}\input{\texcast@slidesdir/#1}}
 \newcommand\texcast@slideis[2]{\expandafter\gdef\csname texcast@slideno@#1\endcsname{#2}}
 \newcommand\tcSlideRef[1]{\@ifundefined{texcast@slideno@#1}{??\texcast@log{ref}{no slide called #1}}{\csname texcast@slideno@#1\endcsname}}
 % partial builds: latexmk -usepretex='\def\TeXCastOnly{slide-a,slide-b}'
@@ -59,13 +59,23 @@
 %   transition=fade|push|zoom|none   how the HTML player moves onto this slide (and back
 %                      off it, reversed); default fade, or what \tcSetTransition gave.
 %                      PDFs are unchanged.
+%   size={W}{H}        a figure, not a slide: the canvas is W x H mm (the page, body and
+%                      figure regions are all of it; column is its right 40%), with no
+%                      title, footer or top strip. In print it is drawn at that size, so a
+%                      figure made for an 86 mm journal column prints its text at the size
+%                      it was written; it is scaled down only when wider than the line.
+%   deck-size=true|fit with size=, on a deck page: true (default) draws the figure at its
+%                      own size, centred; fit scales it up to fill the page. A figure larger
+%                      than the page is always scaled down to fit.
 % Under beamer this is one frame with <steps> pages; in print it is the final state,
-% drawn as a box as wide as the line.
+% drawn as a box as wide as the line (or at its own size, with size=).
 \pgfkeys{/texcast/slide/.is family,/texcast/slide/.cd,
   steps/.store in=\texcast@s@steps, layout/.store in=\texcast@s@layout,
   credit/.store in=\texcast@s@credit, status/.store in=\texcast@s@status,
   status-text/.store in=\texcast@s@statustext, name/.store in=\texcast@s@name,
-  transition/.store in=\texcast@s@transition}
+  transition/.store in=\texcast@s@transition,
+  size/.code 2 args={\def\texcast@s@fw{#1}\def\texcast@s@fh{#2}},
+  deck-size/.store in=\texcast@s@decksize}
 % the deck's slide transition in HTML: \tcSetTransition{fade|push|zoom|none}
 \newcommand\texcast@deftransition{fade}
 \newcommand\tcSetTransition[1]{\def\texcast@deftransition{#1}}
@@ -73,8 +83,12 @@
   \def\texcast@s@steps{1}\def\texcast@s@layout{split}\def\texcast@s@credit{}%
   \def\texcast@s@status{none}\def\texcast@s@statustext{}\let\texcast@s@name\texcast@pendingname
   \let\texcast@s@transition\texcast@deftransition
+  \def\texcast@s@fw{}\def\texcast@s@fh{}\def\texcast@s@decksize{true}%
   \pgfkeys{/texcast/slide/.cd,#1}%
+  \ifx\texcast@s@fw\@empty\else\texcast@figsetup\fi
   \texcast@slidestart\texcast@slidebg\texcast@ids@slide
+  \iftexcast@figcanvas\expandafter\xdef\csname texcast@fig@\tcSlideName\endcsname
+    {{\texcast@figscale}{\texcast@offx}{\texcast@offy}}\fi
   \def\tcSlideTitle{#2}%
   \let\texcast@canvashook\texcast@slidecanvas
   \gdef\texcast@pendingname{}%
@@ -89,7 +103,34 @@
   \immediate\write\@auxout{\string\texcast@slideis{\tcSlideName}{\tcSlideNumber}}%
   \texcast@writenow{{"slide":"\texcast@str\tcSlideName","number":"\tcSlideNumber","steps":\texcast@s@steps,%
     "layout":"\texcast@s@layout","status":"\texcast@s@status","transition":"\texcast@str\texcast@s@transition",%
-    "part":"\texcast@str\texcast@nowpartname"}}}
+    "part":"\texcast@str\texcast@nowpartname"\ifx\texcast@s@fw\@empty\else,"figure":[\texcast@s@fw,\texcast@s@fh]\fi}}}
+% a slide with size={W}{H}: a figure-sized canvas (drawn by tccanvas, texcast-layout.sty).
+% On a deck page the figure is scaled by \texcast@figscale and centred; positions in the
+% manifest stay in the figure's mm, offset to the page's corner, on a page of
+% \texcast@pagewf x \texcast@pagehf of those mm, so the player needs nothing new.
+\newcommand\texcast@figsetup{%
+  \def\texcast@s@layout{plain}\texcast@figcanvastrue
+  \edef\texcast@pw{\tcCanvasWidth}\edef\texcast@ph{\tcCanvasHeight}%
+  \iftexcast@beamer
+    \def\texcast@tmpa{fit}%
+    \ifx\texcast@s@decksize\texcast@tmpa
+      \edef\texcast@figscale{\fpeval{round(min(\texcast@pw/(\texcast@s@fw),\texcast@ph/(\texcast@s@fh)),4)}}%
+    \else
+      \edef\texcast@figscale{\fpeval{round(min(1,\texcast@pw/(\texcast@s@fw),\texcast@ph/(\texcast@s@fh)),4)}}%
+    \fi
+    \edef\texcast@pagewf{\fpeval{round(\texcast@pw/\texcast@figscale,2)}}%
+    \edef\texcast@pagehf{\fpeval{round(\texcast@ph/\texcast@figscale,2)}}%
+    \edef\texcast@offx{\fpeval{round((\texcast@pagewf-(\texcast@s@fw))/2,2)}}%
+    \edef\texcast@offy{\fpeval{round((\texcast@pagehf-(\texcast@s@fh))/2,2)}}%
+    \edef\texcast@jcanvas{[\texcast@pagewf,\texcast@pagehf]}%
+  \else
+    \def\texcast@figscale{1}\def\texcast@offx{0}\def\texcast@offy{0}%
+    \edef\texcast@jcanvas{[\texcast@s@fw,\texcast@s@fh]}%
+  \fi
+  \edef\tcCanvasWidth{\texcast@s@fw}\edef\tcCanvasHeight{\texcast@s@fh}%
+  \edef\texcast@region@page{{0}{0}{\texcast@s@fw}{\texcast@s@fh}}%
+  \let\texcast@region@body\texcast@region@page\let\texcast@region@figure\texcast@region@page
+  \edef\texcast@region@column{{\fpeval{round(.6*(\texcast@s@fw),2)}}{0}{\texcast@s@fw}{\texcast@s@fh}}}
 % set by texcast-tween.sty: no background on the HTML pages of a slide with a backdrop
 \newcommand\texcast@slidebg{}
 % drawn first on every page of a slide
@@ -165,6 +206,47 @@
 \NewDocumentCommand\tcDeckLink{mm}{\begingroup\protected@edef\texcast@dl{#1}%
   \iftexcast@measuring\else\texcast@writenow{{"decklink":"\texcast@str\texcast@dl"}}\fi
   \ifdefined\href\expandafter\href\expandafter{\texcast@dl.pdf}{#2}\else#2\fi\endgroup}
+%
+%
+% ---------------------------------------------------------------- the figure deck of a paper
+% A paper or thesis (any class but beamer) prints each figure in its final state. So that its
+% figures can still animate, a print build writes <jobname>.texcast-deck.tex: a beamer deck
+% with every figure it took with \tcSlide, the same TeXCast options and style, and the roles,
+% regions and transition it set. tools/texcast -H builds that deck and its HTML. A figure
+% written inline (a tcslide in the paper itself, not its own file) cannot be copied: it is
+% left out, with a "TeXCast deck:" line in the log. Macros of the paper's own that the figures
+% use go in a file named by the deck-preamble option; the deck inputs it.
+\newwrite\texcast@deckfile
+\newif\iftexcast@deckopen
+\let\texcast@decksettings\@empty
+\let\texcast@deckslides\@empty
+\def\texcast@deckrecord#1{\iftexcast@beamer\else\g@addto@macro\texcast@decksettings{#1^^J}\fi}
+\let\texcast@origrole\tcDefineRole
+\renewcommand\tcDefineRole[2]{\texcast@origrole{#1}{#2}\texcast@deckrecord{\string\tcDefineRole{#1}{#2}}}
+\let\texcast@origregion\tcDefineRegion
+\renewcommand\tcDefineRegion[5]{\texcast@origregion{#1}{#2}{#3}{#4}{#5}%
+  \texcast@deckrecord{\string\tcDefineRegion{#1}{#2}{#3}{#4}{#5}}}
+\let\texcast@origtransition\tcSetTransition
+\renewcommand\tcSetTransition[1]{\texcast@origtransition{#1}\texcast@deckrecord{\string\tcSetTransition{#1}}}
+\AddToHook{begindocument/end}{\iftexcast@beamer\else
+  \immediate\openout\texcast@deckfile=\jobname.texcast-deck.tex\relax\global\texcast@deckopentrue
+  \begingroup\newlinechar=`\^^J%
+  \immediate\write\texcast@deckfile{\@percentchar\space The figures of \jobname, as a beamer deck. Written by TeXCast; do not edit.^^J%
+    \string\documentclass[aspectratio=169]{beamer}^^J%
+    \string\usepackage{amsmath,amssymb}^^J%
+    \string\usepackage[style=\texcast@style,slides-dir=\texcast@slidesdir]{texcast}^^J%
+    \texcast@decksettings
+    \ifx\texcast@deckpreamble\@empty\else\string\input{\texcast@deckpreamble}^^J\fi
+    \string\begin{document}}%
+  \endgroup\fi}
+\AtEndDocument{\iftexcast@deckopen\immediate\write\texcast@deckfile{\string\end{document}}%
+  \immediate\closeout\texcast@deckfile\global\texcast@deckopenfalse\fi}
+% called by \tcSlide in print: each figure once
+\newcommand\texcast@deckslide[1]{\iftexcast@deckopen
+  \@ifundefined{texcast@indeck@#1}{\expandafter\gdef\csname texcast@indeck@#1\endcsname{}%
+    \immediate\write\texcast@deckfile{\string\tcSlide{#1}}}{}\fi}
+\AddToHook{env/tcslide/begin}{\iftexcast@deckopen\ifx\texcast@pendingname\@empty
+  \texcast@log{deck}{a tcslide written inline is not in the figure deck: put it in a file of its own and \string\tcSlide\space it}\fi\fi}
 %
 \texcast@addshort\Slide\tcSlide
 \texcast@addshort\Part\tcPart

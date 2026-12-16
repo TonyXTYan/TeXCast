@@ -24,7 +24,9 @@ Morph versions (\\tcPut[morph=..]) are layers too, listed on their slide (data-m
 player shows the version of each step and glides one into the next.
 --present adds the presenting add-on (present.js, present.css): remote and keyboard keys, an
 overview grid, a filmstrip, black and white screens, full screen, a presenter window with the
-next step, a clock and a timer, a menu, touch gestures and a help overlay. Without --present
+next step, a clock and a timer, a menu, touch gestures and a help overlay. --loop adds the
+looping add-on (loop.js): each slide's steps play over and over by themselves, with a button
+and the L key to stop and start them. Without --present
 the output is the plain player. Either way the PDF's links stay clickable (read with pypdf
 when it is installed): web and mail links, links inside the deck, and relative links to other
 files, so one deck can link to the next; a link made with \\tcDeckLink goes to the other
@@ -238,6 +240,7 @@ def main():
     ap.add_argument('--present', action='store_true', help='add the presenting add-on (keys, grid, presenter window, links)')
     ap.add_argument('--thumbs', metavar='PDF', help='with --present: the full slides PDF (and its manifest beside it), '
                     'for thumbnails of slides whose components or moving objects the player draws')
+    ap.add_argument('--loop', action='store_true', help="loop each slide's steps by themselves, with a button and the L key to stop them (loop.js)")
     ap.add_argument('--notes', metavar='FILE', help='with --present: speaker notes from \\tcNote (<job>.texcast-notes.jsonl)')
     a = ap.parse_args()
     if a.notes and not a.present:
@@ -315,11 +318,16 @@ def main():
             css += f.read()
         with open(os.path.join(HERE, 'present.js'), encoding='utf-8') as f:
             add = f.read()
-        head = script('window.TeXCast=Object.assign(window.TeXCast||{},{addons:["present"]});')
         if a.notes:
             notes = json.dumps(read_notes(a.notes), ensure_ascii=False).replace('</', '<\\/')
             head += f'<script type="application/json" id="tc-notes">{notes}</script>'
         tail = script(add)
+    addons = (['present'] if a.present else []) + (['loop'] if a.loop else [])
+    if addons:
+        head = script('window.TeXCast=Object.assign(window.TeXCast||{},{addons:' + json.dumps(addons) + '});') + head
+    if a.loop:
+        with open(os.path.join(HERE, 'loop.js'), encoding='utf-8') as f:
+            tail += script(f.read())
     doc = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
            f'<meta name="viewport" content="width=device-width,initial-scale=1">'
            f'<title>{html.escape(a.title)}</title><style>{css}</style>{motion}</head>'
@@ -328,6 +336,8 @@ def main():
         f.write(doc)
     nlinks = doc.count('class="tc-link"')
     extra = f', {nlinks} links' if nlinks else ''
+    if a.loop:
+        extra = ', looping' + extra
     if a.present:
         extra = ', presenting add-on' + extra
         if a.notes:

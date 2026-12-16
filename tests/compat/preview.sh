@@ -20,6 +20,11 @@ for d in "$src"/deck-lualatex "$src"/deck-pdflatex; do
   eng=${d##*-}; mkdir -p "$dest/deck-$eng"
   cp "$d"/figures-deck.html "$d"/figures-deck.pdf "$d"/figures-deck-handout.pdf "$dest/deck-$eng/"
 done
+for d in "$src"/figdeck-*; do
+  [ -d "$d" ] || continue; b=${d#"$src"/figdeck-}
+  [ -f "$d/$b-figures.html" ] || continue
+  mkdir -p "$dest/figure-decks"; cp "$d/$b-figures.html" "$d/$b-figures.pdf" "$dest/figure-decks/"
+done
 {
 cat <<'H'
 <!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -38,6 +43,8 @@ deck animate:</p><ul>
 H
 for d in "$dest"/deck-*; do [ -d "$d" ] || continue; e=${d##*-}
   echo "<li>Deck ($e): <a href=\"$(basename "$d")/figures-deck.html\">HTML</a>, <a href=\"$(basename "$d")/figures-deck.pdf\">slides PDF</a>, <a href=\"$(basename "$d")/figures-deck-handout.pdf\">handout PDF</a></li>"; done
+for h in "$dest"/figure-decks/*-figures.html; do [ -f "$h" ] || continue; b=$(basename "$h" .html)
+  echo "<li>Figure deck made from <code>${b%-figures}</code> (figures loop by themselves): <a href=\"figure-decks/$b.html\">HTML</a>, <a href=\"figure-decks/$b.pdf\">PDF</a></li>"; done
 echo '</ul><h2>Papers and theses (PDF)</h2><ul>'
 for d in "$dest"/*/; do b=$(basename "$d"); case $b in deck-*) continue;; esac
   l=; for p in "$d"*.pdf; do [ -f "$p" ] || continue; f=$(basename "$p" .pdf); l="$l <a href=\"$b/$f.pdf\">${f##*-}</a>"; done

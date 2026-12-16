@@ -50,11 +50,23 @@
 \tcDefineRegion{foot}{9}{2}{151}{8.6}
 \tcDefineRegion{page}{0}{0}{160}{90}
 %
+% Positions written to the manifest are in canvas mm. On a slide with its own size
+% (\begin{tcslide}[size={W}{H}]), drawn on a deck page, they are in the figure's mm, measured
+% from the page's lower left corner: \texcast@jx and \texcast@jy add that offset, and
+% \texcast@jcanvas gives the page's size in the same units (texcast-slides.sty sets them).
+\def\texcast@offx{0}\def\texcast@offy{0}
+\newcommand\texcast@jx[1]{\fpeval{round(#1+\texcast@offx,2)}}
+\newcommand\texcast@jy[1]{\fpeval{round(#1+\texcast@offy,2)}}
+\newcommand\texcast@jcanvas{[\tcCanvasWidth,\tcCanvasHeight]}
+\newif\iftexcast@figcanvas
+\newsavebox\texcast@figbox
+%
 % \begin{tccanvas} .. \end{tccanvas}: a canvas. Under beamer it covers the page; in print it
 % is a box as wide as the line, showing the slide in its final state.
 \newif\iftexcast@framecanvas
 \tikzset{texcast canvas/.style={x=1mm,y=1mm,every node/.append style={inner sep=0pt}}}
 \NewDocumentEnvironment{tccanvas}{+b}{%
+  \iftexcast@figcanvas\expandafter\texcast@figurecanvas\else\expandafter\@firstoftwo\fi{%
   \iftexcast@beamer\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
   {\begin{tikzpicture}[remember picture,overlay,texcast canvas,shift={(current page.south west)}]
      \texcast@makeregions\texcast@canvashook #1\texcast@canvasend
@@ -64,7 +76,33 @@
      \fill[tcCanvas] (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);
      \texcast@makeregions\texcast@canvashook #1\texcast@canvasend
      \draw[tcRule,line width=.4pt] (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);
-   \end{tikzpicture}}\par}}{}
+   \end{tikzpicture}}\par}}{#1}}{}
+% A canvas the size of a figure (tcslide's size= key; texcast-slides.sty sets the sizes).
+% In print it is drawn at its own size, centred on the line, with no frame; only when it is
+% wider than the line is it scaled down, and a "TeXCast fit:" line says so. On a deck page it
+% is drawn at its own size, or scaled to fit (deck-size=fit, or a figure larger than the
+% page), and centred on the page.
+\newcommand\texcast@figurepicture[1]{\begin{tikzpicture}[texcast canvas]
+    \iftexcast@beamer\useasboundingbox (-\texcast@offx,-\texcast@offy) rectangle ++(\texcast@pagewf,\texcast@pagehf);
+    \else\useasboundingbox (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);\fi
+    \texcast@makeregions\texcast@canvashook #1\texcast@canvasend
+  \end{tikzpicture}}
+\newcommand\texcast@figurecanvas[2]{% #1: the usual canvas (unused), #2: the content
+  \iftexcast@beamer
+    \sbox\texcast@figbox{\ifdim\texcast@figscale pt=1pt \texcast@figurepicture{#2}%
+      \else\scalebox{\texcast@figscale}{\texcast@figurepicture{#2}}\fi}%
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[anchor=south west,inner sep=0pt,outer sep=0pt] at (current page.south west) {\usebox\texcast@figbox};
+    \end{tikzpicture}%
+  \else
+    \par\noindent
+    \ifdim\tcCanvasWidth mm>\linewidth
+      \texcast@log{fit}{slide \tcSlideNumber\space(\tcSlideName): the figure is \tcCanvasWidth\space mm wide,
+        wider than the line (\the\linewidth), so it is scaled down to fit}%
+      \resizebox{\linewidth}{!}{\texcast@figurepicture{#2}}%
+    \else\makebox[\linewidth]{\texcast@figurepicture{#2}}\fi
+    \par
+  \fi}
 \let\texcast@canvashook\@empty
 \let\texcast@canvasend\@empty   % drawn last on the canvas (a slide's head, over a backdrop)
 %
