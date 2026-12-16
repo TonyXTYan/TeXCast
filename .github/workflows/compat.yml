@@ -119,7 +119,15 @@ jobs:
         run: |
           echo "Preview at $URL"
           sleep 20
-          for p in "" figure-decks/revtex-prl-figures.html deck-lualatex/figures-deck.html revtex-prl/revtex-prl-pdflatex.pdf; do
-            code=$(curl -s -o /dev/null -w '%{http_code} %{size_download}' "$URL$p"); echo "$code $URL$p"
+          curl -fsS "$URL" -o index.html
+          # every page the listing links to must load
+          links=$(grep -o 'href="[^"#:]*"' index.html | sed 's/^href="//;s/"$//' | sort -u)
+          bad=0; n=0
+          for p in $links; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$URL$p"); n=$((n+1))
+            [ "$code" = 200 ] || { echo "$code $URL$p"; bad=$((bad+1)); }
           done
-          curl -fsS "$URL" | grep -q 'name="robots" content="noindex' && echo "index asks not to be indexed"
+          echo "$n linked pages checked, $bad not loading"
+          for p in $links; do case $p in */latexml/*.html) echo "$p embeds: $(curl -s "$URL$p" | grep -c 'class="texcast-figure"') live figures";; esac; done
+          grep -q 'name="robots" content="noindex' index.html && echo "index asks not to be indexed"
+          [ "$bad" = 0 ]
