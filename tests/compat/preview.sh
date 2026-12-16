@@ -1,5 +1,5 @@
 #!/bin/sh
-# Gathers what tests/compat/run.sh built into a folder for an unlisted preview page:
+# Gathers what tests/compat/run.sh built into a folder for a preview page (published by pages.yml):
 #   sh tests/compat/preview.sh BUILDDIR DEST
 # For each test document DEST/<name>/ gets its PDF (pdfLaTeX and LuaLaTeX), its figure deck
 # (looping HTML and PDF, from tools/texcast -H) and, when LaTeXML ran, the whole paper as
