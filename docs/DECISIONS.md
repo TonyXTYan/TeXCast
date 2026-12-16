@@ -459,3 +459,23 @@ live figures never start. To let a window follow another, the player now tells a
 control values and resets (`texcast:param`) and of drags (`texcast:drag`), and
 `TeXCast.deck` gains `user(i)`, `setUser(i, values)` and `drag(id, drag)`.
 Decks are unchanged; only the presenter window looks different.
+
+## 45. One Pages site, with every branch preview in it
+
+GitHub Pages publishes one site at a time, and every deploy replaces the whole of it. A preview
+deployed from a development branch used to replace the examples with a copy rebuilt from
+`main`, and the next deploy from `main` then removed the preview again. With more than one
+preview, each deploy would also remove the others.
+
+Now every deploy builds the same site, whichever branch starts it: the examples from `main`,
+then each current preview. A workflow that makes a preview keeps it as an Actions artifact whose
+name ends in `-preview` and then calls the Pages workflow. The Pages workflow puts the newest
+such artifact from each `claude/dev/<name>` branch that still exists at `/dev/<name>/`, lists
+them on `/dev/`, and writes `/previews.json` (the "previews manifest", schema 1, the same
+format as the other sites of this account) so an index of those sites can find them. Deleting
+the branch removes its preview at the next deploy. Artifacts expire after 90 days, so a preview
+on a branch nobody has built in that time drops too. Keeping the built previews in Actions
+artifacts, not in a branch of the repository, keeps PDFs out of the history.
+
+Previews are linked from the front page, and their pages ask not to be indexed, because they
+are unfinished work.
