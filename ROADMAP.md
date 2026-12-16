@@ -26,6 +26,11 @@ minor and patch releases never break existing documents.
 - HTML through latexml-oxide, with a binding that reads the same shared configuration.
 - Tests that build every sample both ways (PDF and HTML).
 - Alt text for figures and slides.
+- Planned, not built: HTML styles and reader preferences for papers and theses.
+  - A kaobook-style layout: a content column with a margin column beside it.
+  - Reader preferences in the page: dark mode, which side the margin goes on, and figures
+    inline as placed in the LaTeX or overridden (for example moved to the margin).
+  - Click or tap a figure to zoom into it.
 
 ## v0.5: fast feedback
 
