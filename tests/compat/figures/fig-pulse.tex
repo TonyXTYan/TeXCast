@@ -13,14 +13,14 @@
         plot ({8+\x},{7+18+15*exp(-((\x-32)/16)^2)*cos(15*\x)});
       \draw[tc only=3,tcTrial,line width=.7pt,dash pattern=on 2pt off 1.5pt,domain=0:72,samples=80,smooth]
         plot ({8+\x},{7+18+10*cos(11*\x)});
-      \node[tc from=4,anchor=south,text=tcSignalInk] at (40,41.5) {\tcSmallFont peak};
+      \node[tc from=4,anchor=south,text=tcSignalInk] at (32,41) {\tcSmallFont peak};
     \end{tikzpicture}}
   % a marker that glides to the peak on step 4 (in print: drawn where it ends)
-  \tcPut[in=page,align=south west,id=pulse-marker,at={4}{x=38.4,y=38.4}]{%
+  \tcPut[in=page,align=south west,id=pulse-marker,at={4}{x=30.4,y=36.6}]{%
     \tikz[x=1mm,y=1mm]\fill[tcSignal] (0,0) circle (1.6);}
-  % a caption box that changes shape on step 3 (morph)
+  % a caption box that changes shape on step 3 (morph), clear of the time axis's label
   \tcPut[morph=pcap,in=page,align=north east,until=2]{%
     \fcolorbox{tcRule}{tcPanel}{\tcSmallFont $e^{-(t-t_0)^2/\tau^2}\cos\omega t$}}
-  \tcPut[morph=pcap,in=page,align=south east,from=3]{%
+  \tcPut[morph=pcap,in=page,align=north east,from=3]{%
     \fcolorbox{tcRule}{tcPanel}{\parbox{27mm}{\tcSmallFont\raggedright A pulse, made-up numbers.}}}
 \end{tcslide}
