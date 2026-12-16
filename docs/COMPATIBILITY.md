@@ -53,8 +53,10 @@ an example.
 
 ## Preview
 
-The Compatibility workflow keeps what it builds (each document's PDF with both engines, and the
-deck's PDFs and HTML) as the run's `compat-preview` artifact. On a `claude/dev/<name>` branch it
+The Compatibility workflow keeps what it builds (for each document: its PDF with both engines,
+its figure deck as looping HTML and PDF, and, as an experiment, the whole paper as HTML through
+Ubuntu's LaTeXML with each figure shown live from the figure deck; and the beamer deck's PDFs
+and HTML) as the run's `compat-preview` artifact. On a `claude/dev/<name>` branch it
 also puts them on the Pages site at `dev/<name>/`, behind a page that asks search engines not to
 index it and that nothing on the public site links to. The rest of the site is rebuilt from
 main, as `pages.yml` does; the next deploy from main removes the preview.

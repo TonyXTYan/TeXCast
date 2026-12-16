@@ -29,6 +29,9 @@ jobs:
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin \
             python3-pypdf texlive-publishers texlive-science texlive-fonts-extra texlive-plain-generic tex-gyre texlive-bibtex-extra
+      - name: LaTeXML, for the experimental whole-paper HTML (Ubuntu's Perl LaTeXML; may be skipped)
+        continue-on-error: true
+        run: sudo apt-get install -y --no-install-recommends latexml && latexmlc --VERSION
       - name: Fetch Optica's universal template (not in TeX Live; not stored in this repository)
         run: |
           mkdir -p "$RUNNER_TEMP/optica"

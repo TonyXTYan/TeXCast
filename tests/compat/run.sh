@@ -56,29 +56,38 @@ doc() { # file
       control "$f" "$eng" "$base" "$cls"
     fi
   done
-  # what the slides and HTML modes do with a class that is not beamer
-  o="$out/$base-slides"; rm -rf "$o"
-  sh "$root/tools/texcast" -m slides -H -o "$o" "$f" >"$o.txt" 2>&1; st=$?
-  h=no; [ -f "$o/$base.html" ] && h=yes
-  w=$(grep -c '^note' "$o.txt"); w="notes printed: $w"
-  row "$base" "$cls" lualatex "slides -H" "exit $st, html=$h" - "$w"
-  [ "$st" = 0 ] || { echo "----- $base slides -H"; tail -15 "$o.txt"; }
+  # its HTML: -H on a paper builds its figure deck, with looping HTML (decision 43). pdfLaTeX,
+  # so classicthesis, which fails on LuaLaTeX on its own, gets one too
+  o="$out/$base-html"; rm -rf "$o"
+  sh "$root/tools/texcast" -H -e pdflatex -o "$o" "$f" >"$o.txt" 2>&1; st=$?
+  if [ "$st" = 0 ] && [ -f "$o/$base-figures.html" ]; then
+    p=$(pdfinfo "$o/$base-figures.pdf" | awk '/^Pages:/{print $2}')
+    lp=no; grep -q 'texcast-loop' "$o/$base-figures.html" && lp=yes
+    row "$base" "$cls" pdflatex "-H (figure deck)" ok "$p" "looping=$lp $(grep -c '^\\tcSlide' "$o/aux/$base/$base.texcast-deck.tex") figures $(notes "$o/aux/$base-figures/$base-figures.log")"
+    [ "$base" = revtex-prl ] && png "$o/$base-figures.pdf" "figdeck-$base" 30
+  else
+    row "$base" "$cls" pdflatex "-H (figure deck)" FAILED - "exit $st $(tail -2 "$o.txt" | tr '\n|' '  ' | cut -c1-140)"
+    echo "----- $base -H"; cat "$o.txt"; cat "$o/aux/$base/$base.texcast-deck.tex" 2>/dev/null; tail -30 "$o/aux/$base-figures/out.txt" 2>/dev/null
+  fi
+  # experimental: the whole paper as HTML through LaTeXML (roadmap v0.4), each \tcSlide marked
+  # so tests/compat/preview.sh can put the looping figure in its place
+  if command -v latexmlc >/dev/null; then
+    o="$out/$base-latexml"; rm -rf "$o"; mkdir -p "$o"
+    _l="$(dirname "$f")/latexml-$base.tex"
+    sed -e 's/^\\usepackage\(\[[^]]*\]\)\{0,1\}{texcast}.*/\\newcommand\\tcSlide[1]{TEXCASTFIG(#1)}/' -e '/figures\/setup/d' "$f" >"$_l"
+    t0=$(date +%s)
+    if ( cd "$(dirname "$f")" && timeout 180 latexmlc --quiet --format=html5 --dest="$o/$base.html" "latexml-$base.tex" ) >"$o.txt" 2>&1 \
+       && [ -s "$o/$base.html" ]; then
+      row "$base" "$cls" latexml "HTML (experimental)" ok - "$(($(date +%s)-t0)) s $(grep -c 'TEXCASTFIG(' "$o/$base.html") figure marks, $(grep -o 'ltx_ERROR' "$o/$base.html" | wc -l | tr -d ' ') errors shown"
+    else
+      row "$base" "$cls" latexml "HTML (experimental)" FAILED - "$(($(date +%s)-t0)) s $(grep -m1 -i 'error\|fatal' "$o.txt" | tr '|' ' ' | cut -c1-120)"
+      tail -15 "$o.txt"
+    fi
+    rm -f "$_l"
+  fi
 }
 for f in "$root"/tests/compat/revtex/*.tex "$root"/tests/compat/thesis/*.tex "$root"/tests/compat/optica/*.tex; do
   [ -f "$f" ] && doc "$f"
-done
-# a paper's figure deck (decision 43): -H on a paper builds its figures as a deck, with looping HTML
-for f in "$root/tests/compat/revtex/revtex-prl.tex" "$root/tests/compat/thesis/thesis-memoir.tex"; do
-  base=$(basename "$f" .tex); o="$out/figdeck-$base"; rm -rf "$o"
-  if sh "$root/tools/texcast" -H -o "$o" "$f" >"$o.txt" 2>&1 && [ -f "$o/$base-figures.html" ]; then
-    p=$(pdfinfo "$o/$base-figures.pdf" | awk '/^Pages:/{print $2}')
-    lp=no; grep -q 'texcast-loop' "$o/$base-figures.html" && lp=yes
-    row "$base" "$(classof "$f")" lualatex "-H (figure deck)" ok "$p" "looping=$lp $(grep -c '^\\tcSlide' "$o/aux/$base/$base.texcast-deck.tex") figures $(notes "$o/aux/$base-figures/$base-figures.log")"
-    [ "$base" = revtex-prl ] && png "$o/$base-figures.pdf" "figdeck-$base" 30
-  else
-    row "$base" "$(classof "$f")" lualatex "-H (figure deck)" FAILED - "$(tail -3 "$o.txt" | tr '\n|' '  ' | cut -c1-160)"
-    cat "$o.txt"; cat "$o/aux/$base/$base.texcast-deck.tex" 2>/dev/null; tail -30 "$o/aux/$base-figures/out.txt" 2>/dev/null
-  fi
 done
 # the same figures in a beamer deck: every mode, HTML with the presenting add-on, in-between pages
 d="$root/tests/compat/deck/figures-deck.tex"
