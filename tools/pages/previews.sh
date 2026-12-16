@@ -17,18 +17,26 @@ tmp=$(mktemp -d)
 mkdir -p "$site/dev"
 
 # a failed call stops the deploy rather than publishing the site without its previews
-gh api "repos/$repo/branches?per_page=100" --jq '.[].name' >"$tmp/all"
+: >"$tmp/all"
+page=1
+while :; do                                     # every branch, a page at a time
+  gh api "repos/$repo/branches?per_page=100&page=$page" --jq '.[].name' >"$tmp/p"
+  cat "$tmp/p" >>"$tmp/all"
+  [ "$(wc -l <"$tmp/p")" -eq 100 ] || break
+  page=$((page+1))
+done
 grep '^claude/dev/' "$tmp/all" >"$tmp/branches" || true
 # newest first: id, branch, short sha, date
 : >"$tmp/list"
-for page in 1 2 3 4 5; do                       # the newest 500 artifacts
-  gh api "repos/$repo/actions/artifacts?per_page=100&page=$page" \
-    --jq '.artifacts[] | select(.expired | not) | select(.name | endswith("-preview"))
-          | [.id, .workflow_run.head_branch, (.workflow_run.head_sha[0:7]), .created_at[0:16]] | @tsv' >"$tmp/p"
-  cat "$tmp/p" >>"$tmp/list"
-  [ "$(gh api "repos/$repo/actions/artifacts?per_page=100&page=$page" --jq '.artifacts | length')" = 100 ] || break
+page=1
+while :; do                                     # every unexpired artifact, a page at a time
+  gh api "repos/$repo/actions/artifacts?per_page=100&page=$page" >"$tmp/p"
+  jq -r '.artifacts[] | select(.expired | not) | select(.name | endswith("-preview"))
+         | [.id, .workflow_run.head_branch, (.workflow_run.head_sha[0:7]), .created_at] | @tsv' "$tmp/p" >>"$tmp/list"
+  [ "$(jq '.artifacts | length' "$tmp/p")" -eq 100 ] || break
+  page=$((page+1))
 done
-sort -t "$(printf '\t')" -k4,4r "$tmp/list" >"$tmp/artifacts"
+sort -t "$(printf '\t')" -k4,4r -k1,1nr "$tmp/list" >"$tmp/artifacts"
 
 set --
 rows=
@@ -38,9 +46,9 @@ while IFS="$(printf '\t')" read -r id branch sha date; do
   [ -e "$site/dev/$name" ] && continue          # an older artifact from the same branch
   gh api "repos/$repo/actions/artifacts/$id/zip" >"$tmp/a.zip"
   mkdir -p "$site/dev/$name" && unzip -q "$tmp/a.zip" -d "$site/dev/$name"
-  echo "preview: $branch at $sha ($date UTC) -> dev/$name/"
+  echo "preview: $branch at $sha ($date) -> dev/$name/"
   set -- "$@" --preview "$branch" "dev/$name/" "$sha"
-  rows="$rows  <li><a href=\"$name/\">$name</a>: branch <code>$branch</code> at <code>$sha</code>, built $(printf '%s' "$date" | tr T ' ') UTC</li>
+  rows="$rows  <li><a href=\"$name/\">$name</a>: branch <code>$branch</code> at <code>$sha</code>, built $(printf '%s' "$date" | cut -c1-16 | tr T ' ') UTC</li>
 "
 done <"$tmp/artifacts"
 rm -rf "$tmp"
