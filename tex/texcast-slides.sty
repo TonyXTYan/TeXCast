@@ -214,7 +214,7 @@
 % with every figure it took with \tcSlide, the same TeXCast options and style, and the roles,
 % regions and transition it set. tools/texcast -H builds that deck and its HTML. A figure
 % written inline (a tcslide in the paper itself, not its own file) cannot be copied: it is
-% left out, with a "TeXCast deck:" line in the log. Macros of the paper's own that the figures
+% left out, and tools/texcast says so. Macros of the paper's own that the figures
 % use go in a file named by the deck-preamble option; the deck inputs it.
 \newwrite\texcast@deckfile
 \newif\iftexcast@deckopen
@@ -245,8 +245,10 @@
 \newcommand\texcast@deckslide[1]{\iftexcast@deckopen
   \@ifundefined{texcast@indeck@#1}{\expandafter\gdef\csname texcast@indeck@#1\endcsname{}%
     \immediate\write\texcast@deckfile{\string\tcSlide{#1}}}{}\fi}
+% a figure written inline is noted in the deck file, where tools/texcast counts it (the log
+% is left as it was)
 \AddToHook{env/tcslide/begin}{\iftexcast@deckopen\ifx\texcast@pendingname\@empty
-  \texcast@log{deck}{a tcslide written inline is not in the figure deck: put it in a file of its own and \string\tcSlide\space it}\fi\fi}
+  \immediate\write\texcast@deckfile{\@percentchar\space left out: a figure written inline}\fi\fi}
 %
 \texcast@addshort\Slide\tcSlide
 \texcast@addshort\Part\tcPart

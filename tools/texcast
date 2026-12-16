@@ -109,6 +109,8 @@ for m in $modes; do one "$m" || status=1; done
 # a paper's figure deck (written by its print build): slides, then HTML where the figures loop
 if [ -n "${figdeck:-}" ] && [ "$status" = 0 ]; then
   deck="$out/aux/$base/$base.texcast-deck.tex"
+  n=$(grep -c '^% left out' "$deck" 2>/dev/null || true)
+  [ "${n:-0}" -gt 0 ] && echo "note    $n figure(s) of $base are written inline, so its figure deck leaves them out: put each in a file of its own and \\tcSlide it"
   if [ -f "$deck" ] && grep -q '^\\tcSlide{' "$deck"; then
     texfile=$deck base=$base-figures html=1 loop=1 present=$figpresent
     one slides || status=1

@@ -501,7 +501,8 @@ the roles, regions and transition it set. `tools/texcast -H` on the paper builds
 paper's own preamble can't go into a beamer deck (journal classes define commands beamer
 doesn't have), so macros of the paper's own that its figures use go in a file named by the
 new `deck-preamble=` option, which the deck inputs. A figure written inline in the paper,
-rather than in a file of its own, can't be copied out; it is left out, and the log says so.
+rather than in a file of its own, can't be copied out; it is left out, and the build script
+says so.
 
 ## 44. Figures loop by themselves; stepping is for the reader
 
