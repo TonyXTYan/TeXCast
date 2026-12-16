@@ -1,20 +1,29 @@
 name: Pages
+# Publishes the whole site: the examples, built from main, plus every current branch preview under /dev/<name>/
+# (tools/pages/previews.sh), the previews page /dev/ and /previews.json. It runs on every push to main, by hand
+# from any branch the github-pages environment allows (main, claude/dev/*), and from other workflows that build
+# a preview (they upload an artifact named "<something>-preview", then call this one). Whichever starts it, the
+# result is the same site, so a deploy from main keeps the previews and a preview deploy keeps main's site.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
   pages: write
   id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  actions: read
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: main, for the examples
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
       - name: Install TeX Live 2023 and tools (see VERSIONS.md)
         run: |
           sudo apt-get update
@@ -22,7 +31,8 @@ jobs:
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin \
             python3-pypdf
-      - name: Build demo and sample talk
+      - name: Build demo and sample talk (from main)
+        working-directory: main
         run: |
           tools/texcast -m all -H -o site/demo examples/demo/demo.tex
           tools/texcast -m all -H -o site/sample-deck examples/sample-deck/deck.tex
@@ -33,15 +43,40 @@ jobs:
           tools/texcast -m all -H -o site/morph examples/morph/morph.tex
           rm -rf site/*/aux
           cp docs/site-index.html site/index.html
+      - name: Every current preview, the previews page and previews.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh tools/pages/previews.sh main/site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: main/site
   deploy:
     needs: build
     runs-on: ubuntu-24.04
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Check that the site and every preview load
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          sleep 20
+          bad=0; n=0
+          check() { code=$(curl -s -o /dev/null -w '%{http_code}' "$1"); n=$((n+1)); [ "$code" = 200 ] || { echo "$code $1"; bad=$((bad+1)); }; }
+          links() { curl -fsS "$1" | grep -o 'href="[^"#:]*"' | sed 's/^href="//;s/"$//' | sort -u; }
+          for p in $(links "$URL"); do check "$URL$p"; done
+          check "$URL"previews.json
+          curl -fsS "$URL"previews.json
+          for d in $(curl -fsS "$URL"previews.json | jq -r '.previews[].path'); do
+            for p in $(links "$URL$d"); do check "$URL$d$p"; done
+            curl -fsS "$URL$d" | grep -q 'name="robots" content="noindex' && echo "$d asks not to be indexed"
+          done
+          curl -fsS "$URL"dev/ | grep -q 'name="robots" content="noindex' && echo "dev/ asks not to be indexed"
+          echo "$n pages checked, $bad not loading"
+          [ "$bad" = 0 ]
