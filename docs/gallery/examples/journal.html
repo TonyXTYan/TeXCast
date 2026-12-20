@@ -11,8 +11,8 @@
   --rule:light-dark(#ccd4d2,#465355);
   --sans:system-ui,-apple-system,sans-serif;
   --body:1.16rem;
-  scroll-padding-top:5rem;
 }
+main[id],article [id] { scroll-margin-top:5rem }
 [data-theme="dark"] { color-scheme:dark }
 [data-theme="light"] { color-scheme:light }
 [data-size="large"] { --body:1.32rem }
@@ -124,16 +124,33 @@ body:has(dialog[open]) { overflow:hidden }
   .tc-wide figcaption { max-width:38rem }
 }
 
-/* Chapter numbers and the contents rail follow the structure of the printed book. */
-.thesis main { display:grid;grid-template-columns:minmax(11rem,1fr) minmax(0,39rem) minmax(0,1fr);gap:3rem }
-.thesis article { grid-column:2 }
-main>nav { position:sticky;top:6rem;align-self:start;max-height:calc(100vh - 7rem);overflow:auto;
-  font:500 .9rem/1.5 var(--sans);border-top:2px solid var(--ink) }
-nav h2 { margin:1.2rem 0 }
-nav a { display:block;padding:.45rem 0 }
-nav .h3 { font-size:.9em;color:var(--muted);padding-left:1rem }
-nav a[aria-current] { color:var(--accent);font-weight:650 }
-nav a:hover { color:var(--accent) }
+/* The book outline stays separate from the chapter's own margin notes. */
+.thesis main { max-width:39rem }
+.outline { --toc-width:min(17rem,88vw) }
+.outline summary { display:flex;align-items:center;gap:.45rem;min-height:2.5rem }
+.outline summary::before { content:"";width:.95rem;height:.78rem;border:1px solid;
+  background:linear-gradient(to right,currentColor 30%,transparent 30%) }
+.outline summary::after { content:none }
+.outline[open] summary { color:var(--accent);text-decoration:underline;text-underline-offset:.32em }
+.outline nav { position:fixed;inset:calc(3.75rem + 1px) auto 0 0;width:var(--toc-width);
+  overflow:auto;overscroll-behavior:contain;background:var(--paper);border-right:1px solid var(--rule);
+  padding:0 1.1rem 2rem;font:500 .88rem/1.42 var(--sans);overflow-wrap:anywhere }
+.outline h2 { margin:1.45rem .5rem .8rem }
+.outline a { display:block;padding:.4rem .5rem;border-left:2px solid transparent }
+.outline .h2 { margin-top:.45rem;font-weight:600 }
+.outline .h3 { color:var(--muted);padding-left:1.3rem;font-size:.95em }
+.outline a[aria-current],.outline a:hover { color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent) }
+.outline a[aria-current] { border-left-color:currentColor }
+@media screen and (min-width:68rem) {
+  body:has(.outline[open]) { padding-left:17rem }
+  body:has(.outline[open]) header { margin-left:-17rem }
+}
+@media screen and (min-width:68rem) and (max-width:85.99rem) {
+  body:has(.outline[open]) .columns { column-count:1;max-width:37em }
+}
+@media screen and (max-width:67.99rem) {
+  .outline nav { box-shadow:0 0 0 100vmax #142a3026 }
+}
 .ltx_tag_chapter { margin-bottom:1.15rem }
 .ltx_chapter+.ltx_chapter,.thesis .ltx_authors~.ltx_chapter:first-of-type {
   margin-top:2.6em;border-top:1px solid var(--rule);padding-top:2em }
@@ -145,24 +162,26 @@ nav a:hover { color:var(--accent) }
   html:not([data-layout="single"],[data-layout="left"]) .thesis:not([data-style="kaobook"]) :is(.ltx_role_margin,.tc-margin) {
     float:right;clear:right;width:12rem;margin:.25rem -14rem 1rem 1rem;font-size:1rem }
   html:not([data-layout="single"],[data-layout="left"]) .thesis:not([data-style="kaobook"]) .tc-wide { margin-right:-14rem;clear:both }
-  [data-layout="left"] .thesis nav { grid-column:3;grid-row:1 }
+  /* Reserve space for a thesis note when the outline also occupies a column. */
+  html:not([data-layout="single"]) .thesis:not([data-style="kaobook"]):has(.outline[open]) main {
+    box-sizing:content-box;padding-right:14rem }
+  html[data-layout="left"] .thesis:not([data-style="kaobook"]):has(.outline[open]) main {
+    padding-left:14rem;padding-right:0 }
   [data-layout="left"] .thesis:not([data-style="kaobook"]) :is(.ltx_role_margin,.tc-margin) {
     float:left;clear:left;width:12rem;margin:.25rem 1rem 1rem -14rem;font-size:1rem }
   [data-layout="left"] .thesis:not([data-style="kaobook"]) .tc-wide { margin-left:-14rem;clear:both }
 }
-@media (max-width:69.99rem) {
-  .thesis main { grid-template-columns:12rem minmax(0,39rem);gap:2rem;justify-content:center }
-}
 @media (max-width:52rem) {
-  .thesis main { display:block;max-width:39rem }
-  main>nav { position:static;max-height:none;margin-bottom:2.5rem;border-top:0;border-bottom:1px solid var(--rule);padding-bottom:1rem }
-  nav h2 { margin-top:0 }
   .bar,main { width:90% }
 }
 @media (max-width:34rem) {
   .identity span { display:none }
   .bar { gap:1rem }
   body { font-size:calc(var(--body) * .94) }
+}
+@media (max-width:26rem) {
+  .identity svg { display:none }
+  .bar { gap:.6rem;font-size:.8rem }
 }
 @media print {
   :root { color-scheme:light!important;--body:11pt }
@@ -184,7 +203,7 @@ nav a:hover { color:var(--accent) }
     <svg width="36" height="24" viewBox="0 0 36 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
       <path d="M0 12Q9 -9 18 12T36 12M0 12Q9 33 18 12T36 12M0 12H36"/></svg>
     Article<span>REVTeX 4.2 / PRA</span></a>
-  
+  <details class="outline"><summary>Contents</summary><nav aria-label="Contents"><h2>Contents</h2><a class="h2" href="#S1">I A symmetric collision</a><a class="h2" href="#S2">II Energy at contact</a><a class="h2" href="#S3">III After the crossing</a></nav></details>
   <a href="journal.pdf">PDF ↓</a>
   <details class="preferences" hidden><summary>View</summary>
     <div class="settings">
@@ -317,14 +336,22 @@ whether the pulses are approaching or receding.</p>
     apply();
     select.onchange = () => { apply(); save(select.id, select.value); };
   }
+  const outline = $('header .outline');
+  const wide = matchMedia('(min-width:68rem)');
   document.addEventListener('click', e => {
-    for (const panel of document.querySelectorAll('header details[open]')) {
-      if (!panel.contains(e.target) || e.target.closest('a')) panel.open = false;
+    if (!menu.contains(e.target)) menu.open = false;
+    if (outline && !wide.matches && (!outline.contains(e.target) || e.target.closest('a'))) {
+      outline.open = false;
     }
   });
   document.addEventListener('keydown', e => {
-    const panel = $('header details[open]');
-    if (e.key === 'Escape' && panel) { panel.open = false; panel.querySelector('summary').focus(); }
+    if (e.key !== 'Escape' || dialog.open) return;
+    const panel = menu.open ? menu : outline;
+    if (panel?.open) {
+      const summary = panel.querySelector('summary');
+      summary.click();
+      summary.focus();
+    }
   });
 
   // Fitting the enlarged copy must not change the page's reading position or playback.
@@ -400,21 +427,54 @@ whether the pulses are approaching or receding.</p>
     if (zoom) observer.observe(plate);
     else plates.get(plate).visible(true);
   }
-  const links = [...document.querySelectorAll('main>nav a,header .outline nav a')];
-  const sections = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
-  let active;
-  function highlight() {
-    const index = sections.findLastIndex(section => section && section.getBoundingClientRect().top <= 135);
-    const link = links[Math.max(0, index)];
-    if (link !== active) {
+  if (outline) {
+    const nav = outline.querySelector('nav');
+    const links = [...nav.querySelectorAll('a')];
+    const sections = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+    const preference = 'outline:' + document.body.dataset.style;
+    const defaultOpen = document.body.matches('.thesis:not([data-style="kaobook"])');
+    let pinned = read(preference) === null ? defaultOpen : read(preference) === 'yes';
+    let active;
+    function highlight(reveal = false) {
+      if (!outline.open) return;
+      const index = sections.findLastIndex(section => section && section.getBoundingClientRect().top <= 100);
+      const link = links[Math.max(0, index)];
+      if (link === active && !reveal) return;
       active?.removeAttribute('aria-current');
       link.setAttribute('aria-current', 'location');
       active = link;
+      // Scroll only the outline. Scrolling the whole frame would move the reader.
+      const item = link.getBoundingClientRect(), box = nav.getBoundingClientRect();
+      if (item.top < box.top || item.bottom > box.bottom) {
+        nav.scrollTop += item.top - box.top - box.height / 3;
+      }
     }
-  }
-  if (links.length) {
-    highlight();
-    addEventListener('scroll', highlight, {passive:true});
+    // Wrapping changes above the viewport can move a long book by several pages.
+    let anchor, offset;
+    outline.querySelector('summary').addEventListener('click', () => {
+      if (!wide.matches || !scrollY) return;
+      const article = $('main article').getBoundingClientRect();
+      const point = document.elementFromPoint(article.left + article.width / 2, 100);
+      anchor = point?.closest('p,figure,pre,section');
+      if (!anchor) anchor = sections.findLast(el => el && el.getBoundingClientRect().top <= 100);
+      if (anchor) offset = anchor.getBoundingClientRect().top;
+    });
+    outline.ontoggle = () => {
+      if (anchor) {
+        scrollBy(0, anchor.getBoundingClientRect().top - offset);
+        anchor = null;
+      }
+      if (wide.matches && pinned !== outline.open) {
+        pinned = outline.open;
+        save(preference, pinned ? 'yes' : 'no');
+      }
+      highlight(true);
+    };
+    function restore() { outline.open = wide.matches && pinned; }
+    restore();
+    wide.addEventListener('change', restore);
+    addEventListener('scroll', () => highlight(), {passive:true});
+    addEventListener('resize', () => highlight(true));
   }
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) plates.get(entry.target).visible(entry.isIntersecting);
