@@ -1,0 +1,7 @@
+{"texcast":"0.1.0","mode":"slides","job":"journal-figures"}
+{"slide":"waves","number":"1","steps":4,"layout":"plain","status":"none","transition":"fade","part":"","figure":[84,53],"sheet":[160,90]}
+{"tween":"tc-component-1","slide":"waves","kind":"component","component":"pulses","script":"figures/pulses.js","steps":4,"samples":0,"from":1,"until":null,"x":38,"y":18.5,"w":84.14,"h":53.14,"canvas":[160,90],"tracks":{"distance":{"type":"number","initial":3,"keys":[{"step":2,"value":2,"ease":"ease-in-out","duration":1.6},{"step":3,"value":1,"ease":"ease-in-out","duration":1.6},{"step":4,"value":0,"ease":"ease-in-out","duration":1.6}]}}}
+{"page":1,"slide":"waves","step":1}
+{"page":2,"slide":"waves","step":2}
+{"page":3,"slide":"waves","step":3}
+{"page":4,"slide":"waves","step":4}

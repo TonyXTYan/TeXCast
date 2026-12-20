@@ -1,30 +1,165 @@
 <!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TeXCast examples</title>
-<style>
-  body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; color: #13232c; }
-  a { color: #1f5fbf; }
-</style>
-<h1>TeXCast examples</h1>
-<p>Built from source by GitHub Actions on every push to <code>main</code>.</p>
-<ul>
-  <li>Demo: <a href="demo/demo.html">HTML player</a>, <a href="demo/demo.pdf">slides PDF</a>, <a href="demo/demo-handout.pdf">handout PDF</a></li>
-  <li>Sample talk: <a href="sample-deck/deck.html">HTML player</a>, <a href="sample-deck/deck.pdf">slides PDF</a>, <a href="sample-deck/deck-handout.pdf">handout PDF</a></li>
-  <li>Sample article: <a href="sample-article/article.pdf">PDF</a></li>
-  <li>Media example (image sequence, live embed): <a href="media/media.html">HTML player</a>, <a href="media/media.pdf">slides PDF</a></li>
-  <li>Tween example (moving box, component with tweened parameters): <a href="tween/tween.html">HTML player</a>, <a href="tween/tween.pdf">slides PDF</a></li>
-  <li>Morph example (one object in three places, a list that reorders): <a href="morph/morph.html">HTML player</a>, <a href="morph/morph.pdf">slides PDF</a></li>
-</ul>
-<h2>Built with TeXCast</h2>
-<p>A special-relativity demo made with TeXCast and <a href="https://github.com/TonyXTYan/SRKit">SR Kit</a>:</p>
-<ul>
-  <li>Showcase talk, "How far could you go in one lifetime?": <a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/showcase/showcase.html">HTML player</a>, <a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/showcase/showcase.pdf">slides PDF</a>, <a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/showcase/showcase-handout.pdf">handout PDF</a></li>
-  <li>Lesson 1, Light and the postulates: <a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/lessons/01-light/lesson.html">HTML player</a>, <a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/lessons/01-light/lesson.pdf">slides PDF</a>, <a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/lessons/01-light/lesson-handout.pdf">handout PDF</a></li>
-  <li><a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/">The whole demo site</a>, with eight lessons</li>
-</ul>
-<h2>Previews</h2>
-<p>Unfinished work from development branches, such as TeXCast inside journal and thesis templates: <a href="dev/">TeXCast previews</a>. Search engines are asked not to index them.</p>
-<p>Source: <a href="https://github.com/TonyXTYan/TeXCast">github.com/TonyXTYan/TeXCast</a></p>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TeXCast</title>
+<meta name="description" content="Examples of LaTeX slides, handouts, journal articles and books with animated figures, built with TeXCast.">
+<link rel="stylesheet" href="style.css">
+<script defer src="index.js"></script>
+</head><body>
+<main id="library" class="index">
+<header>
+<h1>TeXCast</h1>
+<label class="js">Find <input type="search" id="find" size="19" aria-label="Find examples"></label>
+</header>
+<p>One LaTeX source for slides, handouts, print and interactive HTML. <a href="https://github.com/TonyXTYan/TeXCast">GitHub</a></p>
+<nav>
+<a href="#documents">Documents</a> &middot; <a href="#slides">Slides</a> &middot; <a href="#figures">Figures</a> &middot; <a href="#relativity">SR Kit</a>
+<span class="js"> | <a href="#benchmarks">Benchmarks</a> &middot; <a href="#saved">Saved</a> &middot; <a href="#open">Open local file</a></span>
+ | <a href="dev/">Previews</a></nav>
+<p id="notice" hidden></p>
+<section id="documents"><h2>Documents</h2><div class="samples">
+<article id="item-kaobook">
+<a class="sample" href="examples/kaobook.html" data-id="kaobook">
+<img src="thumbs/kaobook.jpg" alt="" title="PDF page 1" >
+Kaobook margins</a>
+<div>Kaobook, 1 page</div>
+<a href="examples/kaobook.html">HTML</a> <a href="examples/kaobook.pdf">PDF</a> <a href="source/kaobook.html">Source</a>
+<a class="js" href="#example/kaobook/compare">Compare</a>
+</article>
+<article id="item-journal">
+<a class="sample" href="examples/journal.html" data-id="journal">
+<img src="thumbs/journal.jpg" alt="" title="PDF page 1" >
+Journal article</a>
+<div>REVTeX 4.2, 1 page</div>
+<a href="examples/journal.html">HTML</a> <a href="examples/journal.pdf">PDF</a> <a href="source/journal.html">Source</a>
+<a class="js" href="#example/journal/compare">Compare</a>
+</article>
+<article id="item-thesis">
+<a class="sample" href="examples/thesis.html" data-id="thesis">
+<img src="thumbs/thesis.jpg" alt="" title="PDF page 2" >
+Thesis chapters</a>
+<div>Book class, 4 pages</div>
+<a href="examples/thesis.html">HTML</a> <a href="examples/thesis.pdf">PDF</a> <a href="source/thesis.html">Source</a>
+<a class="js" href="#example/thesis/compare">Compare</a>
+</article>
+<article id="item-manual">
+<a class="sample" href="examples/manual/main.html" data-id="manual">
+<img src="thumbs/manual.jpg" alt="" title="PDF page 16" >
+Kaobook manual</a>
+<div>Benchmark, 46 pages</div>
+<a href="examples/manual/main.html">HTML</a> <a href="examples/manual/main.pdf">PDF</a> <a href="source/manual.html">Source</a>
+<a class="js" href="#example/manual/compare">Compare</a>
+</article>
+<article id="item-article">
+<a class="sample" href="examples/article.html" data-id="article">
+<img src="thumbs/article.jpg" alt="" title="PDF page 1" >
+Sample article</a>
+<div>Article, 1 page</div>
+<a href="examples/article.html">HTML</a> <a href="examples/article.pdf">PDF</a> <a href="source/article.html">Source</a>
+<a class="js" href="#example/article/compare">Compare</a>
+</article>
+</div></section>
+<section id="slides"><h2>Slides</h2><div class="samples">
+<article id="item-deck">
+<a class="sample" href="examples/deck.html" data-id="deck">
+<img src="thumbs/deck.jpg" alt="" title="PDF page 7" loading="lazy">
+Why the sky is blue</a>
+<div>5 slides, 9 steps</div>
+<a href="examples/deck.html">HTML</a> <a href="examples/deck.pdf">PDF</a> <a href="source/deck.html">Source</a> <a href="examples/deck-handout.pdf">Handout</a>
+<a class="js" href="#example/deck/compare">Compare</a>
+</article>
+<article id="item-tween">
+<a class="sample" href="examples/tween.html" data-id="tween">
+<img src="thumbs/tween.jpg" alt="" title="PDF page 6" loading="lazy">
+Motion and controls</a>
+<div>3 slides, 8 steps</div>
+<a href="examples/tween.html">HTML</a> <a href="examples/tween.pdf">PDF</a> <a href="source/tween.html">Source</a> <a href="examples/tween-handout.pdf">Handout</a>
+<a class="js" href="#example/tween/compare">Compare</a>
+</article>
+<article id="item-morph">
+<a class="sample" href="examples/morph.html" data-id="morph">
+<img src="thumbs/morph.jpg" alt="" title="PDF page 3" loading="lazy">
+Morph transitions</a>
+<div>2 slides, 5 steps</div>
+<a href="examples/morph.html">HTML</a> <a href="examples/morph.pdf">PDF</a> <a href="source/morph.html">Source</a> <a href="examples/morph-handout.pdf">Handout</a>
+<a class="js" href="#example/morph/compare">Compare</a>
+</article>
+<article id="item-media">
+<a class="sample" href="examples/media.html" data-id="media">
+<img src="thumbs/media.jpg" alt="" title="PDF page 5" loading="lazy">
+Embedded media</a>
+<div>2 slides, 5 steps</div>
+<a href="examples/media.html">HTML</a> <a href="examples/media.pdf">PDF</a> <a href="source/media.html">Source</a> <a href="examples/media-handout.pdf">Handout</a>
+<a class="js" href="#example/media/compare">Compare</a>
+</article>
+<article id="item-backdrop">
+<a class="sample" href="examples/backdrop.html" data-id="backdrop">
+<img src="thumbs/backdrop.jpg" alt="" title="PDF page 3" loading="lazy">
+Live backdrops</a>
+<div>3 slides, 5 steps</div>
+<a href="examples/backdrop.html">HTML</a> <a href="examples/backdrop.pdf">PDF</a> <a href="source/backdrop.html">Source</a> <a href="examples/backdrop-handout.pdf">Handout</a>
+<a class="js" href="#example/backdrop/compare">Compare</a>
+</article>
+<article id="item-demo">
+<a class="sample" href="examples/demo.html" data-id="demo">
+<img src="thumbs/demo.jpg" alt="" title="PDF page 3" loading="lazy">
+Step reveals</a>
+<div>1 slide, 3 steps</div>
+<a href="examples/demo.html">HTML</a> <a href="examples/demo.pdf">PDF</a> <a href="source/demo.html">Source</a> <a href="examples/demo-handout.pdf">Handout</a>
+<a class="js" href="#example/demo/compare">Compare</a>
+</article>
+</div></section>
+<section id="figures"><h2>Figures</h2><div class="samples">
+<article id="item-kaobook-figures">
+<a class="sample" href="examples/kaobook-figures.html" data-id="kaobook-figures">
+<img src="thumbs/kaobook-figures.jpg" alt="" title="PDF page 4" loading="lazy">
+Midpoint and profile</a>
+<div>Kaobook, 8 steps</div>
+<a href="examples/kaobook-figures.html">HTML</a> <a href="examples/kaobook-figures.pdf">PDF</a> <a href="source/kaobook-figures.html">Source</a>
+<a class="js" href="#example/kaobook-figures/compare">Compare</a>
+</article>
+<article id="item-journal-figures">
+<a class="sample" href="examples/journal-figures.html" data-id="journal-figures">
+<img src="thumbs/journal-figures.jpg" alt="" title="PDF page 2" loading="lazy">
+Pulse superposition</a>
+<div>REVTeX 4.2, 4 steps</div>
+<a href="examples/journal-figures.html">HTML</a> <a href="examples/journal-figures.pdf">PDF</a> <a href="source/journal-figures.html">Source</a>
+<a class="js" href="#example/journal-figures/compare">Compare</a>
+</article>
+<article id="item-article-figures">
+<a class="sample" href="examples/article-figures.html" data-id="article-figures">
+<img src="thumbs/article-figures.jpg" alt="" title="PDF page 2" loading="lazy">
+Rayleigh scattering</a>
+<div>Sample article, 2 steps</div>
+<a href="examples/article-figures.html">HTML</a> <a href="examples/article-figures.pdf">PDF</a> <a href="source/article-figures.html">Source</a>
+<a class="js" href="#example/article-figures/compare">Compare</a>
+</article>
+</div></section>
+<section id="relativity">
+<h2>Built with TeXCast and SR Kit</h2>
+<div class="samples">
+<article>
+<a class="sample" href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/showcase/showcase.html" data-id="sr-showcase" data-external>
+<img src="assets/sr-showcase.jpg" alt="" loading="lazy" title="Showcase, PDF page 15">How far could you go in one lifetime?</a>
+<div>Special relativity, showcase talk</div>
+<a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/showcase/showcase.html">HTML</a>
+<a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/showcase/showcase.pdf">PDF</a>
+<a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/showcase/showcase-handout.pdf">Handout</a>
+</article>
+<article>
+<a class="sample" href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/lessons/01-light/lesson.html" data-id="sr-light" data-external>
+<img src="assets/sr-light.jpg" alt="" loading="lazy" title="Lesson 1, PDF page 12">Light and the postulates</a>
+<div>Special relativity, lesson 1</div>
+<a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/lessons/01-light/lesson.html">HTML</a>
+<a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/lessons/01-light/lesson.pdf">PDF</a>
+<a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/lessons/01-light/lesson-handout.pdf">Handout</a>
+</article>
+</div>
+<p><a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/">All eight lessons</a> &middot; <a href="https://github.com/TonyXTYan/SRKit">SR Kit</a> &middot;
+<a href="https://github.com/TonyXTYan/demo_TeXCast_SRKit">Demo sources</a></p>
+</section>
+<footer><a href="assets/TeXCast-LICENSE.txt">TeXCast license</a> &middot;
+SR Kit thumbnails from TonyXTYan’s talk and lesson PDFs, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
+</main>
+<main id="app" hidden></main>
+</body></html>

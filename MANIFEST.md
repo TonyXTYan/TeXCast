@@ -20,6 +20,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `html/tween.js`: how values move between key steps (player and stills)
 - `html/stills.js`: PDF stills of components
 - `html/present.js`, `html/present.css`: presenting add-on for the HTML player
+- `pages/gallery.py`: install the example gallery, render print views and format source downloads
 - `pages/previews.sh`, `pages/previews_manifest.py`: the Pages site's branch previews, previews page and `previews.json`
 
 ## Tests

@@ -1,0 +1,10 @@
+{"texcast":"0.1.0","mode":"slides","job":"media"}
+{"slide":"slide-1","number":"1","steps":3,"layout":"split","status":"none","transition":"fade","part":""}
+{"page":1,"slide":"slide-1","step":1}
+{"page":2,"slide":"slide-1","step":2}
+{"page":3,"slide":"slide-1","step":3}
+{"slide":"slide-2","number":"2","steps":2,"layout":"split","status":"none","transition":"fade","part":""}
+{"anim":"tc-embed-1","slide":"slide-2","preset":"appear","from":2,"until":null,"script":""}
+{"embed":"tc-embed-1","slide":"slide-2","url":"live.html","title":"A dot on a circle","from":2,"x":14.43,"y":17.53,"w":80.28,"h":50.28,"canvas":[160,90]}
+{"page":4,"slide":"slide-2","step":1}
+{"page":5,"slide":"slide-2","step":2}

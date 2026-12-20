@@ -16,6 +16,11 @@ here=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)
 mkdir -p "$site/dev"
 
+# Load the gallery from the same main checkout as site/index.html, even on preview runs.
+if [ -f "$site/../docs/gallery/catalog.json" ]; then
+  python3 -I "$site/../tools/pages/gallery.py" "$site"
+fi
+
 # a failed call stops the deploy rather than publishing the site without its previews
 : >"$tmp/all"
 page=1
