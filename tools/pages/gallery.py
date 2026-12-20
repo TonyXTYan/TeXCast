@@ -27,6 +27,8 @@ def source_page(root, key, title, stem):
 <link href="../style.css" rel="stylesheet">
 <main class="index"><a href="../" target="_top">TeXCast</a> / <a href="../{stem}.html" target="_top">{title}</a>
 <h1>Source files</h1>''']
+    if key == 'relativity':
+        body.append('<p><a href="https://github.com/TonyXTYan/demo_TeXCast_SRKit/tree/main/textbook">Full textbook source and original SR Kit figures</a></p>')
     if key != 'manual':
         body.append(f'<p><a href="../{stem}.texcast.jsonl" download>Download TeXCast manifest</a></p>')
     for i,(name,txt) in enumerate(files.items()):

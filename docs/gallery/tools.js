@@ -188,6 +188,13 @@ async function testBuild(d,f){
    expect(els('article img').every(img=>img.complete&&img.naturalWidth>0),'A figure did not load.');
    report.push(links.length+' internal links',d.math+' equations');
    if(d.plots)report.push(d.plots+' live figure'+(d.plots===1?'':'s'));
+   if(d.id==='relativity'){
+    const plots=els('.window.vector.live');
+    const steps=els('.plate .step').reduce((n,el)=>n+Number(el.textContent.split('/')[1]),0);
+    expect(plots.length===d.plots&&steps===d.steps,'Missing textbook figures or steps.');
+    expect(els('.experiment .scene').length===8&&els('.probe').length===5,'Missing experiment or coordinate readout.');
+    report.push(steps+' steps','8 experiments','5 coordinate probes');
+   }
    if(d.id==='kaobook'||d.id==='manual'){
     const margin=els('.tc-margin,.ltx_role_margin,.ltx_role_sidenote,.tc-margintoc');
     expect(margin.length===(d.id==='manual'?53:5),'Unexpected margin count.');

@@ -13,6 +13,19 @@
     "math": 12
   },
   {
+    "id": "relativity",
+    "title": "Special Relativity",
+    "kind": "Documents",
+    "info": "Kaobook textbook",
+    "hint": "Try a spacetime chart with the arrow keys, or use the slider in Chapter 6 to see how the sky changes at speed.",
+    "path": "examples/relativity",
+    "pages": 21,
+    "slides": 0,
+    "steps": 45,
+    "plots": 12,
+    "math": 287
+  },
+  {
     "id": "journal",
     "title": "Journal article",
     "kind": "Documents",
