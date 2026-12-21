@@ -69,12 +69,12 @@
   \iftexcast@figcanvas\expandafter\texcast@figurecanvas\else\expandafter\@firstoftwo\fi{%
   \iftexcast@beamer\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
   {\begin{tikzpicture}[remember picture,overlay,texcast canvas,shift={(current page.south west)}]
-     \texcast@makeregions\texcast@canvashook #1\texcast@canvasend
+     \texcast@makeregions\texcast@canvashook #1\texcast@capsend\texcast@canvasend
    \end{tikzpicture}}%
   {\par\noindent\resizebox{\linewidth}{!}{\begin{tikzpicture}[texcast canvas]
      \useasboundingbox (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);
      \fill[tcCanvas] (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);
-     \texcast@makeregions\texcast@canvashook #1\texcast@canvasend
+     \texcast@makeregions\texcast@canvashook #1\texcast@capsend\texcast@canvasend
      \draw[tcRule,line width=.4pt] (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);
    \end{tikzpicture}}\par}}{#1}}{}
 % A canvas the size of a figure (tcslide's size= key; texcast-slides.sty sets the sizes).
@@ -85,7 +85,7 @@
 \newcommand\texcast@figurepicture[1]{\begin{tikzpicture}[texcast canvas]
     \iftexcast@beamer\useasboundingbox (-\texcast@offx,-\texcast@offy) rectangle ++(\texcast@pagewf,\texcast@pagehf);
     \else\useasboundingbox (0,0) rectangle (\tcCanvasWidth,\tcCanvasHeight);\fi
-    \texcast@makeregions\texcast@canvashook #1\texcast@canvasend
+    \texcast@makeregions\texcast@canvashook #1\texcast@capsend\texcast@canvasend
   \end{tikzpicture}}
 \newcommand\texcast@figurecanvas[2]{% #1: the usual canvas (unused), #2: the content
   \iftexcast@beamer
@@ -105,6 +105,7 @@
   \fi}
 \let\texcast@canvashook\@empty
 \let\texcast@canvasend\@empty   % drawn last on the canvas (a slide's head, over a backdrop)
+\let\texcast@capsend\@empty   % a slide's captions (\tcCaption, texcast-slides.sty), drawn before that
 %
 % ---------------------------------------------------------------- placement
 % \tcPut[keys]{content}: put content in a region, by alignment.

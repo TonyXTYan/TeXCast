@@ -11,7 +11,7 @@
    Remotes  keys are read from ev.key, older key names, ev.code and keyCode, so most presentation remotes work;
             a held move key moves at most every 0.4 s; F5 never reloads.
    URL      #<slide>.<step> or #<number>.<step> (#3.2, #B1): go there, also when the hash changes (internal links)
-            ?static: start with fades off · ?invert=on|dark: slides drawn inverted (dark: only in dark mode)
+            ?static: start with fades off · ?dark=on|off|auto: dark mode (theme.js; default: follow the device)
             ?motion=on|off|auto: animate or not whatever the system's reduced-motion setting says (motion.js);
             under reduced motion, A turns animations on (saved) and reloads at the same step
             ?presenter: this page is the presenter window; ?mirror: a frame of it, showing what the slides
@@ -101,9 +101,11 @@
       return `<div class="tc-ns${f === now ? ' now' : f > k ? ' later' : ''}"><div class="tc-sn">step ${f}</div><p>${esc(n.text)}</p></div>`; }).join('');
   }
 
-  // invert the slides for a dark room or page (never by default)
-  const inv = (Q.get('invert') || '').toLowerCase();
-  if (inv === 'on' || inv === 'dark' && matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('tc-inv');
+  // dark mode is theme.js's (decision 48); the old ?invert=on|dark is read there
+  const DK = TC.dark || {on: false, fixed: true, toggle() {}};
+  const keep = i => S[i].dataset.dark === 'keep' ? ' keep' : '';
+  const darkText = () => `Dark mode ${DK.on ? 'on' : 'off'}` + (DK.choice === 'auto' ? ' (following the device)' : '');
+  function darkToggle() { if (DK.fixed) return; DK.toggle(); toast(darkText()); }
 
   if (Q.has('presenter')) return presenter();
   if (Q.has('mirror')) return mirror();
@@ -177,7 +179,7 @@
   const GMIN = 110;
   let gridSel = 0;
   function buildGrid() {
-    const tiles = S.map((s, i) => `${i && backup(i) && !backup(i - 1) ? '<div class="gsep">Backup</div>' : ''}<button class="tile" data-i="${i}">` +
+    const tiles = S.map((s, i) => `${i && backup(i) && !backup(i - 1) ? '<div class="gsep">Backup</div>' : ''}<button class="tile${keep(i)}" data-i="${i}">` +
       `${thumb(i)}<span class="lb">${esc(LBL[i])} <i>· ${D.steps(i)} step${D.steps(i) > 1 ? 's' : ''}</i></span></button>`).join('');
     grid.innerHTML = `<button class="x" aria-label="Close">×</button><div class="tiles">${tiles}</div>`;
   }
@@ -246,7 +248,7 @@
   const strip = el('div', {id: 'tc-strip', role: 'navigation', 'aria-label': 'Slides'}, body);
   function buildStrip() {
     strip.innerHTML = S.map((s, i) => `${i && backup(i) && !backup(i - 1) ? '<div class="fsep"><span>Backup</span></div>' : ''}` +
-      `<button class="ft" data-i="${i}" tabindex="-1">${thumb(i)}<span class="lb">${esc(LBL[i])}</span></button>`).join('');
+      `<button class="ft${keep(i)}" data-i="${i}" tabindex="-1">${thumb(i)}<span class="lb">${esc(LBL[i])}</span></button>`).join('');
   }
   // S glides: the strip slides up from the bottom (down on close) while the slide moves and shrinks
   // into its new place above it (a transform only, so nothing is laid out again each frame)
@@ -323,7 +325,7 @@
     const it = (label, key, act, on) => ({label, key, act, on});
     return [it('Next', '→', () => next()), it('Previous', '←', () => back()), it('First slide', 'Home', () => go(0, 1)), it('Last slide', 'End', end), null,
       it('Go to slide…', '3 ⏎', () => setBuf('', true)), it('Overview', 'G', () => openGrid(true)), it('Filmstrip', 'S', () => openStrip(!body.classList.contains('tc-strip')), body.classList.contains('tc-strip')), null,
-      it('Full screen', 'F', fullscreen, !!document.fullscreenElement), it('Black screen', 'B', () => setBlank('black')), it(M.reduced ? `Animations (${motionWhy()})` : motionWhy() ? `Fades (${motionWhy()})` : 'Fades', 'A', toggleAnims, animsOn()), null,
+      it('Full screen', 'F', fullscreen, !!document.fullscreenElement), it('Black screen', 'B', () => setBlank('black')), ...(DK.fixed ? [] : [it(DK.choice === 'auto' ? 'Dark mode (device)' : 'Dark mode', 'I', darkToggle, DK.on)]), it(M.reduced ? `Animations (${motionWhy()})` : motionWhy() ? `Fades (${motionWhy()})` : 'Fades', 'A', toggleAnims, animsOn()), null,
       it('Presenter window', 'P', presenterWindow), it('Speaker notes here', 'N', () => openNotes(!notesBox.classList.contains('show')), notesBox.classList.contains('show')),
       it('Help', '?', () => openHelp(true))];
   }
@@ -361,14 +363,14 @@
     ['Views', [['G or O', 'overview of all slides', 'g'], ['S or D', 'filmstrip', 's'], ['F', 'full screen', 'f'], ['E', 'explore panel, on slides with controls', 'e'],
       ['B or .', 'black screen', 'b'], ['W or ,', 'white screen', 'w']]],
     ['Presenter', [['P', 'presenter window (notes, next step, timer)', 'p'], ['N', 'speaker notes on this screen', 'n']]],
-    ['Display', [['A', 'fades on / off (under reduced motion: animations on, then reload)', 'a'], ['T', 'progress bar', 't'], ['H', 'slide and step number', 'h'],
+    ['Display', [['A', 'fades on / off (under reduced motion: animations on, then reload)', 'a'], ['I', 'dark mode on / off (by default it follows the device)', 'i'], ['T', 'progress bar', 't'], ['H', 'slide and step number', 'h'],
       ['R', 'reset the view', 'r'], ['Right-click, long-press', 'menu', 'menu'], ['? · Esc', 'this help · close', null]]]];
   const help = el('div', {id: 'tc-help', class: 'tc-overlay', role: 'dialog', 'aria-label': 'Keys'}, body);
   help.innerHTML = '<div class="box"><button class="x" aria-label="Close">×</button><h2>Keys</h2><div class="groups">' +
     KEYS.map(([g, rows]) => `<section><h3>${esc(g)}</h3><dl>${rows.map(([k, w, a]) => `<div${a ? ` class="act" tabindex="0" data-a="${esc(a)}"` : ''}><dt>${esc(k)}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl></section>`).join('') +
     '</div><p class="st"></p></div>';
   function openHelp(on) { help.classList.toggle('show', on);
-    if (on) help.querySelector('.st').textContent = `${motionText()} · speaker notes ${NOTES ? 'in this build' : 'not in this build'} · ${N} slides`; }
+    if (on) help.querySelector('.st').textContent = `${motionText()} · ${darkText()} · speaker notes ${NOTES ? 'in this build' : 'not in this build'} · ${N} slides`; }
   function helpRun(a) { openHelp(false);
     if (a === 'goto') setBuf('', true); else if (a === 'menu') openMenu(innerWidth / 2 - 115, innerHeight / 3, false);
     else onKey({key: a, preventDefault() {}, repeat: false}); }
@@ -380,7 +382,7 @@
 
   // ---- keyboard
   let lastRep = 0, lastB = 0;
-  const TOGGLES = 'gobwfsdpnathre?.,[]';
+  const TOGGLES = 'gobwfsdpnathrei?.,[]';
   function onKey(ev) {
     const k = keyOf(ev), lk = k.length === 1 ? k.toLowerCase() : k, mod = isMod(ev);
     if (k === 'F5' && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); if (!ev.repeat) fullscreen(); return; }   // remotes' start / stop: never a reload
@@ -417,6 +419,7 @@
     else if (lk === 'p') presenterWindow();
     else if (lk === 'n') openNotes(!notesBox.classList.contains('show'));
     else if (lk === 'a') toggleAnims();
+    else if (lk === 'i') darkToggle();
     else if (lk === 't') { progOn = !progOn; status(); }
     else if (lk === 'h') { hudOn = !hudOn; status(); }
     else if (lk === 'r') resetView();

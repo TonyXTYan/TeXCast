@@ -5,7 +5,8 @@ html,body{overscroll-behavior:none;touch-action:manipulation;}
 .tc-static .slide,.tc-static .step{transition:none!important;}
 body.tc-idle,body.tc-idle *{cursor:none!important;}
 body.tc-idle .tc-overlay,body.tc-idle .tc-overlay *,body.tc-idle #tc-menu,body.tc-idle #tc-menu *,body.tc-idle #tc-strip *{cursor:default!important;}
-.tc-inv .slide,.tc-inv #tc-grid img,.tc-inv #tc-strip img,.tc-inv #tc-pv .frame img{filter:invert(1) hue-rotate(180deg);}
+/* dark mode (theme.js): the overview and filmstrip pictures are inverted as the slides are, but for dark=keep */
+.tc-dark #tc-grid .tile:not(.keep) img,.tc-dark #tc-strip .ft:not(.keep) img{filter:invert(1) hue-rotate(180deg);}
 /* links from the PDF, over the slide */
 .tc-links{position:absolute;inset:0;z-index:1;pointer-events:none;}
 .tc-link{position:absolute;display:block;pointer-events:auto;border-radius:2px;}

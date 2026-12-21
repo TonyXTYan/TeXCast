@@ -6,6 +6,28 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- Dark mode in the HTML player (every build): when the device is in dark mode the slides are
+  drawn inverted with their hues kept; the I key, a button at the bottom left (shown while the
+  pointer moves), the presenting add-on's menu and `?dark=on|off|auto` override it, kept in the
+  browser and followed by an open presenter window. Text size stays fixed. `dark=keep` on a
+  slide (or `\tcSetDark{keep}`) leaves it as drawn. `?invert=` still works. A figure in a web
+  edition follows the reader's own theme. New `tools/html/theme.js`. Decision 48.
+- Captions: `\tcCaption[step=, say=, audio=, wait=]{text}` puts a caption on each step of a
+  slide, like a subtitle, each until the next starts. Handouts and print show the last caption,
+  or all of them in order with `\tcSetCaptions{handout=all}`; `\tcSetCaptions` also sets the
+  region, alignment, width, node and font. Short name `\Caption`. Decision 49.
+- Guided mode: `tools/texcast -G` (`steps2html.py --guide`, `tools/html/guide.js`). Play (or K)
+  plays the deck by itself, each step as long as its caption takes to read; the voiceover, off
+  until the viewer turns it on (Voice or V), reads each caption with the browser's voice (`say=`,
+  else the text drawn in the caption's box) or plays its recording (`audio=`, put in the page).
+  Decision 50.
+- The morph transition: `transition=morph` on a slide (or `\tcSetTransition{morph}`) glides
+  each `morph=` object that has a version on the slide before into its new place, as Keynote's
+  magic move; the rest cross-fades. Decision 51.
+- Gallery: its slide decks are built from `examples/` with `-P -G` every time the site is
+  built, no longer kept as built pages; a new example, `examples/guided`, shows captions, guided
+  mode, the morph transition and dark mode. Decision 52. Tests: `tests/player.test.js`, and new
+  checks in `tests/html.sh` and `tests/examples.sh`.
 - Web editions: `tools/texcast -W` makes a paper, thesis or book (any class but beamer) into
   `FILE.html`, a page to read on screen with `FILE.pdf` beside it. The page has the contents,
   View settings (theme, text size, figures at print size or column width, layout, animated

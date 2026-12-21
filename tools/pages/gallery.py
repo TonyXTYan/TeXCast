@@ -1,9 +1,10 @@
 """Install the gallery: build its documents from source, then make their print views and source pages.
 
-The documents (the book, thesis, journal and article readers, and their figure decks) are
-built from examples/ by tools/pages/editions.sh, with tools/texcast -W and -H, every time the
-site is built; only the slide examples and the two benchmarks (the kaobook manual and the
-Special Relativity textbook) are kept as built pages in docs/gallery/examples.
+The documents (the book, thesis, journal and article readers, and their figure decks) and the
+slide decks are built from examples/ by tools/pages/editions.sh, with tools/texcast -W, -H and
+-P -G, every time the site is built; only the two benchmarks (the kaobook manual and the
+Special Relativity textbook) are kept as built pages in docs/gallery/examples. A catalogue entry
+with no picture in docs/gallery/thumbs gets one made from its first page.
 """
 # Part of TeXCast. LPPL 1.3c or later (see LICENSE).
 import json
@@ -86,6 +87,10 @@ def install(root):
         outputs = [('.pdf', 1700, 'pages')]
         if entry['kind'] == 'Slides':
             outputs.append(('-handout.pdf', 1600, 'slides'))
+        thumb = root / 'thumbs' / (entry['id'] + '.jpg')
+        if not thumb.exists():
+            subprocess.run(['pdftoppm', '-f', '1', '-l', '1', '-singlefile', '-scale-to', '640', '-jpeg',
+                            '-jpegopt', 'quality=82', root / (stem + '.pdf'), thumb.with_suffix('')], check=True)
         for suffix, scale, key in outputs:
             pdf = root / (stem + suffix)
             count = render(pdf, scale)

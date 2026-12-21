@@ -147,7 +147,41 @@ if grep -Eq 'texcast@point\{crest\}\{11(\.[0-9]+)?\}\{31(\.[0-9]+)?\}' "$tmp/tw/
 if [ "$(pdftotext "$tmp/tw/tween.pdf" - | grep -c 'a crest')" = 3 ]; then ok "the PDF has the label on each step"; else bad "the PDF has the label on each step"; fi
 if has "$tmp/tw/tween.html" 'data-layer="tc-label-1"' && has "$tmp/tw/tween.html" 'function pin'; then ok "the HTML moves the label"; else bad "the HTML moves the label"; fi
 if has "$tmp/tw/tween.html" 'function mirror' && has "$tmp/tw/tween.html" 'mirror-ready' && has "$tmp/tw/tween.html" 'setUser'; then ok "the presenter window shows the deck live"; else bad "the presenter window shows the deck live"; fi
+# captions (\tcCaption), guided mode (-G), the morph transition and dark mode: examples/guided
+g=examples/guided/guided.tex
+sh "$root/tools/texcast" -m all -P -G -o "$tmp/G" "$root/$g" >"$tmp/log-G.txt" 2>&1 || { cat "$tmp/log-G.txt"; exit 1; }
+sh "$root/tools/texcast" -H -o "$tmp/GH" "$root/$g" >"$tmp/log-GH.txt" 2>&1 || { cat "$tmp/log-GH.txt"; exit 1; }
+G=$tmp/G/guided.html Gm=$tmp/G/guided.texcast.jsonl
+if python3 -c 'import json,sys
+c=[json.loads(l) for l in open(sys.argv[1]) if l.startswith("{\"caption\"")]
+assert len(c)==7, c
+one=[x for x in c if x["slide"]=="slide-1"]
+assert [(x["from"],x["until"]) for x in one]==[(1,1),(2,2),(3,None)], one
+assert "say" not in one[0] and one[2]["say"].startswith("With the voice on, the deck waits for the voice"), one
+assert all(x["w"]>50 and x["h"]>2 and x["canvas"]==[160,90] for x in c), c
+four=[x for x in c if x["slide"]=="slide-4"]
+assert [(x["from"],x["until"]) for x in four]==[(2,None)], four' "$Gm"; then ok "captions are in the manifest"; else bad "captions are in the manifest"; fi
+if pdftotext -f 2 -l 2 "$tmp/G/guided.pdf" - | tr '\n' ' ' | grep -q 'Each caption shows on its own step' \
+  && ! pdftotext -f 2 -l 2 "$tmp/G/guided.pdf" - | grep -q 'like a short narrated video'; then ok "each step shows its own caption"; else bad "each step shows its own caption"; fi
+if pdftotext -f 1 -l 1 "$tmp/G/guided-handout.pdf" - | tr '\n' ' ' | python3 -c 'import sys; t=sys.stdin.read()
+a,b,c=(t.find(x) for x in ("narrated video","own step","finish before"))
+assert 0<=a<b<c, (a,b,c)'; then ok "handout=all shows every caption in order"; else bad "handout=all shows every caption in order"; fi
+mkdir -p "$tmp/last"; sed 's/handout=all,//' "$root/$g" >"$tmp/last/guided.tex"
+sh "$root/tools/texcast" -m handout -o "$tmp/last/out" "$tmp/last/guided.tex" >"$tmp/log-last.txt" 2>&1 || { cat "$tmp/log-last.txt"; exit 1; }
+if pdftotext -f 1 -l 1 "$tmp/last/out/guided-handout.pdf" - | tr '\n' ' ' | grep -q 'finish before' \
+  && ! pdftotext -f 1 -l 1 "$tmp/last/out/guided-handout.pdf" - | grep -q 'narrated video'; then ok "handouts show the last caption by default"; else bad "handouts show the last caption by default"; fi
+if has "$G" 'addons:\["present", "guide"\]' && has "$G" 'data-captions=' && has "$G" 'function plan'; then ok "-G adds guided mode"; else bad "-G adds guided mode"; fi
+if python3 -c 'import re,sys,json,html
+h=open(sys.argv[1]).read()
+c=json.loads(html.unescape(re.search(r"<section[^>]*id=\"slide-1\"[^>]*data-captions=\"([^\"]*)\"",h).group(1)))
+assert c[0]["say"].startswith("This deck plays by itself, like a short narrated video"), c[0]
+assert c[2]["say"].startswith("With the voice on, the deck waits for the voice"), c[2]
+assert "audio" not in c[0]' "$G"; then ok "guided mode reads the caption's words from the PDF, or say="; else bad "guided mode reads the caption's words from the PDF, or say="; fi
+if has "$tmp/GH/guided.html" 'data-captions=' || has "$tmp/GH/guided.html" 'function plan'; then bad "without -G no guided mode"; else ok "without -G no guided mode"; fi
+if has "$G" 'id="slide-3" data-number="3" data-transition="morph"' && has "$G" 'function crossMorph'; then ok "the morph transition reaches the HTML"; else bad "the morph transition reaches the HTML"; fi
+if has "$Gm" '"dark":"keep"' && has "$G" 'data-dark="keep"' && [ "$(grep -o 'data-dark="keep"' "$G" | wc -l | tr -d ' ')" = 1 ]; then ok "dark=keep reaches the HTML"; else bad "dark=keep reaches the HTML"; fi
+for f in "$H" "$G"; do if python3 -c 'import sys; h=open(sys.argv[1]).read(); i=h.find("texcast:dark"); assert 0<i<h.find("</head>")' "$f"; then ok "dark mode in the head of $(basename "$(dirname "$f")")"; else bad "dark mode in the head of $(basename "$(dirname "$f")")"; fi; done
 if command -v node >/dev/null 2>&1; then
-  for f in player.js present.js motion.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
+  for f in player.js present.js motion.js theme.js guide.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi
 [ $fail = 0 ] && echo "All HTML tests passed." || { echo "HTML tests failed."; exit 1; }

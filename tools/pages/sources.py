@@ -42,6 +42,12 @@ scripts = []
 if manifest.exists():
     for line in manifest.read_text(encoding='utf-8').splitlines():
         rec = json.loads(line) if line.strip() else {}
+        # a live embed's page beside the deck (media's live.html)
+        u = rec.get('url') if rec.get('embed') else None
+        if u and '://' not in u and not u.startswith('/'):
+            p = (home / u.split('#')[0].split('?')[0]).resolve()
+            if p.is_file() and home in p.parents and p not in scripts:
+                scripts.append(p)
         if rec.get('script'):
             p = (home / rec['script']).resolve()
             if p.is_file() and p not in scripts:

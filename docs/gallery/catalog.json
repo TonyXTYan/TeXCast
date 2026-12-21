@@ -156,6 +156,19 @@
     "math": 0
   },
   {
+    "id": "guided",
+    "title": "Guided tour",
+    "kind": "Slides",
+    "info": "Guided mode",
+    "hint": "Press Play to let the deck run by itself, and Voice to hear the captions. The third slide glides in with a morph.",
+    "path": "examples/guided",
+    "pages": 8,
+    "slides": 4,
+    "steps": 8,
+    "plots": 0,
+    "math": 0
+  },
+  {
     "id": "kaobook-figures",
     "title": "Midpoint and profile",
     "kind": "Figures",

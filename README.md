@@ -77,6 +77,14 @@ with `latexmk -lualatex`.
   `\tcPut[morph=box, until=1]{..}` and `\tcPut[morph=box, in=column, from=2]{..}`, and the
   HTML player glides one into the next, moving, scaling and cross-fading. PDFs are
   unchanged. See [`examples/morph`](examples/morph).
+- **Morph between slides**: `transition=morph` on a slide glides the objects whose
+  `morph=` name is also on the slide before, as Keynote's magic move does.
+- **Captions and guided mode**: `\tcCaption{..}` puts a subtitle-like caption on each step
+  (handouts show the last one, or all of them with `\tcSetCaptions{handout=all}`);
+  `tools/texcast -G` lets the HTML deck play by itself, with a voiceover the viewer can turn on
+  that reads the captions or plays their recordings. See [`examples/guided`](examples/guided).
+- **Dark mode**: the HTML player draws the slides light on dark when the device is in dark
+  mode; I or a button overrides it, and `dark=keep` leaves a slide as drawn.
 - **Presenting from the browser** (opt-in): `tools/texcast -P` adds remote-friendly keys,
   an overview, a presenter window with notes, the current and next steps shown live, a timer, black screen, links and
   more to the HTML; `-N` adds speaker notes written with `\tcNote`. See

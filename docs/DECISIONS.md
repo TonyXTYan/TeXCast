@@ -599,3 +599,84 @@ sample article gains the reader's newer contents and layout, and the figure deck
 player's newer features (slide text, motion setting). The kaobook manual (a benchmark that
 needs bindings for kaobook's bibliography, theorems and boxes) and the Special Relativity
 textbook (its course extras live in the demo repository) are still kept as built pages.
+
+## 48. Dark mode in the player follows the device
+
+The slides in the HTML player are pictures of the PDF's pages, so the player has no colours of
+its own to swap. Dark mode draws the slides inverted with their hues turned back
+(`invert(1) hue-rotate(180deg)`): white pages become near black, black text white, and a blue
+stays blue. This was already the presenting add-on's `?invert=on`, never on by default.
+
+It is now part of every HTML build (`tools/html/theme.js`, in the page's head like the motion
+setting of decision 38) and on by default when the device is in dark mode, so a deck opened on a
+phone at night matches the phone. The viewer can override it, both ways: the I key, a button at
+the bottom left that shows while the pointer moves, an entry in the add-on's menu, and
+`?dark=on|off|auto`. The choice is kept in the browser for TeXCast decks on that site, and a
+presenter window follows a change at once. Toggling back to what the device shows forgets the
+choice, so the deck follows the device again. `?invert=on|dark` still works.
+
+Text size stays fixed: the player scales the slide to the window and has no text size setting,
+because a slide is laid out as a page; reading the text larger is the web edition's job.
+
+Inverting is wrong for a photo, or for a slide already drawn light on dark, so a slide can opt
+out (`dark=keep`, or `\tcSetDark{keep}` for a whole deck); its overview and filmstrip pictures
+stay as drawn too. A figure in a web edition is never inverted by the player: the reader has its
+own theme, so its figure frames carry `<meta name="texcast-dark" content="off">`.
+
+## 49. Captions: one per step, the last or all of them in handouts
+
+A deck that is watched rather than presented needs what would have been said: a caption along
+the bottom, like a subtitle, that changes with the steps (the SR showcase made one by hand, see
+demo_TeXCast_SRKit's gap 16). Written with `\Only`, every caption has an end, so the handout,
+which shows a slide's final state, showed none.
+
+`\tcCaption[step=, say=, audio=, wait=]{text}` puts captions on a slide in order: each starts
+on its own step (by default the step after the one before) and shows until the next one starts,
+the last to the end of the slide. They are collected while the slide is drawn and placed when
+the canvas ends, so a caption never needs an `until`. Handouts and print show the last caption
+(`handout=last`, the default) or all of them in order (`\tcSetCaptions{handout=all}`), which
+reads like a transcript. `\tcSetCaptions` also sets where they go (the region `caption` when the
+style defines one, else the bottom of `body`), the node and the font.
+
+Each caption is written to the manifest with its steps, its LaTeX, its box on the page, and
+`say`, `audio` and `wait` when given, so the HTML can read it out (decision 50).
+
+## 50. Guided mode: the deck plays itself, the voiceover is the viewer's choice
+
+`tools/texcast -G` adds guided mode (`tools/html/guide.js`): a Play button (and K) plays the
+deck by itself. Each step stays as long as its caption takes to read (about 2.9 words a second,
+at least 2.5 s), or its `wait=`; a step with no caption stays 4 s; the deck stops at the end.
+Stepping by hand while it plays goes on playing from there.
+
+The voiceover is off until the viewer turns it on (Voice, or V), on every visit, because sound
+that starts by itself is unwelcome in most places a deck is opened. With it on, each caption is
+heard when it first shows and the deck waits for it to end. The voice is a recording where the
+caption has one (`audio=`; the file is put in the page, which stays one file), else the
+browser's own speech synthesis. What it reads is `say=` when given, else the caption's text as
+drawn, read from the PDF inside the caption's box: that turns math and macros into what the
+reader actually sees, which a reading of the LaTeX source cannot do. Speaker notes are never read
+out: they are the presenter's, and stay out of published pages (decision 20).
+
+Guided mode is opt-in, like the presenting add-on, and works with it (-P -G). It is not the
+"watch mode" of the roadmap, which rebuilds a changed slide while the author edits.
+
+## 51. The morph transition between slides
+
+Morphs (decision 27) glide one version of a named object into the next between steps of a
+slide. Keynote's magic move does the same between slides, which is how a talk shows that the
+object on this slide is the one from the last. `transition=morph` on a slide (or
+`\tcSetTransition{morph}`) does it in the HTML player: when the deck moves onto that slide from
+the one before (or back), each `morph=` name that has a version on both glides from one to the
+other while the rest of the pages cross-fade. Copies of the two versions are drawn over both
+slides for the glide, with the same transform and cross-fade as a morph within a slide, and
+removed at the end, so neither slide is changed. Names that are on one slide only fade with
+their slide. Matching is by name, not by content, so it is the author who says what is the
+same object. PDFs are unchanged; reduced motion and jumps show the new slide at once.
+
+## 52. The gallery builds its slide decks from source
+
+Like the documents (decision 47), the gallery's slide decks are now built from `examples/`
+every time the site is built, with the presenting add-on and guided mode (`-P -G`), so they show
+the player as it is now. A deck that has no picture in `docs/gallery/thumbs` gets one made
+from its first page. A new example, `examples/guided`, shows captions, guided mode, the morph
+transition and a slide that keeps its colours in dark mode.

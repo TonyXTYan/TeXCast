@@ -1,0 +1,50 @@
+% guided.tex: TeXCast example of the player's guided mode, captions, the morph transition
+% between slides and dark mode. Made-up content.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+% Build: tools/texcast -m all -P -G examples/guided/guided.tex
+% In the HTML, Play (or K) plays the deck by itself; Voice (or V) turns on the voiceover, which
+% reads each caption as it appears. I turns dark mode on or off (by default it follows the device).
+% The handout shows every caption of a slide (\tcSetCaptions{handout=all}).
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\tcDefineRole{Box}{2A78D6}
+\tcDefineRole{Alt}{D55181}
+\tcSetCaptions{handout=all,node={fill=tcCanvas,fill opacity=.85,text opacity=1,inner sep=1.5mm}}
+\begin{document}
+
+\begin{tcslide}[steps=3,layout=full]{A deck that plays itself}
+  \Put[in=body,align=north west,width=120]{Press \textbf{Play} (or K) and the deck moves on by
+    itself, one step per caption. Press \textbf{Voice} (or V) to hear the captions.}
+  \Put[in=body,align=west,from=2]{\tcRole{Box}{Each step has its own caption.}}
+  \Put[in=body,align=south west,from=3,width=120]{\tcRole{Alt}{Stepping by hand still works, and the
+    deck plays on from there.}}
+  \Caption{This deck plays by itself, like a short narrated video.}
+  \Caption{Each caption shows on its own step, along the bottom, like a subtitle.}
+  \Caption[say={With the voice on, the deck waits for the voice to finish before it moves on.}]{%
+    With the voice on, the deck waits for it to finish before moving on.}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,layout=full]{One box, two slides}
+  \Put[morph=box,in=body,align=west,until=1]{\tikz[x=1mm,y=1mm]\fill[tcBox] (0,0) rectangle (36,18);}
+  \Put[morph=box,in=body,align=center,from=2]{\tikz[x=1mm,y=1mm]\fill[tcBox] (0,0) rectangle (24,24);}
+  \Put[morph=tag,in=body,align=south west]{A box called \texttt{box}}
+  \Caption{An object with a morph name glides from step to step.}
+  \Caption[say={On the next slide, the object with the same name glides on from here.}]{%
+    The next slide has an object with the same name: watch it glide across.}
+\end{tcslide}
+
+\begin{tcslide}[steps=1,layout=full,transition=morph]{The same box, moved on}
+  \Put[morph=box,in=body,align=north east]{\tikz[x=1mm,y=1mm]\fill[tcAlt] (0,0) rectangle (50,12);}
+  \Put[morph=tag,in=body,align=south east]{\tcRole{Alt}{Still the box, in a new place}}
+  \Caption{With transition=morph, matching objects glide between slides, as in Keynote.}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,layout=plain,dark=keep]{Some slides keep their colours}
+  \Put[in=page,align=center]{\tikz[x=1mm,y=1mm]\fill[black!88] (0,0) rectangle (160,90);}
+  \Put[in=body,align=north west,node={text=white}]{\Large Some slides keep their colours}
+  \Put[in=body,align=center,width=110,node={text=white}]{This slide is drawn light on dark
+    already, so dark mode leaves it as it is (\texttt{dark=keep}).}
+  \Caption[step=2]{In dark mode the other slides are drawn inverted; this one stays as drawn.}
+\end{tcslide}
+
+\end{document}

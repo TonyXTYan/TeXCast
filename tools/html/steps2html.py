@@ -45,7 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def read_manifest(path):
-    pages, slides, anims, embeds, tweens, layers, morphs, controls = {}, [], {}, {}, {}, {}, {}, {}
+    pages, slides, anims, embeds, tweens, layers, morphs, controls, captions = {}, [], {}, {}, {}, {}, {}, {}, {}
     with open(path, encoding='utf-8') as f:
         for line in f:
             line = line.strip()
@@ -60,6 +60,8 @@ def read_manifest(path):
                 controls.setdefault(rec['slide'], []).append(rec)
             elif 'morph' in rec:
                 morphs.setdefault(rec['slide'], []).append(rec)
+            elif 'caption' in rec:
+                captions.setdefault(rec['slide'], []).append(rec)
             elif 'page' in rec:
                 if not rec.get('sample'):
                     pages[int(rec['page'])] = rec
@@ -69,7 +71,7 @@ def read_manifest(path):
                 embeds.setdefault(rec['slide'], []).append(rec)
             elif 'slide' in rec:
                 slides.append(rec)
-    return pages, slides, anims, embeds, tweens, layers, morphs, controls
+    return pages, slides, anims, embeds, tweens, layers, morphs, controls, captions
 
 
 def read_decklinks(path):
@@ -121,6 +123,75 @@ def step_texts(pdf, manifest, wanted):
     pages = read_manifest(manifest)[0]
     return {(r['slide'], int(r['step'])): page_text(pdf, p) for p, r in sorted(pages.items())
             if (r['slide'], int(r['step'])) in wanted}
+
+
+AUDIO = {'.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.ogg': 'audio/ogg',
+         '.oga': 'audio/ogg', '.opus': 'audio/ogg', '.wav': 'audio/wav', '.webm': 'audio/webm', '.flac': 'audio/flac'}
+
+
+def page_size(pdf, p):
+    """The size of page p in points (pdfinfo), or None."""
+    try:
+        r = subprocess.run(['pdfinfo', '-f', str(p), '-l', str(p), pdf], capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    m = re.search(r'Page\s+\d+\s+size:\s*([\d.]+)\s*x\s*([\d.]+)', r.stdout.decode('utf-8', 'replace'))
+    return (float(m.group(1)), float(m.group(2))) if m else None
+
+
+def box_text(pdf, p, rec):
+    """The text inside a box of the canvas (x, y, w, h in mm from the lower left, as the
+    manifest gives it) on page p of pdf, read with pdftotext, one line."""
+    size = page_size(pdf, p)
+    W, H = rec.get('canvas') or [160, 90]
+    if not size or not W or not H:
+        return ''
+    sx, sy = size[0] / W, size[1] / H
+    x, y = max(0.0, (rec['x'] - 1) * sx), max(0.0, (H - rec['y'] - rec['h'] - 1) * sy)
+    args = ['pdftotext', '-enc', 'UTF-8', '-r', '72', '-x', str(int(x)), '-y', str(int(y)),
+            '-W', str(int((rec['w'] + 2) * sx) + 1), '-H', str(int((rec['h'] + 2) * sy) + 1),
+            '-f', str(p), '-l', str(p), pdf, '-']
+    try:
+        r = subprocess.run(args, capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return ''
+    return ' '.join(r.stdout.decode('utf-8', 'replace').replace('-\n', '').split())
+
+
+def plain(tex):
+    """A rough reading of a caption's LaTeX, when its text cannot be read from the PDF."""
+    t = re.sub(r'(?<!\\)%.*', '', tex)
+    t = re.sub(r'\\[a-zA-Z@]+\*?(\[[^]]*\])?', ' ', t)
+    t = re.sub(r'[{}$^_~\\]', ' ', t)
+    return ' '.join(t.split())
+
+
+def guide_captions(recs, pages, pdf, srcdir):
+    """A slide's captions for guided mode: from, until, the words to say (say=, else the text
+    drawn in the caption's box on the PDF page where it first shows, else a reading of its
+    LaTeX), the recording (audio=, put in the page as a data: address) and wait=."""
+    out = []
+    where = {(r['slide'], int(r['step'])): p for p, r in sorted(pages.items(), reverse=True)}
+    for c in sorted(recs, key=lambda c: int(c['from'])):
+        item = {'from': int(c['from']), 'until': c.get('until')}
+        say = c.get('say') or ''
+        if not say:
+            p = where.get((c['slide'], int(c['from'])))
+            say = box_text(pdf, p, c) if p else ''
+        item['say'] = say or plain(c.get('text', ''))
+        if c.get('wait') is not None:
+            item['wait'] = c['wait']
+        if c.get('audio'):
+            path = os.path.join(srcdir, c['audio'])
+            kind = AUDIO.get(os.path.splitext(path)[1].lower())
+            if kind and os.path.isfile(path):
+                with open(path, 'rb') as f:
+                    item['audio'] = f'data:{kind};base64,' + base64.b64encode(f.read()).decode('ascii')
+            else:
+                print(f'steps2html: the recording {c["audio"]} (slide {c["slide"]}) is missing or not a sound file '
+                      f'({", ".join(sorted(AUDIO))}); guided mode will use the browser\'s voice', file=sys.stderr)
+        out.append(item)
+    return out
 
 
 def pdf_title(pdf):
@@ -283,6 +354,8 @@ def main():
     ap.add_argument('--thumbs', metavar='PDF', help='with --present: the full slides PDF (and its manifest beside it), '
                     'for thumbnails of slides whose components or moving objects the player draws')
     ap.add_argument('--loop', action='store_true', help="loop each slide's steps by themselves, with a button and the L key to stop them (loop.js)")
+    ap.add_argument('--guide', action='store_true', help='guided mode (guide.js): the deck plays by itself, with the '
+                    'captions (\\tcCaption) read out by a voiceover the viewer can turn on')
     ap.add_argument('--notes', metavar='FILE', help='with --present: speaker notes from \\tcNote (<job>.texcast-notes.jsonl)')
     a = ap.parse_args()
     if a.notes and not a.present:
@@ -291,7 +364,7 @@ def main():
         if not shutil.which(tool):
             sys.exit(f'steps2html: {tool} (Poppler) is needed')
     manifest = a.manifest or os.path.splitext(a.pdf)[0] + '.texcast.jsonl'
-    pages, slides, anims, embeds, tweens, layers, morphs, controls = read_manifest(manifest)
+    pages, slides, anims, embeds, tweens, layers, morphs, controls, captions = read_manifest(manifest)
     if not pages:
         sys.exit('steps2html: the manifest lists no pages; build in slides mode first')
     n = len(pages)
@@ -312,6 +385,11 @@ def main():
         if p in pages:
             links.setdefault(pages[p]['slide'], []).append((int(pages[p]['step']), rect, href, label))
     info = {s['slide']: s for s in slides}
+    guided = {}
+    if a.guide:
+        tpdf = a.text or a.pdf
+        tpages = read_manifest(os.path.splitext(a.text)[0] + '.texcast.jsonl')[0] if a.text else pages
+        guided = {name: guide_captions(recs, tpages, tpdf, a.srcdir) for name, recs in captions.items()}
     wanted = {(r['slide'], int(r['step'])) for r in pages.values()}
     if a.text:
         texts = step_texts(a.text, os.path.splitext(a.text)[0] + '.texcast.jsonl', wanted)
@@ -329,13 +407,15 @@ def main():
         clear = (f' class="slide tc-clear" style="background:#{html.escape(str(back[0].get("background", "FFFFFF")))}"'
                  if back else ' class="slide"')
         tr = str(meta.get('transition', '') or '')
+        dark = ' data-dark="keep"' if meta.get('dark') == 'keep' else ''
         parts.append(f'<section{clear} id="{html.escape(name)}" data-number="{html.escape(str(meta.get("number", "")))}" '
-                     + (f'data-transition="{html.escape(tr)}" ' if tr else '')
+                     + (f'data-transition="{html.escape(tr)}" ' if tr else '') + (dark[1:] + ' ' if dark else '')
                      + f'data-anims="{html.escape(json.dumps(anims.get(name, [])))}"'
                      + (f' data-embeds="{html.escape(json.dumps(embeds[name]))}"' if name in embeds else '')
                      + (f' data-tweens="{html.escape(json.dumps(tweens[name]))}"' if name in tweens else '')
                      + (f' data-morphs="{html.escape(json.dumps(morphs[name]))}"' if name in morphs else '')
                      + (f' data-controls="{html.escape(json.dumps(controls[name]))}"' if name in controls else '')
+                     + (f' data-captions="{html.escape(json.dumps(guided[name], ensure_ascii=False))}"' if guided.get(name) else '')
                      + (f' data-thumb="{thumbs[name]}"' if name in thumbs else '')
                      + f' role="group" aria-roledescription="slide" aria-label="Slide {html.escape(str(meta.get("number", "") or name))}"'
                      + f'>{imgs}{text_html(texts, name, len(steps[name]))}{links_html(links.get(name, []))}</section>')
@@ -345,6 +425,8 @@ def main():
         js = f.read()
     with open(os.path.join(HERE, 'motion.js'), encoding='utf-8') as f:
         motion = script(f.read())
+    with open(os.path.join(HERE, 'theme.js'), encoding='utf-8') as f:
+        motion += script(f.read())
     # tween.js, the component registry, then each component script once, then the player
     pre = ''
     files = []
@@ -372,11 +454,14 @@ def main():
             notes = json.dumps(read_notes(a.notes), ensure_ascii=False).replace('</', '<\\/')
             head += f'<script type="application/json" id="tc-notes">{notes}</script>'
         tail = script(add)
-    addons = (['present'] if a.present else []) + (['loop'] if a.loop else [])
+    addons = (['present'] if a.present else []) + (['loop'] if a.loop else []) + (['guide'] if a.guide else [])
     if addons:
         head = script('window.TeXCast=Object.assign(window.TeXCast||{},{addons:' + json.dumps(addons) + '});') + head
     if a.loop:
         with open(os.path.join(HERE, 'loop.js'), encoding='utf-8') as f:
+            tail += script(f.read())
+    if a.guide:
+        with open(os.path.join(HERE, 'guide.js'), encoding='utf-8') as f:
             tail += script(f.read())
     doc = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
            f'<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -388,6 +473,8 @@ def main():
     extra = f', {nlinks} links' if nlinks else ''
     if a.loop:
         extra = ', looping' + extra
+    if a.guide:
+        extra = f', guided ({sum(len(v) for v in guided.values())} captions)' + extra
     if a.present:
         extra = ', presenting add-on' + extra
         if a.notes:

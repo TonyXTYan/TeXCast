@@ -8,7 +8,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `texcast-core.sty`: modes, roles, manifest, fit checks
 - `texcast-layout.sty`: canvas, regions, `\tcPut`, `\tcColumn`
 - `texcast-anim.sty`: steps and animation presets
-- `texcast-slides.sty`: `tcslide`, deck parts, references, speaker notes, links between decks
+- `texcast-slides.sty`: `tcslide`, deck parts, references, speaker notes, captions, links between decks
 - `texcast-media.sty`: image sequences (`\tcFrames`) and live embeds (`\tcEmbed`)
 - `texcast-tween.sty`: tweened values, moving content and components (`\tcComponent`)
 - `texcast-style-default.tex`: default colours and fonts
@@ -16,12 +16,13 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 ## Tools (`tools/`)
 
 - `texcast`: build script
-- `html/steps2html.py`, `html/player.css`, `html/player.js`, `html/motion.js`: HTML player and its motion setting
+- `html/steps2html.py`, `html/player.css`, `html/player.js`, `html/motion.js`, `html/theme.js`: HTML player, its motion setting and dark mode
 - `html/tween.js`: how values move between key steps (player and stills)
 - `html/stills.js`: PDF stills of components
 - `html/present.js`, `html/present.css`: presenting add-on for the HTML player
 - `pages/gallery.py`: install the example gallery, render print views and format source downloads
 - `html/loop.js`: looping add-on for the HTML player (figures that play by themselves)
+- `html/guide.js`: guided mode for the HTML player (the deck plays itself, with a voiceover)
 - `web/edition.py`, `web/reader.css`, `web/kaobook.css`, `web/reader.js`: web editions of papers,
   theses and books (`texcast -W`) and their reader
 - `web/texcast.sty.ltxml`, `web/kaobook.cls.ltxml`: LaTeXML bindings for TeXCast and kaobook
@@ -32,7 +33,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 ## Tests
 
 - `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`,
-  `tests/tween.test.js`, `tests/motion.test.js`, `tests/html.sh`, `tests/gallery_test.py`,
+  `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/html.sh`, `tests/gallery_test.py`,
   `tests/web.sh` (web editions), `tests/compat/` (class tests)
 
 ## Examples and documentation

@@ -10,3 +10,5 @@ examples/tween/tween.tex handout pages=3 control=3 page=3 slide=3 texcast=1 twee
 examples/tween/tween.tex slides -T 3 pages=23 control=3 page=23 slide=3 texcast=1 tween=4 
 examples/morph/morph.tex slides -H pages=5 morph=11 page=5 slide=2 texcast=1 layers=11 
 examples/morph/morph.tex handout pages=2 morph=11 page=2 slide=2 texcast=1 
+examples/guided/guided.tex slides -H pages=8 caption=7 morph=5 page=8 slide=4 texcast=1 layers=5 
+examples/guided/guided.tex handout pages=4 morph=5 page=4 slide=4 texcast=1 

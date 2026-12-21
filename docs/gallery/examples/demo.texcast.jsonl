@@ -1,8 +1,0 @@
-{"texcast":"0.1.0","mode":"slides","job":"demo"}
-{"slide":"slide-1","number":"1","steps":3,"layout":"split","status":"none","transition":"fade","part":""}
-{"anim":"first","slide":"slide-1","preset":"fade","from":1,"until":3,"script":""}
-{"anim":"second","slide":"slide-1","preset":"appear","from":2,"until":null,"script":""}
-{"anim":"third","slide":"slide-1","preset":"highlight","from":3,"until":3,"script":""}
-{"page":1,"slide":"slide-1","step":1}
-{"page":2,"slide":"slide-1","step":2}
-{"page":3,"slide":"slide-1","step":3}

@@ -34,6 +34,15 @@ html,body{margin:0;height:100%;background:#111;}
   background:#000a;color:#fff;font:14px system-ui,-apple-system,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
 .tc-tilt.on{background:#2d5faecc;border-color:#9cf;}
 .tc-tilt[hidden]{display:none;}
+/* buttons that show only while the pointer moves (or just after a tap) */
+.tc-tools .tc-auto{opacity:0;pointer-events:none;transition:opacity .25s;}
+.tc-awake .tc-tools .tc-auto,.tc-tools .tc-auto:focus-visible{opacity:1;pointer-events:auto;}
+@media print{.tc-tools{display:none;}}
+/* the morph transition: copies of the gliding versions, over both slides (placed by player.js) */
+.tc-ghosts{position:fixed;z-index:5;pointer-events:none;}
+.tc-ghosts>img{position:absolute;inset:0;width:100%;height:100%;will-change:transform,opacity;}
+/* dark mode (theme.js): the slides inverted, hues kept, unless a slide keeps its colours (dark=keep) */
+.tc-dark .slide:not([data-dark="keep"]),.tc-dark .tc-ghosts:not([data-dark="keep"]){filter:invert(1) hue-rotate(180deg);}
 /* controls (\tcControl): drawn into the slide in its own colours; sizes in the slide's millimetres (--mm) */
 .tc-ctl{position:absolute;z-index:3;--p:0;--mm:4px;--k:3.2;--L:100%;--c:#13232c;--ink:#13232c;--rule:#c3cdd2;}
 .tc-ctl[hidden]{display:none;}

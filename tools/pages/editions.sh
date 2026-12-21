@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the gallery's documents from their LaTeX source, for the Pages site:
+# Builds the gallery's documents and slide decks from their LaTeX source, for the Pages site:
 #   sh tools/pages/editions.sh DEST
 # For each document in examples/ (below) DEST gets its web edition (tools/texcast -W: NAME.html
 # with NAME.pdf beside it), its figure deck with looping HTML (-H: NAME-figures.html and .pdf),
@@ -41,5 +41,29 @@ kaobook  examples/kaobook/kaobook.tex       Book
 journal  examples/journal/journal.tex       Article
 thesis   examples/thesis/thesis.tex         Thesis
 article  examples/sample-article/article.tex Article
+L
+# the slide decks (decision 52): slides and handout PDFs and the HTML player with the presenting
+# add-on and guided mode (-P -G), so the gallery's decks always show the player as it is now
+while read -r name tex extra; do
+  [ -n "$name" ] || continue
+  src="$root/$tex"; dir=$(dirname -- "$src"); base=$(basename -- "$src" .tex)
+  echo "deck: $name from $tex"
+  sh "$root/tools/texcast" -m all -P -G -S -o "$tmp/$name" "$src" || { echo "FAILED  $name"; exit 1; }
+  for f in "$base.html" "$base.pdf" "$base-handout.pdf" "$base.texcast.jsonl"; do
+    cp "$tmp/$name/$f" "$dest/$name${f#"$base"}"
+  done
+  # files the deck's HTML opens beside it (a live embed)
+  for f in $extra; do cp "$dir/$f" "$dest/$f"; done
+  echo "$name" >>"$dest/.built"
+  python3 -I "$root/tools/pages/sources.py" "$src" "$tmp/$name/aux/$base/$base.fls" \
+    "$dest/$name.json" "$tmp/$name/unused.json"
+done <<'L'
+deck      examples/sample-deck/deck.tex
+tween     examples/tween/tween.tex
+morph     examples/morph/morph.tex
+media     examples/media/media.tex  live.html
+backdrop  examples/backdrop/backdrop.tex
+demo      examples/demo/demo.tex
+guided    examples/guided/guided.tex
 L
 rm -rf "$tmp"

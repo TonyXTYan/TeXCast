@@ -140,6 +140,8 @@ def figures_from_deck(deck_html, deck_pdf, manifest):
     end = page[sections[-1].end():]
     # the reader shows a figure on the page's own background, not the player's dark one
     start = start.replace('</style>', 'html,body{background:white}</style>', 1)
+    # and never in the player's own dark mode: the reader has its own theme (theme.js, decision 48)
+    start = start.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="texcast-dark" content="off">', 1)
     records = [json.loads(line) for line in Path(manifest).read_text(encoding='utf-8').splitlines() if line.strip()]
     slides = [r for r in records if 'slide' in r and 'steps' in r and 'number' in r]
     pages = {}

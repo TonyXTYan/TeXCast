@@ -14,7 +14,9 @@
    stepping by one glides the old step's version into the new one's place and size while
    the two cross-fade, and fades in or out a version with no partner.
    Slide changes: the new slide moves in by its transition (data-transition: fade, the
-   default, push, zoom or none; going back plays the left slide's, reversed). The old
+   default, push, zoom, morph or none; going back plays the left slide's, reversed). morph
+   cross-fades the pages and glides each morph version on the old slide into the version of
+   the same name on the new one (Keynote's magic move across slides). The old
    slide's live things keep running until it has gone.
    Carrying: a component on the old slide and one of the same kind on the new slide with
    the same carry name (data-tweens "carry"; backdrops of the same kind need none) are one:
@@ -38,6 +40,8 @@
    setting one parameter of a component. Moving one sets the value at once; the next step (or
    R, or Reset) glides it back to the step's own. The explore panel (E, or the Explore button
    on touch screens) lists every control on the slide, with those given only to the panel.
+   Dark mode (theme.js): the I key and a button (bottom left, shown while the pointer moves)
+   turn it on or off; by default it follows the device. Slides with data-dark="keep" stay as drawn.
    Add-ons (window.TeXCast.addons, set by steps2html before this script) build on
    TeXCast.deck below; with the "present" add-on, it handles keys, clicks and the hash. */
 (function(){
@@ -52,7 +56,7 @@
   const stepsOf=i=>slides[i].querySelectorAll('.step').length;
   const quiet=()=>still||root.classList.contains('tc-static');
   // ---------------------------------------------------------------- slide transitions
-  const TRANS={fade:.6,push:.7,zoom:.7};
+  const TRANS={fade:.6,push:.7,zoom:.7,morph:.6};
   let leaving=null;
   function release(el){embeds(el,-1);tweens(el,null);}
   // the old slide has gone (or another move came first): stop it, unless it is shown again
@@ -70,7 +74,7 @@
     out.classList.add('tc-leaving');
     const bg=out.style.background;if(carried)out.style.background='transparent';
     const o={duration:d*1000,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'};
-    const K={fade:[[{opacity:1},{opacity:0}]],
+    const K={fade:[[{opacity:1},{opacity:0}]],morph:[[{opacity:1},{opacity:0}]],
       push:[[{transform:'translateX(0)'},{transform:'translateX('+(-dir*100)+'%)'}],[{transform:'translateX('+(dir*100)+'%)'},{transform:'translateX(0)'}]],
       zoom:[[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale('+(dir>0?1.12:.9)+')'}],
             [{opacity:0,transform:'scale('+(dir>0?.9:1.12)+')'},{opacity:1,transform:'scale(1)'}]]}[kind];
@@ -84,7 +88,7 @@
     nk=Math.max(0,Math.min(steps.length-1,nk));
     if(instant){root.classList.add('tc-instant');requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('tc-instant')));}
     const moving=ns!==s,old=slides[s],animate=moving&&!instant&&!quiet();
-    finishLeave(slides[ns]);
+    finishLeave(slides[ns]);endCross();
     const hand=animate?handoff(old,slides[ns],nk+1):null,carried=!!(hand&&hand.n);
     slides.forEach((el,i)=>{el.classList.toggle('on',i===ns);el.setAttribute('aria-hidden',i===ns?'false':'true');});
     // a step is the whole page at that step: show it over the ones before, so a fade never shows a gap.
@@ -97,6 +101,8 @@
     if(moving){if(animate)leave(old,slides[ns],ns>s?1:-1,carried);else release(old);}
     const was={slide:s,step:k+1};
     s=ns;k=nk;embeds(slides[ns],k+1);tweens(slides[ns],k+1,glide,hand);morphs(slides[ns],k+1,glide?was.step:null);
+    if(moving&&animate&&!carried&&Math.abs(ns-was.slide)===1&&(ns>was.slide?slides[ns]:old).dataset.transition==='morph')
+      crossMorph(old,slides[ns],was.step,k+1);
     controls(slides[ns],k+1);interactive();
     const anims=JSON.parse(slides[ns].dataset.anims||'[]');
     anims.forEach(a=>{if(a.script&&TeXCast.scripts[a.script])TeXCast.scripts[a.script](slides[ns],k+1,a);});
@@ -278,6 +284,35 @@
       if(T<D)m.raf=requestAnimationFrame(frame);else{m.raf=0;rest();}};
     frame(t0);
   }
+  // the morph transition (transition=morph, decision 51): objects with the same morph= name on the
+  // slide being left and the slide coming in glide from one to the other, in front of both while the
+  // pages cross-fade; a copy of each version is drawn over the slides' box and removed at the end
+  let cross=null;
+  function endCross(){if(!cross)return;const c=cross;cross=null;cancelAnimationFrame(c.raf);c.done();}
+  function crossMorph(out,inn,os,is){
+    if(!out.dataset.morphs||!inn.dataset.morphs)return;
+    const A=morphAt(JSON.parse(out.dataset.morphs),os),B=morphAt(JSON.parse(inn.dataset.morphs),is);
+    const pairs=Object.keys(B).filter(n=>A[n]).map(n=>({a:A[n],b:B[n]}));
+    if(!pairs.length)return;
+    const img=(el,v)=>el.querySelector('img.layer[data-layer="'+CSS.escape(v.version)+'"]');
+    const r=inn.getBoundingClientRect(),ov=document.createElement('div');ov.className='tc-ghosts';
+    if(inn.dataset.dark)ov.dataset.dark=inn.dataset.dark;
+    Object.assign(ov.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+    const set=(i,t,o)=>{if(!i)return;i.style.transformOrigin=t?t.o:'';i.style.transform=t?t.t:'';i.style.opacity=o;};
+    const list=pairs.map(({a,b})=>{const ia=img(out,a),ib=img(inn,b);if(!ia||!ib)return null;
+      const ga=ia.cloneNode(),gb=ib.cloneNode();ov.appendChild(ga);ov.appendChild(gb);
+      ia.style.opacity=0;ib.style.opacity=0;return {a,b,ga,gb,ib,d:+(b.duration)||0.6};}).filter(Boolean);
+    if(!list.length)return;
+    document.getElementById('deck').appendChild(ov);
+    const t0=performance.now();
+    const done=()=>{ov.remove();list.forEach(x=>set(x.ib,null,1));};
+    cross={raf:0,done};
+    const frame=now=>{if(!cross)return;const T=(now-t0)/1000;
+      list.forEach(({a,b,ga,gb,d})=>{const e=ease(Math.min(1,T/d));
+        set(gb,toward(b,a,1-e),Math.min(1,2*e));set(ga,toward(a,b,e),Math.min(1,2-2*e));});
+      if(T<Math.max(...list.map(x=>x.d)))cross.raf=requestAnimationFrame(frame);else endCross();};
+    frame(t0);
+  }
   // what the layers of slide i look like at a step, for still pictures (overview, presenter window):
   // [{src, transform, origin, opacity}] for moving objects and morph versions shown there
   function layersAt(i,step){
@@ -397,6 +432,19 @@
   const exBtn=document.createElement('button');exBtn.className='tc-tilt tc-exbtn';exBtn.type='button';exBtn.hidden=true;
   exBtn.textContent='Explore';exBtn.title='Explore this slide (E)';tools.appendChild(exBtn);
   exBtn.addEventListener('click',ev=>{ev.stopPropagation();openExplore(!exOn);});
+  // dark mode (theme.js, decision 48): a button that shows while the pointer moves (or after a tap), and the I key
+  const DK=TeXCast.dark,dkBtn=document.createElement('button');dkBtn.className='tc-tilt tc-dkbtn tc-auto';dkBtn.type='button';
+  dkBtn.hidden=!DK||DK.fixed;dkBtn.textContent='\u263E Dark';tools.appendChild(dkBtn);
+  function dkLabel(){if(!DK)return;dkBtn.classList.toggle('on',DK.on);dkBtn.setAttribute('aria-pressed',DK.on);
+    dkBtn.title='Dark mode '+(DK.on?'on':'off')+(DK.choice==='auto'?', following the device':'')+' (I)';}
+  dkBtn.addEventListener('click',ev=>{ev.stopPropagation();if(DK)DK.toggle();});
+  addEventListener('texcast:dark',dkLabel);dkLabel();
+  let awakeT=0;
+  const awake=()=>{root.classList.add('tc-awake');clearTimeout(awakeT);
+    awakeT=setTimeout(()=>{if(!tools.matches(':hover,:focus-within'))root.classList.remove('tc-awake');},2500);};
+  addEventListener('pointermove',ev=>{if(ev.pointerType!=='touch')awake();},{passive:true});
+  addEventListener('touchstart',awake,{passive:true});
+  TeXCast.awake=awake;
   let tiltOn=false;
   function onTilt(e){const so=(screen.orientation&&screen.orientation.angle)||+window.orientation||0;
     liveNow().forEach(x=>{if(x.inst.tilt)try{x.inst.tilt({alpha:e.alpha,beta:e.beta,gamma:e.gamma,screen:so});}catch(err){console.error(err);}});}
@@ -456,6 +504,7 @@
       else if(e.key==='Home')show(0,0,1);
       else if(e.key==='End')show(slides.length-1,0,1);
       else if((e.key==='e'||e.key==='E')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)openExplore(!exOn);
+      else if((e.key==='i'||e.key==='I')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(DK&&!DK.fixed)DK.toggle();}
       else if(e.key==='Escape'&&exOn)openExplore(false);});
     document.addEventListener('click',e=>{if(e.target.closest('a,button,iframe,input,label,.component,.tc-ctl,.tc-panel')||justGrabbed())return;(e.clientX<innerWidth/3?prev:next)();});
     addEventListener('hashchange',()=>{const i=fromHash();if(i)show(i[0],i[1],0);});

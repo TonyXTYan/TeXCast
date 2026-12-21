@@ -27,6 +27,7 @@ The add-on is opt-in. Without `-P` or `-N` the HTML is exactly the plain player.
 | P | presenter window |
 | N | speaker notes on this screen |
 | A | fades on or off |
+| I | dark mode on or off (by default it follows the device) |
 | T · H | progress bar · slide and step number |
 | R | reset these views |
 | ? | help; clicking a row does what its key does |
@@ -38,6 +39,68 @@ screens, tap the same way or swipe sideways. Right-click or long-press opens a m
 **Remotes.** Keys are read in several ways (`key`, older key names, `code`, `keyCode`), so
 most presentation clickers work: page keys, arrow keys, media and volume keys. A held key
 moves at most every 0.4 s, so a stuck button does not race through the deck.
+
+## Dark mode
+
+The slides follow the device: when it is in dark mode they are drawn inverted, light on dark,
+with their hues kept, and they turn back when it turns light. I, the dark mode button at the
+bottom left (it shows while the pointer moves) or the menu override that, both ways; choosing
+what the device shows again goes back to following it. The choice is kept in the browser for
+TeXCast decks on that site, and an open presenter window follows it. Text size does not change:
+the slide is scaled to the window as a whole. This works in every HTML build, with or without
+the add-on.
+
+A slide that should never be inverted (a photo, a slide already drawn light on dark) takes
+`dark=keep`: `\begin{tcslide}[dark=keep]{..}`, or `\tcSetDark{keep}` for the whole deck.
+
+## Captions and guided mode
+
+```latex
+\tcSetCaptions{handout=all}            % handouts: every caption of a slide, in order
+\begin{tcslide}[steps=3]{Why the sky is blue}
+  ...
+  \tcCaption{Sunlight holds every colour.}                   % step 1
+  \tcCaption{Air scatters blue far more than red.}           % step 2
+  \tcCaption[say={So the sky looks blue.}, audio=voice/s3.mp3]{So the sky is blue.}   % step 3
+\end{tcslide}
+```
+
+`\tcCaption` puts a caption along the bottom of the slide, like a subtitle. A slide's captions
+follow each other, one per step: each starts on its own step (`step=` to choose it) and shows
+until the next one starts. In handouts and print, which show a slide's final state, the slide
+shows its last caption, or all of them in order with `\tcSetCaptions{handout=all}`.
+`\tcSetCaptions` also sets `in=` (the region; default the style's `caption` region, else the
+bottom of `body`), `align=`, `width=`, `node=` (a box behind the text) and `font=`.
+
+Build with `-G` for **guided mode**:
+
+```sh
+tools/texcast -G deck.tex       # or -P -G, with the presenting add-on
+```
+
+Play (the button at the bottom left, or K) plays the deck by itself: each step stays as long
+as its caption takes to read (or `wait=` seconds), a step with no caption 4 s, and it stops at
+the end. Stepping by hand while it plays goes on from there; K again pauses. The **voiceover**
+is off until the viewer turns it on (the Voice button, or V), on every visit. With it on, each
+caption is heard when it first shows and the deck waits for it: its recording when it has one
+(`audio=`, put in the page), else the browser's own voice reading `say=`, or the caption's text
+as it is drawn on the slide. Speaker notes are never read out.
+
+## The morph transition
+
+Objects given the same `morph=` name on two slides in a row glide from one to the other when
+the second slide has `transition=morph` (or the deck has `\tcSetTransition{morph}`), as in
+Keynote's magic move; the rest of the slide cross-fades. Within a slide, `morph=` versions
+already glide from step to step (see `examples/morph`); `examples/guided` does both.
+
+```latex
+\begin{tcslide}{Before}
+  \Put[morph=box,in=body,align=west]{...}
+\end{tcslide}
+\begin{tcslide}[transition=morph]{After}
+  \Put[morph=box,in=body,align=north east]{...}   % the same box, glides here
+\end{tcslide}
+```
 
 ## Presenter window
 
@@ -85,7 +148,9 @@ links. Other addresses (`javascript:`, `file:`, absolute paths) are dropped.
   reloads at the same step. Help (?) and the position (H) name the setting in force.
   Component scripts that check `matchMedia('(prefers-reduced-motion: reduce)')` get the same
   answer, and can also read `window.TeXCast.motion.reduced`.
-- `?invert=on`: draw the slides inverted (light on dark); `?invert=dark` only does so when
+- `?dark=on`, `?dark=off`, `?dark=auto`: dark mode on, off, or following the device again;
+  kept in the browser like `?motion`.
+- `?invert=on` (older): dark mode for this visit only; `?invert=dark` only does so when
   the system is in dark mode.
 
 ## For add-on authors
