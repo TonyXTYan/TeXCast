@@ -14,7 +14,7 @@ TeXCast is tested with these versions. CI installs the same ones.
 | rsvg-convert | Ubuntu 24.04 (component stills) | `librsvg2-bin` |
 | LaTeXML | 0.8.8 (web editions, `-W`) | Ubuntu 24.04 `latexml` |
 | kaobook | commit 22225a1 (gallery and tests only; not in Ubuntu's TeX Live) | `tools/pages/kaobook.sh` |
-| REVTeX 4.2 | TeX Live 2023 (gallery and tests) | `texlive-publishers` |
+| REVTeX 4.2, newpx (kaobook) | TeX Live 2023 (gallery and tests) | `texlive-publishers`, `texlive-fonts-extra`, `texlive-plain-generic` |
 | latexml-oxide | 0.8.0 (`cargo +nightly install latexml --version 0.8.0 --locked`) | crates.io |
 
 The package itself needs LaTeX 2022-11-01 or newer (for `\DeclareKeys`).
