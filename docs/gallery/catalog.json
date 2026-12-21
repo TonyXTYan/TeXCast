@@ -160,7 +160,7 @@
     "title": "Guided tour",
     "kind": "Slides",
     "info": "Guided mode",
-    "hint": "Press Play to let the deck run by itself, and Voice to hear the captions. The third slide glides in with a morph.",
+    "hint": "Press K to let the deck run by itself, and V to hear the captions. The third slide glides in with a morph.",
     "path": "examples/guided",
     "pages": 8,
     "slides": 4,

@@ -74,6 +74,16 @@ def read_manifest(path):
     return pages, slides, anims, embeds, tweens, layers, morphs, controls, captions
 
 
+def read_bar(path):
+    """The on-screen buttons the deck asks for (\\tcSetControls: {"bar": "prev,next"}), or None."""
+    bar = None
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            if line.startswith('{"bar"'):
+                bar = json.loads(line)['bar']
+    return bar
+
+
 def read_decklinks(path):
     """The decks that \\tcDeckLink points to (paths without .pdf), from the manifest."""
     out = set()
@@ -356,6 +366,8 @@ def main():
     ap.add_argument('--loop', action='store_true', help="loop each slide's steps by themselves, with a button and the L key to stop them (loop.js)")
     ap.add_argument('--guide', action='store_true', help='guided mode (guide.js): the deck plays by itself, with the '
                     'captions (\\tcCaption) read out by a voiceover the viewer can turn on')
+    ap.add_argument('--controls', metavar='LIST', help='the on-screen buttons, over what the deck sets (\\tcSetControls): '
+                    'a comma list of prev, next, play, voice, dark, motion, explore, or none')
     ap.add_argument('--notes', metavar='FILE', help='with --present: speaker notes from \\tcNote (<job>.texcast-notes.jsonl)')
     a = ap.parse_args()
     if a.notes and not a.present:
@@ -455,8 +467,14 @@ def main():
             head += f'<script type="application/json" id="tc-notes">{notes}</script>'
         tail = script(add)
     addons = (['present'] if a.present else []) + (['loop'] if a.loop else []) + (['guide'] if a.guide else [])
+    opts = []
     if addons:
-        head = script('window.TeXCast=Object.assign(window.TeXCast||{},{addons:' + json.dumps(addons) + '});') + head
+        opts.append('addons:' + json.dumps(addons))
+    bar = a.controls if a.controls is not None else read_bar(manifest)
+    if bar is not None:   # the deck's on-screen buttons (player.js, decision 53)
+        opts.append('barDefault:' + json.dumps(bar or 'none'))
+    if opts:
+        head = script('window.TeXCast=Object.assign(window.TeXCast||{},{' + ','.join(opts) + '});') + head
     if a.loop:
         with open(os.path.join(HERE, 'loop.js'), encoding='utf-8') as f:
             tail += script(f.read())

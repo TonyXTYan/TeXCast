@@ -182,6 +182,13 @@ if has "$G" 'id="slide-3" data-number="3" data-transition="morph"' && has "$G" '
 if has "$Gm" '"dark":"keep"' && python3 -c 'import re,sys
 k=re.findall(r"<section[^>]*id=\"([^\"]*)\"[^>]*data-dark=\"keep\"",open(sys.argv[1]).read())
 assert k==["slide-4"], k' "$G"; then ok "dark=keep reaches the HTML"; else bad "dark=keep reaches the HTML"; fi
+# on-screen buttons (decision 53): none chosen unless the deck asks (\tcSetControls) or -C does
+if has "$G" 'barDefault' || ! has "$G" 'function barShow'; then bad "no buttons chosen by default"; else ok "no buttons chosen by default"; fi
+mkdir -p "$tmp/bar"; sed 's/^\\tcSetCaptions/\\tcSetControls{prev, next,dark}\\tcSetCaptions/' "$root/$g" >"$tmp/bar/guided.tex"
+sh "$root/tools/texcast" -H -o "$tmp/bar/out" "$tmp/bar/guided.tex" >"$tmp/log-bar.txt" 2>&1 || { cat "$tmp/log-bar.txt"; exit 1; }
+sh "$root/tools/texcast" -H -C none -o "$tmp/bar/none" "$tmp/bar/guided.tex" >"$tmp/log-bar2.txt" 2>&1 || { cat "$tmp/log-bar2.txt"; exit 1; }
+if has "$tmp/bar/out/guided.texcast.jsonl" '^{"bar":"prev, next,dark"}' && has "$tmp/bar/out/guided.html" 'barDefault:"prev, next,dark"' \
+  && has "$tmp/bar/none/guided.html" 'barDefault:"none"'; then ok "the deck and -C choose the buttons"; else bad "the deck and -C choose the buttons"; fi
 for f in "$H" "$G"; do if python3 -c 'import sys; h=open(sys.argv[1]).read(); i=h.find("texcast:dark"); assert 0<i<h.find("</head>")' "$f"; then ok "dark mode in the head of $(basename "$(dirname "$f")")"; else bad "dark mode in the head of $(basename "$(dirname "$f")")"; fi; done
 if command -v node >/dev/null 2>&1; then
   for f in player.js present.js motion.js theme.js guide.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done

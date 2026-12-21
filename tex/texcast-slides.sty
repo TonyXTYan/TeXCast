@@ -204,6 +204,18 @@
     \immediate\write\texcast@notesfile{{"note":"\texcast@notestr","slide":"\texcast@str\tcSlideName","from":\number\numexpr\texcast@n@from\relax}}}\fi\fi
   \endgroup\ignorespaces}
 %
+% ---------------------------------------------------------------- on-screen buttons (decision 53)
+% \tcSetControls{list}: the buttons the HTML player shows over the deck (bottom left, while the
+% pointer moves or just after a tap), from prev, next (a step back and on), play, voice (guided
+% mode, tools/texcast -G), dark (dark mode), motion and explore (on touch screens, only on
+% slides that need them). Default: motion,explore. \tcSetControls{} shows none. The viewer can
+% change the choice (?controls=..., or the presenting add-on's menu). Keys, clickers, clicks and
+% taps work whatever shows. Written to the manifest as {"bar":"list"}.
+\newcommand\texcast@writebar{\texcast@writenow{{"bar":"\texcast@str\texcast@bar"}}}
+\newcommand\tcSetControls[1]{\gdef\texcast@bar{#1}\gdef\texcast@barset{}%
+  \iftexcast@manifestopen\texcast@writebar\fi\texcast@deckrecord{\string\tcSetControls{#1}}}
+\AddToHook{begindocument/end}{\ifdefined\texcast@barset\texcast@writebar\fi}
+%
 % ---------------------------------------------------------------- captions (decision 49)
 % \tcCaption[keys]{text}: what is said on a step, drawn along the bottom of the slide like a
 % subtitle. A slide's captions follow each other: each starts on its own step and shows

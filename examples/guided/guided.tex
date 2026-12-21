@@ -2,8 +2,10 @@
 % between slides and dark mode. Made-up content.
 % Part of TeXCast. LPPL 1.3c or later (see LICENSE).
 % Build: tools/texcast -m all -P -G examples/guided/guided.tex
-% In the HTML, Play (or K) plays the deck by itself; Voice (or V) turns on the voiceover, which
-% reads each caption as it appears. I turns dark mode on or off (by default it follows the device).
+% In the HTML, K plays the deck by itself; V turns on the voiceover, which reads each caption as
+% it appears. I turns dark mode on or off (by default it follows the device). No buttons show on
+% screen unless asked for: \tcSetControls{prev,next,play,voice} here, or ?controls=play,voice in
+% the address.
 % The handout shows every caption of a slide (\tcSetCaptions{handout=all}).
 \documentclass[aspectratio=169]{beamer}
 \usepackage[short]{texcast}
@@ -13,8 +15,8 @@
 \begin{document}
 
 \begin{tcslide}[steps=3,layout=full]{A deck that plays itself}
-  \Put[in=body,align=north west,width=120]{Press \textbf{Play} (or K) and the deck moves on by
-    itself, one step per caption. Press \textbf{Voice} (or V) to hear the captions.}
+  \Put[in=body,align=north west,width=120]{Press \textbf{K} and the deck moves on by itself, one
+    step per caption. Press \textbf{V} to hear the captions.}
   \Put[in=body,align=west,from=2]{\tcRole{Box}{Each step has its own caption.}}
   \Put[in=body,align=south west,from=3,width=120]{\tcRole{Alt}{Stepping by hand still works, and the
     deck plays on from there.}}

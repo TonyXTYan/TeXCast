@@ -6,9 +6,15 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- On-screen buttons are chosen, none by default: `\tcSetControls{prev,next}` (or
+  `tools/texcast -C`, `steps2html.py --controls`) picks the buttons the HTML player shows over the
+  deck from prev, next (new: a step back and on), play, voice, dark, motion and explore; viewers
+  choose with `?controls=` or the presenting add-on's menu, kept in the browser. The dark mode,
+  play and voice buttons no longer show unless chosen; Motion and Explore still show where a
+  slide needs them unless turned off. Keys work whatever shows. Decision 53.
 - Dark mode in the HTML player (every build): when the device is in dark mode the slides are
-  drawn inverted with their hues kept; the I key, a button at the bottom left (shown while the
-  pointer moves), the presenting add-on's menu and `?dark=on|off|auto` override it, kept in the
+  drawn inverted with their hues kept; the I key, the presenting add-on's menu and
+  `?dark=on|off|auto` override it, kept in the
   browser and followed by an open presenter window. Text size stays fixed. `dark=keep` on a
   slide (or `\tcSetDark{keep}`) leaves it as drawn. `?invert=` still works. A figure in a web
   edition follows the reader's own theme. New `tools/html/theme.js`. Decision 48.

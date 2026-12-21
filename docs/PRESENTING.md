@@ -43,8 +43,8 @@ moves at most every 0.4 s, so a stuck button does not race through the deck.
 ## Dark mode
 
 The slides follow the device: when it is in dark mode they are drawn inverted, light on dark,
-with their hues kept, and they turn back when it turns light. I, the dark mode button at the
-bottom left (it shows while the pointer moves) or the menu override that, both ways; choosing
+with their hues kept, and they turn back when it turns light. I, the menu, or the dark mode
+button where it is shown (see On-screen buttons) override that, both ways; choosing
 what the device shows again goes back to following it. The choice is kept in the browser for
 TeXCast decks on that site, and an open presenter window follows it. Text size does not change:
 the slide is scaled to the window as a whole. This works in every HTML build, with or without
@@ -52,6 +52,24 @@ the add-on.
 
 A slide that should never be inverted (a photo, a slide already drawn light on dark) takes
 `dark=keep`: `\begin{tcslide}[dark=keep]{..}`, or `\tcSetDark{keep}` for the whole deck.
+
+## On-screen buttons
+
+By default the player shows no buttons over the deck: keys, clickers, clicks, taps and swipes
+move it. The only exceptions are Motion and Explore, which show on touch screens on slides that
+need them (a figure that follows the device's tilt, a slide with controls). The deck can ask for
+buttons, bottom left, shown while the pointer moves or just after a tap:
+
+```latex
+\tcSetControls{prev,next}           % in the preamble: a step back and a step on
+```
+
+The names are `prev`, `next`, `play` and `voice` (guided mode), `dark`, `motion` and `explore`;
+`\tcSetControls{}` shows none at all. `tools/texcast -C prev,next deck.tex` sets them for one
+build. Viewers choose for themselves with `?controls=prev,next` (or `none`; `?controls=default`
+goes back to the deck's choice), kept in the browser for TeXCast decks on that site, or from the
+presenting add-on's menu. Keys work whichever buttons show: I for dark mode, K and V in guided
+mode.
 
 ## Captions and guided mode
 
@@ -78,10 +96,10 @@ Build with `-G` for **guided mode**:
 tools/texcast -G deck.tex       # or -P -G, with the presenting add-on
 ```
 
-Play (the button at the bottom left, or K) plays the deck by itself: each step stays as long
+K (or the Play button, where it is shown) plays the deck by itself: each step stays as long
 as its caption takes to read (or `wait=` seconds), a step with no caption 4 s, and it stops at
 the end. Stepping by hand while it plays goes on from there; K again pauses. The **voiceover**
-is off until the viewer turns it on (the Voice button, or V), on every visit. With it on, each
+is off until the viewer turns it on (V, or the Voice button), on every visit. With it on, each
 caption is heard when it first shows and the deck waits for it: its recording when it has one
 (`audio=`, put in the page), else the browser's own voice reading `say=`, or the caption's text
 as it is drawn on the slide. Speaker notes are never read out.
@@ -148,6 +166,8 @@ links. Other addresses (`javascript:`, `file:`, absolute paths) are dropped.
   reloads at the same step. Help (?) and the position (H) name the setting in force.
   Component scripts that check `matchMedia('(prefers-reduced-motion: reduce)')` get the same
   answer, and can also read `window.TeXCast.motion.reduced`.
+- `?controls=prev,next,dark` (any of prev, next, play, voice, dark, motion, explore, or `none`):
+  the on-screen buttons; `?controls=default` goes back to the deck's choice.
 - `?dark=on`, `?dark=off`, `?dark=auto`: dark mode on, off, or following the device again;
   kept in the browser like `?motion`.
 - `?invert=on` (older): dark mode for this visit only; `?invert=dark` only does so when

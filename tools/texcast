@@ -12,6 +12,8 @@ usage: texcast [options] FILE.tex
   -G        guided mode in the HTML (implies -H): a Play button (and K) plays the deck by itself,
             each step as long as its caption (\tcCaption) takes to read; a voiceover, off until
             the viewer turns it on (V), reads the captions or plays their recordings (audio=)
+  -C LIST   the on-screen buttons of the HTML player, over what the deck sets (\tcSetControls):
+            a comma list of prev, next, play, voice, dark, motion, explore, or none
   -L        loop: in the HTML, each slide's steps play over and over by themselves, with a
             button (and the L key) to stop and start them (implies -H)
             For a paper or thesis (any class but beamer), -H builds its figure deck: the
@@ -34,8 +36,9 @@ U
 }
 set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-mode= html= out= only= engine=lualatex strict= samples=0 present= notes= loop= web= guide=
-while getopts m:HPNLGWo:f:e:ST:h o; do case $o in
+mode= html= out= only= engine=lualatex strict= samples=0 present= notes= loop= web= guide= bar=
+while getopts m:HPNLGC:Wo:f:e:ST:h o; do case $o in
+  C) bar=$OPTARG;;
   m) mode=$OPTARG;; W) web=1;; H) html=1;; G) html=1 guide=1;; L) html=1 loop=1;; P) html=1 present=1;; N) html=1 present=1 notes=1;; S) strict=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
   T) samples=$OPTARG;;
   h) usage; exit 0;; *) usage >&2; exit 2;; esac; done
@@ -116,6 +119,7 @@ one() { # mode
     [ -n "$notes" ] && set -- "$@" --notes "$aux/$job.texcast-notes.jsonl"
     [ -n "$loop" ] && set -- "$@" --loop
     [ -n "$guide" ] && set -- "$@" --guide
+    [ -n "$bar" ] && set -- "$@" --controls "$bar"
     python3 -I "$here/html/steps2html.py" "$@"
   fi
 }

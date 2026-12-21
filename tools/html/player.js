@@ -40,8 +40,11 @@
    setting one parameter of a component. Moving one sets the value at once; the next step (or
    R, or Reset) glides it back to the step's own. The explore panel (E, or the Explore button
    on touch screens) lists every control on the slide, with those given only to the panel.
-   Dark mode (theme.js): the I key and a button (bottom left, shown while the pointer moves)
-   turn it on or off; by default it follows the device. Slides with data-dark="keep" stay as drawn.
+   Dark mode (theme.js): the I key turns it on or off; by default it follows the device.
+   On-screen buttons (bottom left, shown while the pointer moves or just after a tap): back and
+   next, play and voice (guided mode), dark mode, Motion and Explore. Which ones show is set by
+   the deck (\tcSetControls, TeXCast.barDefault) and the viewer (?controls=, TeXCast.bar); none
+   but Motion and Explore (only where a slide needs them) by default. Slides with data-dark="keep" stay as drawn.
    Add-ons (window.TeXCast.addons, set by steps2html before this script) build on
    TeXCast.deck below; with the "present" add-on, it handles keys, clicks and the hash. */
 (function(){
@@ -427,6 +430,34 @@
     return Object.values(st.live).filter(x=>x.inst).sort((a,b)=>a.node.classList.contains('behind')-b.node.classList.contains('behind'));}
   const coarse=matchMedia('(pointer: coarse)').matches,canTilt=coarse&&'DeviceOrientationEvent' in window;
   const tools=document.createElement('div');tools.className='tc-tools';document.body.appendChild(tools);
+  // ---- the on-screen buttons (decision 53): which ones show is the deck's choice (\tcSetControls, given
+  // to the page as TeXCast.barDefault) and then the viewer's (?controls=, or the add-on's menu), kept in the
+  // browser for TeXCast decks on that site. By default none of the step, play, voice and dark mode buttons
+  // show; Motion and Explore show on touch screens where a slide needs them. Keys, clickers, clicks and taps
+  // work whatever shows.
+  const BAR=['prev','next','play','voice','dark','motion','explore'],BKEY='texcast:controls';
+  const barParse=v=>v==null?null:/^\s*none\s*$/i.test(String(v))?[]:
+    String(v).toLowerCase().split(/[\s,]+/).filter((x,i,a)=>BAR.includes(x)&&a.indexOf(x)===i);
+  const barStore={get(){try{return localStorage.getItem(BKEY);}catch(e){return null;}},
+    put(v){try{if(v==null)localStorage.removeItem(BKEY);else localStorage.setItem(BKEY,v);}catch(e){}}};
+  {const u=new URL(location.href),q=u.searchParams.get('controls');
+    if(q!=null&&location.protocol!=='about:'){barStore.put(/^\s*(default|auto)\s*$/i.test(q)?null:(barParse(q).join(',')||'none'));
+      u.searchParams.delete('controls');try{history.replaceState(history.state,'',u.href);}catch(e){}}}
+  const barDeck=barParse(TeXCast.barDefault)||['motion','explore'];
+  let barMine=barParse(barStore.get());
+  const barList=()=>barMine||barDeck;
+  const bar=TeXCast.bar={get list(){return barList().slice();},deck:barDeck.slice(),all:BAR.slice(),
+    has:n=>barList().includes(n),get own(){return !!barMine;},
+    set(list){barMine=list==null?null:barParse(Array.isArray(list)?list.join(','):list);
+      barStore.put(barMine?barMine.join(',')||'none':null);barShow();},
+    toggle(n){const l=barList().slice(),i=l.indexOf(n);if(i<0)l.push(n);else l.splice(i,1);bar.set(l);}};
+  addEventListener('storage',e=>{if(e.key===BKEY||e.key===null){barMine=barParse(barStore.get());barShow();}});
+  const mkBtn=(cls,text,title)=>{const b=document.createElement('button');b.className='tc-tilt tc-auto '+cls;b.type='button';
+    b.textContent=text;b.title=title;b.setAttribute('aria-label',title);tools.appendChild(b);return b;};
+  const prevBtn=mkBtn('tc-prev','\u2039','Previous step'),nextBtn=mkBtn('tc-next','\u203A','Next step');
+  const viaAddon=f=>{const P=TeXCast.present;return P&&P[f]?P[f]:f==='back'?prev:next;};
+  prevBtn.addEventListener('click',ev=>{ev.stopPropagation();viaAddon('back')();});
+  nextBtn.addEventListener('click',ev=>{ev.stopPropagation();viaAddon('next')();});
   const tiltBtn=document.createElement('button');tiltBtn.className='tc-tilt';tiltBtn.type='button';tiltBtn.hidden=true;
   tiltBtn.textContent='Motion';tiltBtn.title='Use the device\'s motion';tools.appendChild(tiltBtn);
   const exBtn=document.createElement('button');exBtn.className='tc-tilt tc-exbtn';exBtn.type='button';exBtn.hidden=true;
@@ -434,11 +465,16 @@
   exBtn.addEventListener('click',ev=>{ev.stopPropagation();openExplore(!exOn);});
   // dark mode (theme.js, decision 48): a button that shows while the pointer moves (or after a tap), and the I key
   const DK=TeXCast.dark,dkBtn=document.createElement('button');dkBtn.className='tc-tilt tc-dkbtn tc-auto';dkBtn.type='button';
-  dkBtn.hidden=!DK||DK.fixed;dkBtn.textContent='\u263E Dark';tools.appendChild(dkBtn);
+  dkBtn.textContent='\u263E Dark';tools.appendChild(dkBtn);
   function dkLabel(){if(!DK)return;dkBtn.classList.toggle('on',DK.on);dkBtn.setAttribute('aria-pressed',DK.on);
     dkBtn.title='Dark mode '+(DK.on?'on':'off')+(DK.choice==='auto'?', following the device':'')+' (I)';}
   dkBtn.addEventListener('click',ev=>{ev.stopPropagation();if(DK)DK.toggle();});
   addEventListener('texcast:dark',dkLabel);dkLabel();
+  // show the buttons chosen (and Motion and Explore only where the slide needs them); tell the add-ons
+  function barShow(){prevBtn.hidden=!bar.has('prev');nextBtn.hidden=!bar.has('next');
+    dkBtn.hidden=!DK||DK.fixed||!bar.has('dark');
+    if(typeof interactive==='function'&&slides[s])interactive();
+    dispatchEvent(new CustomEvent('texcast:bar',{detail:{list:bar.list}}));}
   let awakeT=0;
   const awake=ms=>{root.classList.add('tc-awake');clearTimeout(awakeT);
     awakeT=setTimeout(()=>{if(!tools.matches(':hover,:focus-within'))root.classList.remove('tc-awake');},typeof ms==='number'?ms:2500);};
@@ -460,8 +496,8 @@
   // after each move: mark a slide whose components take drags, show the Motion button where one takes tilt
   function interactive(){const live=liveNow();
     slides[s].classList.toggle('tc-grab',live.some(x=>x.inst.drag));
-    tiltBtn.hidden=!(canTilt&&live.some(x=>x.inst.tilt));
-    exBtn.hidden=!(coarse&&ctlsOf(slides[s]).length);
+    tiltBtn.hidden=!(bar.has('motion')&&canTilt&&live.some(x=>x.inst.tilt));
+    exBtn.hidden=!(bar.has('explore')&&coarse&&ctlsOf(slides[s]).length);
     if(exOn)fillExplore();}
   let grab=null;
   addEventListener('pointerdown',ev=>{
@@ -511,6 +547,7 @@
   }
   function fromHash(){const m=location.hash.slice(1).match(/^(.*)\.(\d+)$/);
     const i=m?slides.findIndex(x=>x.id===m[1]):-1;return i>=0?[i,+m[2]-1]:null;}
+  barShow();
   // the presenter window shows the slides in frames of their own, so its own copy stays still
   if(!/[?&]presenter(=|&|$)/.test(location.search)){const h=fromHash();
     if(h)show(h[0],h[1],0);else show(0,0,0);}

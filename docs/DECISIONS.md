@@ -680,3 +680,19 @@ every time the site is built, with the presenting add-on and guided mode (`-P -G
 the player as it is now. A deck that has no picture in `docs/gallery/thumbs` gets one made
 from its first page. A new example, `examples/guided`, shows captions, guided mode, the morph
 transition and a slide that keeps its colours in dark mode.
+
+## 53. On-screen buttons are the deck's and the viewer's choice, none by default
+
+Decisions 48 and 50 put Dark, Play and Voice buttons over every deck. On a slide the space is
+the speaker's, and buttons over it distract more than they help: stepping on and back matters
+far more, and keys, clickers, clicks, taps and swipes already do it. So the player now shows no
+buttons unless asked. The deck asks with `\tcSetControls{..}` (written to the manifest as
+`{"bar":..}`; `-C` overrides it for one build), from prev and next (new: a step back and on),
+play and voice, dark, motion and explore. The viewer has the last word: `?controls=` or the
+presenting add-on's menu, kept in the browser like the motion and dark mode choices, and
+`?controls=default` goes back to the deck's.
+
+Motion and Explore stay on by default: they show only on touch screens and only on a slide
+that needs them, and Motion is the only way a phone can turn on a figure that follows the
+device's tilt (iOS asks for permission on a tap). `\tcSetControls{}` turns them off too. The
+keys (I, K, V, E) work whatever shows.

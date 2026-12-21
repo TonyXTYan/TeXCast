@@ -106,6 +106,11 @@
   const keep = i => S[i].dataset.dark === 'keep' ? ' keep' : '';
   const darkText = () => `Dark mode ${DK.on ? 'on' : 'off'}` + (DK.choice === 'auto' ? ' (following the device)' : '');
   function darkToggle() { if (DK.fixed) return; DK.toggle(); toast(darkText()); }
+  // the on-screen buttons (player.js, decision 53): turned on or off in pairs from the menu
+  const BAR = TC.bar || {has: () => false, set() {}, own: false, list: []};
+  const barOn = names => names.every(n => BAR.has(n));
+  function barToggle(names, what) { const on = barOn(names), l = BAR.list.filter(n => !names.includes(n));
+    BAR.set(on ? l : l.concat(names)); toast(`${what} ${on ? 'hidden' : 'shown'}`); }
 
   if (Q.has('presenter')) return presenter();
   if (Q.has('mirror')) return mirror();
@@ -326,6 +331,10 @@
     return [it('Next', '→', () => next()), it('Previous', '←', () => back()), it('First slide', 'Home', () => go(0, 1)), it('Last slide', 'End', end), null,
       it('Go to slide…', '3 ⏎', () => setBuf('', true)), it('Overview', 'G', () => openGrid(true)), it('Filmstrip', 'S', () => openStrip(!body.classList.contains('tc-strip')), body.classList.contains('tc-strip')), null,
       it('Full screen', 'F', fullscreen, !!document.fullscreenElement), it('Black screen', 'B', () => setBlank('black')), ...(DK.fixed ? [] : [it(DK.choice === 'auto' ? 'Dark mode (device)' : 'Dark mode', 'I', darkToggle, DK.on)]), it(M.reduced ? `Animations (${motionWhy()})` : motionWhy() ? `Fades (${motionWhy()})` : 'Fades', 'A', toggleAnims, animsOn()), null,
+      it('Back and next buttons', '', () => barToggle(['prev', 'next'], 'Back and next buttons'), barOn(['prev', 'next'])),
+      ...(TC.guide ? [it('Play and voice buttons', '', () => barToggle(['play', 'voice'], 'Play and voice buttons'), barOn(['play', 'voice']))] : []),
+      ...(DK.fixed ? [] : [it('Dark mode button', '', () => barToggle(['dark'], 'Dark mode button'), barOn(['dark']))]),
+      ...(BAR.own ? [it('Buttons as the deck sets them', '', () => { BAR.set(null); toast('Buttons as the deck sets them'); })] : []), null,
       it('Presenter window', 'P', presenterWindow), it('Speaker notes here', 'N', () => openNotes(!notesBox.classList.contains('show')), notesBox.classList.contains('show')),
       it('Help', '?', () => openHelp(true))];
   }
