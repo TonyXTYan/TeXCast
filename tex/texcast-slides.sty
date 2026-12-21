@@ -84,7 +84,7 @@
 \newcommand\texcast@deftransition{fade}
 \newcommand\tcSetTransition[1]{\def\texcast@deftransition{#1}}
 % the deck's default for the HTML player's dark mode: \tcSetDark{invert|keep}
-\newcommand\texcast@defdark{invert}
+\def\texcast@defdark{invert}
 \newcommand\tcSetDark[1]{\def\texcast@defdark{#1}}
 \NewDocumentEnvironment{tcslide}{O{} m +b}{%
   \def\texcast@s@steps{1}\def\texcast@s@layout{split}\def\texcast@s@credit{}%
@@ -231,8 +231,9 @@
 \pgfkeys{/texcast/captions/.is family,/texcast/captions/.cd,
   in/.store in=\texcast@cs@in, align/.store in=\texcast@cs@align, width/.store in=\texcast@cs@width,
   node/.store in=\texcast@cs@node, font/.store in=\texcast@cs@font, handout/.store in=\texcast@cs@handout}
-\newcommand\texcast@cs@in{}\newcommand\texcast@cs@align{south}\newcommand\texcast@cs@width{full}
-\newcommand\texcast@cs@node{}\newcommand\texcast@cs@font{}\newcommand\texcast@cs@handout{last}
+% (\def, not \newcommand: these are compared with \ifx, and \newcommand's macros are \long)
+\def\texcast@cs@in{}\def\texcast@cs@align{south}\def\texcast@cs@width{full}
+\def\texcast@cs@node{}\def\texcast@cs@font{}\def\texcast@cs@handout{last}
 \newcommand\tcSetCaptions[1]{\pgfkeys{/texcast/captions/.cd,#1}\texcast@deckrecord{\string\tcSetCaptions{\detokenize{#1}}}}
 \newcount\texcast@capn
 \gdef\texcast@caplast{0}

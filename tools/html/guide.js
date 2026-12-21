@@ -7,7 +7,8 @@
    browser's own speech reading its words (say=, or the caption's text from the PDF), and the
    deck moves on when the voice has finished. The voiceover is off until the viewer turns it
    on, and is not remembered: every visit starts with it off.
-   Play / Pause: the K key and the Play button (bottom left). Voiceover on / off: the V key
+   Play / Pause: the K key and the Play button (bottom left, shown when the page opens and
+   while the pointer moves). Voiceover on / off: the V key
    and the Voice button. Stepping by hand while it plays goes on playing from the new step;
    pausing stops the voice at once. A step with no caption stays 4 s (window.TeXCast.guideWait).
    Events: 'texcast:guide' on window, detail {playing, voice}. window.TeXCast.guide: {play(),
@@ -67,10 +68,10 @@
   // ---- the buttons, beside the player's own (bottom left)
   const tools = document.querySelector('.tc-tools') || document.body;
   const btn = (cls, title) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tc-tilt ' + cls; b.title = title; tools.appendChild(b); return b; };
-  const playB = btn('tc-play', 'Play the deck by itself (K)'), voiceB = btn('tc-voice tc-auto', 'Voiceover (V)');
+  const playB = btn('tc-play tc-auto', 'Play the deck by itself (K)'), voiceB = btn('tc-voice tc-auto', 'Voiceover (V)');
   function label() {
     playB.textContent = playing ? '\u275A\u275A Pause' : '\u25B6 Play';
-    playB.setAttribute('aria-pressed', playing); playB.classList.toggle('tc-auto', playing);
+    playB.setAttribute('aria-pressed', playing);
     voiceB.textContent = voice ? '\uD83D\uDD0A Voice on' : '\uD83D\uDD08 Voice off';
     voiceB.setAttribute('aria-pressed', voice); voiceB.classList.toggle('on', voice);
     dispatchEvent(new CustomEvent('texcast:guide', {detail: {playing, voice}}));
@@ -96,6 +97,7 @@
   // a page that is hidden (another tab) pauses
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pause(); });
   label();
+  if (T.awake) T.awake(5000);   // the buttons show for a moment when the page opens, then with the pointer
   T.guide = {play, pause, toggle: () => playing ? pause() : play(), voice: setVoice,
     get playing() { return playing; }, get voiceOn() { return voice; }};
 })();

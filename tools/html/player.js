@@ -440,8 +440,8 @@
   dkBtn.addEventListener('click',ev=>{ev.stopPropagation();if(DK)DK.toggle();});
   addEventListener('texcast:dark',dkLabel);dkLabel();
   let awakeT=0;
-  const awake=()=>{root.classList.add('tc-awake');clearTimeout(awakeT);
-    awakeT=setTimeout(()=>{if(!tools.matches(':hover,:focus-within'))root.classList.remove('tc-awake');},2500);};
+  const awake=ms=>{root.classList.add('tc-awake');clearTimeout(awakeT);
+    awakeT=setTimeout(()=>{if(!tools.matches(':hover,:focus-within'))root.classList.remove('tc-awake');},typeof ms==='number'?ms:2500);};
   addEventListener('pointermove',ev=>{if(ev.pointerType!=='touch')awake();},{passive:true});
   addEventListener('touchstart',awake,{passive:true});
   TeXCast.awake=awake;
