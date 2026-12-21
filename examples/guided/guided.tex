@@ -27,7 +27,7 @@
 \begin{tcslide}[steps=2,layout=full]{One box, two slides}
   \Put[morph=box,in=body,align=west,until=1]{\tikz[x=1mm,y=1mm]\fill[tcBox] (0,0) rectangle (36,18);}
   \Put[morph=box,in=body,align=center,from=2]{\tikz[x=1mm,y=1mm]\fill[tcBox] (0,0) rectangle (24,24);}
-  \Put[morph=tag,in=body,align=south west]{A box called \texttt{box}}
+  \Put[morph=tag,in=body,align=north west]{A box called \texttt{box}}
   \Caption{An object with a morph name glides from step to step.}
   \Caption[say={On the next slide, the object with the same name glides on from here.}]{%
     The next slide has an object with the same name: watch it glide across.}
@@ -35,7 +35,7 @@
 
 \begin{tcslide}[steps=1,layout=full,transition=morph]{The same box, moved on}
   \Put[morph=box,in=body,align=north east]{\tikz[x=1mm,y=1mm]\fill[tcAlt] (0,0) rectangle (50,12);}
-  \Put[morph=tag,in=body,align=south east]{\tcRole{Alt}{Still the box, in a new place}}
+  \Put[morph=tag,in=body,align=west]{\tcRole{Alt}{Still the box, in a new place}}
   \Caption{With transition=morph, matching objects glide between slides, as in Keynote.}
 \end{tcslide}
 
