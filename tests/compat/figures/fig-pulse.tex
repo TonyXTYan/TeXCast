@@ -1,0 +1,26 @@
+% fig-pulse.tex: an animated figure the size of one journal column (size={86}{54}), drawn
+% for that size, so its text prints at the size it is written. Made-up content.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE). Uses only long names.
+% Steps: 1 axes; 2 the pulse is drawn; 3 a trial curve shows on this step only; 4 the
+% marker glides to the peak (tween), the caption box morphs, the peak is named.
+\begin{tcslide}[steps=4,size={86}{54},name=fig-pulse]{}
+  \tcPut[in=page,align=south west]{%
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \useasboundingbox (0,0) rectangle (86,54);
+      \draw[tcRule,line width=.4pt,->] (8,7) -- (84,7) node[below left,text=tcMuted] {\tcSmallFont time $t$};
+      \draw[tcRule,line width=.4pt,->] (8,7) -- (8,52) node[below right,text=tcMuted] {\tcSmallFont $s(t)$};
+      \draw[tc from=2,tcSignal,line width=1pt,domain=0:72,samples=120,smooth]
+        plot ({8+\x},{7+18+15*exp(-((\x-32)/16)^2)*cos(15*\x)});
+      \draw[tc only=3,tcTrial,line width=.7pt,dash pattern=on 2pt off 1.5pt,domain=0:72,samples=80,smooth]
+        plot ({8+\x},{7+18+10*cos(11*\x)});
+      \node[tc from=4,anchor=south,text=tcSignalInk] at (32,41) {\tcSmallFont peak};
+    \end{tikzpicture}}
+  % a marker that glides to the peak on step 4 (in print: drawn where it ends)
+  \tcPut[in=page,align=south west,id=pulse-marker,at={4}{x=30.4,y=36.6}]{%
+    \tikz[x=1mm,y=1mm]\fill[tcSignal] (0,0) circle (1.6);}
+  % a caption box that changes shape on step 3 (morph), clear of the time axis's label
+  \tcPut[morph=pcap,in=page,align=north east,until=2]{%
+    \fcolorbox{tcRule}{tcPanel}{\tcSmallFont $e^{-(t-t_0)^2/\tau^2}\cos\omega t$}}
+  \tcPut[morph=pcap,in=page,align=north east,from=3]{%
+    \fcolorbox{tcRule}{tcPanel}{\parbox{27mm}{\tcSmallFont\raggedright A pulse, made-up numbers.}}}
+\end{tcslide}

@@ -166,7 +166,7 @@
     \texcast@jsontracks
     \texcast@writenow{{"tween":"\texcast@str\texcast@p@id","slide":"\texcast@str\tcSlideName","kind":"move",%
       "from":\ifx\texcast@p@from\@empty1\else\texcast@p@from\fi,"until":\ifx\texcast@p@until\@empty null\else\texcast@p@until\fi,%
-      "anchor":[\texcast@bx,\texcast@by],"canvas":[\tcCanvasWidth,\tcCanvasHeight],"tracks":{\texcast@json}}}}%
+      "anchor":[\texcast@jx{\texcast@bx},\texcast@jy{\texcast@by}],"canvas":\texcast@jcanvas,"tracks":{\texcast@json}}}}%
   \iftexcast@layers
     % the page keeps an empty node of the same size, for below= and friends; the object
     % itself goes on a page of its own at the end, for the HTML player
@@ -195,8 +195,13 @@
   {\setbeamercolor{background canvas}{bg=}\setbeamertemplate{background}{}%
   \begin{frame}[plain]\texcast@writeatshipout{{"layer":"#1","slide":"#2","page":\thepage}}%
   \begin{tikzpicture}[remember picture,overlay,texcast canvas,shift={(current page.south west)}]
-    \node[#3] at (#4,#5) {#6};
+    \@ifundefined{texcast@fig@#2}{\node[#3] at (#4,#5) {#6};}%
+      {\expandafter\expandafter\expandafter\texcast@figlayer\csname texcast@fig@#2\endcsname{#3}{#4}{#5}{#6}}%
   \end{tikzpicture}\end{frame}}}
+% a layer of a figure-sized slide: placed and scaled as the figure is on its page
+\newcommand\texcast@figlayer[7]{% scale offx offy node-options x y content
+  \ifdim#1pt=1pt \node[#4] at ({#5+#2},{#6+#3}) {#7};%
+  \else\node[#4,scale=#1,transform shape] at ({#1*(#5+#2)},{#1*(#6+#3)}) {#7};\fi}
 \AtEndDocument{\iftexcast@layers\texcast@layerqueue\fi}
 %
 % ---------------------------------------------------------------- morphs
@@ -243,7 +248,7 @@
     \texcast@mmof\texcast@ew{\dimexpr\pgf@x-\texcast@ex mm\relax}\texcast@mmof\texcast@eh{\dimexpr\pgf@y-\texcast@ey mm\relax}%
     \texcast@writenow{{"morph":"\texcast@str\texcast@p@morph","version":"\texcast@m@v","slide":"\texcast@str\tcSlideName",%
       "from":\ifx\texcast@p@from\@empty1\else\texcast@p@from\fi,"until":\ifx\texcast@p@until\@empty null\else\texcast@p@until\fi,%
-      "x":\texcast@ex,"y":\texcast@ey,"w":\texcast@ew,"h":\texcast@eh,"canvas":[\tcCanvasWidth,\tcCanvasHeight],%
+      "x":\texcast@jx{\texcast@ex},"y":\texcast@jy{\texcast@ey},"w":\texcast@ew,"h":\texcast@eh,"canvas":\texcast@jcanvas,%
       "duration":\ifx\texcast@p@morphtime\@empty0.6\else\texcast@p@morphtime\fi}}}}
 %
 % ---------------------------------------------------------------- components
@@ -321,7 +326,7 @@
       "component":"\texcast@str{#2}","script":"\texcast@str\texcast@c@script","steps":\ifdefined\texcast@s@steps\texcast@s@steps\else1\fi,%
       "samples":\texcast@samples,"from":\ifx\texcast@c@from\@empty1\else\texcast@c@from\fi,%
       "until":\ifx\texcast@c@until\@empty null\else\texcast@c@until\fi,%
-      "x":\texcast@ex,"y":\texcast@ey,"w":\texcast@ew,"h":\texcast@eh,"canvas":[\tcCanvasWidth,\tcCanvasHeight],%
+      "x":\texcast@jx{\texcast@ex},"y":\texcast@jy{\texcast@ey},"w":\texcast@ew,"h":\texcast@eh,"canvas":\texcast@jcanvas,%
       \ifx\texcast@c@behind\@empty\else"behind":true,"background":"\texcast@chex",\fi
       \ifx\texcast@c@carry\@empty\else"carry":"\texcast@str\texcast@c@carry",\fi
       \ifx\texcast@c@carrytime\@empty\else"carrytime":\texcast@c@carrytime,\fi
@@ -371,7 +376,7 @@
     \texcast@writenow{{"tween":"\texcast@str\texcast@l@id","slide":"\texcast@str\tcSlideName","kind":"label",%
       "component":"\texcast@str\texcast@l@target","point":"\texcast@str\texcast@l@point",%
       "from":\ifx\texcast@l@from\@empty1\else\texcast@l@from\fi,"until":\ifx\texcast@l@until\@empty null\else\texcast@l@until\fi,%
-      "anchor":[\texcast@l@cx,\texcast@l@cy],"dx":\texcast@l@dx,"dy":\texcast@l@dy,"canvas":[\tcCanvasWidth,\tcCanvasHeight]}}}%
+      "anchor":[\texcast@jx{\texcast@l@cx},\texcast@jy{\texcast@l@cy}],"dx":\texcast@l@dx,"dy":\texcast@l@dy,"canvas":\texcast@jcanvas}}}%
   \iftexcast@layers
     % the label goes on a page of its own at the end, centred on the page; the player moves it
     \texcast@iffirststep{\pgfmathsetmacro\texcast@tmpa{\texcast@l@cx+\texcast@l@dx}%
@@ -581,7 +586,7 @@
       \texcast@mmof\texcast@ew{\dimexpr\pgf@x-\texcast@ex mm\relax}\texcast@mmof\texcast@eh{\dimexpr\pgf@y-\texcast@ey mm\relax}%
       \texcast@hexof{\texcast@q@color}\let\texcast@q@hex\texcast@chex
       \texcast@hexof{tcInk}\let\texcast@q@ink\texcast@chex\texcast@hexof{tcRule}\let\texcast@q@rule\texcast@chex
-      \edef\texcast@q@box{"x":\texcast@ex,"y":\texcast@ey,"w":\texcast@ew,"h":\texcast@eh,"canvas":[\tcCanvasWidth,\tcCanvasHeight],%
+      \edef\texcast@q@box{"x":\texcast@jx{\texcast@ex},"y":\texcast@jy{\texcast@ey},"w":\texcast@ew,"h":\texcast@eh,"canvas":\texcast@jcanvas,%
         "color":"\texcast@q@hex","ink":"\texcast@q@ink","rule":"\texcast@q@rule","readout":\texcast@q@readout,}%
     \else\def\texcast@q@box{"panel":true,}\fi
     \def\texcast@q@json{}\@for\texcast@j:=\texcast@q@choices\do{\texcast@nospace\texcast@tmpb{\texcast@j}%

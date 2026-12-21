@@ -460,6 +460,61 @@ control values and resets (`texcast:param`) and of drags (`texcast:drag`), and
 `TeXCast.deck` gains `user(i)`, `setUser(i, values)` and `drag(id, drag)`.
 Decks are unchanged; only the presenter window looks different.
 
+## 41. Other classes build in print only, and the build script says so
+
+Slides, handouts and the HTML player are made from beamer pages: a frame per slide, a page per
+step. A paper or thesis in any other class (REVTeX, Optica's template, memoir, KOMA-Script,
+kaobook) has no steps, so TeXCast draws each figure in its final state and print is its only
+output. `tools/texcast -m slides`, `-m all` or `-H` on such a document used to build print
+anyway and then stop with an error from the HTML step about missing pages. It now prints a
+note saying that only print applies and how to see the figure animate (put its slide file in a
+beamer deck too), builds print, and exits as a print build would. The script also finds
+`{beamer}` when the `\documentclass` options run over several lines. How a paper's figures
+should animate, through a deck made from the paper or through the paper's own HTML (v0.4), is
+still open. The class tests that led to this are in `tests/compat/` and
+[COMPATIBILITY.md](COMPATIBILITY.md).
+
+## 42. A figure can have its own size, and prints at that size
+
+Every slide was a 160 × 90 mm canvas, and in print it was scaled to the line width. In a
+two-column journal (a column of about 86 mm) that halves it, so text written at 7 to 9 pt
+printed at 4 to 5 pt. `\begin{tcslide}[size={W}{H}]` now makes a figure, not a slide: a canvas
+of W × H mm, with no title, footer or top strip, whose page, body and figure regions are all of
+it (column is its right 40%). In print it is drawn at that size, centred on the line and with
+no frame, so a figure drawn for an 86 mm column prints its text at the size it was written; it
+is scaled down only when it is wider than the line, and the fit check says so. On a deck page
+it is drawn at its own size and centred (`deck-size=fit` scales it up to fill the page; a
+figure larger than the page is scaled down). The default follows Tony's call: figures show at
+their printed size, and in HTML the reader will be able to change that in the view settings
+(roadmap v0.4). Positions written to the manifest stay in the figure's millimetres, measured
+from the deck page's corner, with the page given in the same units, so the HTML player places
+moving objects, morphs, components and labels without any change. Slides without `size=` are
+unchanged. The compatibility tests use a column-sized figure (`fig-pulse`, 86 × 54 mm).
+
+## 43. A paper's HTML comes from its figure deck, for now
+
+A paper or thesis has no steps, so it had no HTML (decision 41). Until whole papers become
+HTML (roadmap v0.4), its print build now writes `<job>.texcast-deck.tex`: a beamer deck with
+every figure it took with `\tcSlide`, each once, with the same TeXCast options and style and
+the roles, regions and transition it set. `tools/texcast -H` on the paper builds that deck
+(`<name>-figures.pdf`) and its HTML (`<name>-figures.html`), where each figure loops. The
+paper's own preamble can't go into a beamer deck (journal classes define commands beamer
+doesn't have), so macros of the paper's own that its figures use go in a file named by the
+new `deck-preamble=` option, which the deck inputs. A figure written inline in the paper,
+rather than in a file of its own, can't be copied out; it is left out, and the build script
+says so.
+
+## 44. Figures loop by themselves; stepping is for the reader
+
+Tony's call: the default goal for every figure is an animation that loops by itself, like a
+GIF, with nothing to click. A figure that the reader steps through (click or tap) is built
+only when the figure can't be explained without it. The HTML player gains a looping add-on
+(`steps2html --loop`, `tools/texcast -L`, and always for a paper's figure deck): each slide's
+steps play over and over, a button and the L key stop and start that for the whole page, and
+the choice is kept. A reader who steps by hand stops the loop on that figure until they move
+on. With reduced motion asked for in the system settings, the loop starts stopped. Decks for
+talks are unchanged: they step only when the speaker says so.
+
 ## 45. One Pages site, with every branch preview in it
 
 GitHub Pages publishes one site at a time, and every deploy replaces the whole of it. A preview

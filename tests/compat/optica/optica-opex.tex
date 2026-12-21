@@ -1,0 +1,51 @@
+% optica-opex.tex: TeXCast compatibility test for Optica's universal manuscript template
+% (optica-article class, the Optics Express layout). Made-up content. The class is not in
+% TeX Live and not stored here: CI fetches it from Optica (see .github/workflows/compat.yml).
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE). Run: sh tests/compat/run.sh
+\documentclass{optica-article}
+\journal{opticajournal}
+\articletype{Research Article}
+\usepackage{amsmath}
+\usepackage[slides-dir=../figures]{texcast}
+\input{../figures/setup}
+\begin{document}
+\title{A made-up test of animated figures}
+\author{A. Author\authormark{1,*}}
+\address{\authormark{1}Department of Examples, Nowhere University}
+\email{\authormark{*}author@example.org}
+\begin{abstract}
+A made-up abstract. Nothing here is real data.
+\end{abstract}
+
+\section{Introduction}
+This is a made-up test document. It checks that TeXCast figures build inside this class.
+Figure~\ref{fig:wave} is an animated figure with no slide furniture; in print it shows its
+final state. Figure~\ref{fig:component} is a whole slide with a component drawn by a script.
+A reference \cite{madeup}. An equation:
+\begin{equation}
+  E = \hbar\omega, \qquad \langle \hat{n}\rangle = \frac{1}{e^{\hbar\omega/k_BT}-1}.
+  \label{eq:one}
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \tcSlide{fig-pulse}
+  \caption{An animated figure in its final state (made-up data).}
+  \label{fig:wave}
+\end{figure}
+
+\section{More text}
+Filler text so that the floats have somewhere to go. See Eq.~(\ref{eq:one}) and
+Fig.~\ref{fig:component}.
+
+\begin{figure}[htbp]
+  \centering
+  \tcSlide{fig-component}
+  \caption{A slide used as a figure, with a component drawn by a script (final state).}
+  \label{fig:component}
+\end{figure}
+
+\begin{thebibliography}{1}
+\bibitem{madeup} A. Author, ``A made-up reference,'' J. Examples \textbf{1}, 1 (2026).
+\end{thebibliography}
+\end{document}

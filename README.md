@@ -81,6 +81,10 @@ with `latexmk -lualatex`.
   an overview, a presenter window with notes, the current and next steps shown live, a timer, black screen, links and
   more to the HTML; `-N` adds speaker notes written with `\tcNote`. See
   [`docs/PRESENTING.md`](docs/PRESENTING.md).
+- **Figures for papers and theses**: `\begin{tcslide}[size={86}{54}]` makes a figure the
+  size of a journal column, which prints at that size. `tools/texcast -H paper.tex` builds the
+  paper's figures as a deck with HTML where each figure loops by itself (`-L` loops any
+  deck's HTML). See [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) and decisions 42 to 44.
 - **Links between decks**: `\tcDeckLink{../02-next/lesson}{Next lesson}` links to the other
   deck's PDF in the PDF and to its HTML in the HTML, so a series of talks or lessons links
   page to page. Links from the PDF now stay clickable in every HTML build (needs `pypdf`),
@@ -135,7 +139,11 @@ sh tests/examples.sh   # builds every example in every mode and checks the resul
 sh tests/html.sh       # the HTML player with and without the presenting add-on
 node tests/tween.test.js  # the tween maths shared by the player and the stills
 node tests/motion.test.js # the ?motion= setting
+sh tests/compat/run.sh    # TeXCast figures in REVTeX, Optica, thesis classes and kaobook
 ```
+
+Which journal and thesis classes TeXCast has been tried with, and what works, is in
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Collaborate
 

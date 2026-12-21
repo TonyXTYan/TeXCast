@@ -1,0 +1,49 @@
+% revtex-prx.tex: TeXCast compatibility test for REVTeX 4.2 (aps,prx,twocolumn,reprint). Made-up content.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE). Run: sh tests/compat/run.sh
+\documentclass[aps,prx,twocolumn,reprint]{revtex4-2}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage[colorlinks]{hyperref}
+\usepackage[slides-dir=../figures]{texcast}
+\input{../figures/setup}
+\begin{document}
+\title{A made-up test of animated figures}
+\author{A. Author}
+\affiliation{Department of Examples, Nowhere University}
+\date{\today}
+\begin{abstract}
+A made-up abstract. Nothing here is real data.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+This is a made-up test document. It checks that a TeXCast figure builds inside this class.
+Figure~\ref{fig:wave} is an animated figure with no slide furniture; in print it shows its
+final state. Figure~\ref{fig:component} is a whole slide, with a component drawn by a script.
+A reference: Ref.~\cite{madeup}. An equation:
+\begin{equation}
+  E = \hbar\omega, \qquad \langle \hat{n}\rangle = \frac{1}{e^{\hbar\omega/k_BT}-1}.
+  \label{eq:one}
+\end{equation}
+
+\begin{figure}
+  \tcSlide{fig-pulse}
+  \caption{An animated figure in its final state (made-up data).}
+  \label{fig:wave}
+\end{figure}
+
+\section{More text}
+Filler text so that the floats have somewhere to go. Equation~(\ref{eq:one}) and
+Fig.~\ref{fig:component} are referenced here. Lorem ipsum dolor sit amet, consectetur
+adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+\begin{figure*}
+  \tcSlide{fig-component}
+  \caption{A slide used as a figure: a component drawn by a script, in its final state.}
+  \label{fig:component}
+\end{figure*}
+
+\begin{thebibliography}{1}
+\bibitem{madeup} A. Author, A made-up reference, Journal of Examples \textbf{1}, 1 (2026).
+\end{thebibliography}
+\end{document}

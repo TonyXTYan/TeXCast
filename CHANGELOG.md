@@ -21,6 +21,24 @@ New features only; existing documents build and look the same.
   file name takes its catalogue title (`tools/pages/gallery.py`, `tests/gallery_test.py`). The
   six slide examples in the gallery are rebuilt with their text and titles. A `claude/dev/*`
   branch that changes the gallery publishes it as a preview (`.github/workflows/gallery-preview.yml`).
+- Compatibility tests with journal and thesis classes (`tests/compat/`, the Compatibility
+  workflow, `docs/COMPATIBILITY.md`): REVTeX 4.2 (PRL, PRA, PRX, preprint), Optica's template,
+  classicthesis, memoir, KOMA-Script, `book` and kaobook, with pdfLaTeX and LuaLaTeX.
+- `tools/texcast` on a class other than beamer builds print and says that slides, handouts and
+  HTML need beamer, instead of stopping at the HTML step; beamer is found when the
+  `\documentclass` options run over several lines. Decision 41.
+- Figure-sized canvases: `\begin{tcslide}[size={W}{H}]` draws a W × H mm figure, at that size
+  in print (scaled down only when wider than the line) and centred on a deck page
+  (`deck-size=fit` fills the page). The manifest keeps positions in the figure's millimetres,
+  so the HTML player needs no change. Decision 42.
+- A paper's figure deck: a print build writes `<job>.texcast-deck.tex` (every figure taken with
+  `\tcSlide`), and `tools/texcast -H` on a paper builds it as `<name>-figures.pdf` and looping
+  `<name>-figures.html`. New option `deck-preamble=<file>` for the paper's own macros.
+  Decision 43.
+- Looping HTML: `steps2html --loop` and `tools/texcast -L` add `loop.js`, which plays each
+  slide's steps over and over, with a button and the L key to stop it. Decision 44.
+- Compatibility preview: the Compatibility workflow keeps the PDFs and HTML as an artifact,
+  and on `claude/dev/<name>` branches puts them on the Pages site, unlisted, at `dev/<name>/`.
 - Pages site: every deploy, from `main` or a `claude/dev/*` branch, publishes the examples from
   `main` and every current branch preview under `/dev/<name>/`, listed on `/dev/` and in
   `/previews.json` (schema 1). A preview stays until its branch is deleted. Decision 45.

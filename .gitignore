@@ -16,3 +16,4 @@ examples/**/*.html
 # l3build
 /build/
 !examples/media/live.html
+__pycache__/

@@ -21,12 +21,14 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `html/stills.js`: PDF stills of components
 - `html/present.js`, `html/present.css`: presenting add-on for the HTML player
 - `pages/gallery.py`: install the example gallery, render print views and format source downloads
+- `html/loop.js`: looping add-on for the HTML player (figures that play by themselves)
 - `pages/previews.sh`, `pages/previews_manifest.py`: the Pages site's branch previews, previews page and `previews.json`
 
 ## Tests
 
 - `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`,
-  `tests/tween.test.js`, `tests/motion.test.js`, `tests/html.sh`, `tests/gallery_test.py`
+  `tests/tween.test.js`, `tests/motion.test.js`, `tests/html.sh`, `tests/gallery_test.py`,
+  `tests/compat/` (class tests)
 
 ## Examples and documentation
 

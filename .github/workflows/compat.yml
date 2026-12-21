@@ -1,0 +1,84 @@
+name: Compatibility
+# Builds TeXCast figures inside common journal and thesis classes (tests/compat/run.sh).
+# Informational: a class that breaks shows in the job summary; the job itself fails only
+# when the script cannot run. The PDFs and HTML are kept as the run's "compat-preview"
+# artifact. On a claude/dev/<name> branch the Pages workflow then publishes the site with every
+# current preview, this one at /dev/<name>/ (pages.yml, tools/pages/previews.sh); its pages ask
+# not to be indexed, and the preview stays until the branch is deleted.
+on:
+  push:
+    branches: ['compat/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: compat-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compat:
+    runs-on: ubuntu-24.04
+    outputs:
+      preview: ${{ steps.site.outputs.preview }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install TeX Live 2023 and tools (see VERSIONS.md), plus publisher classes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin \
+            python3-pypdf texlive-publishers texlive-science texlive-fonts-extra texlive-plain-generic tex-gyre texlive-bibtex-extra
+      - name: LaTeXML, for the experimental whole-paper HTML (Ubuntu's Perl LaTeXML; may be skipped)
+        continue-on-error: true
+        run: sudo apt-get install -y --no-install-recommends latexml && latexmlc --VERSION
+      - name: Fetch Optica's universal template (not in TeX Live; not stored in this repository)
+        run: |
+          mkdir -p "$RUNNER_TEMP/optica"
+          if curl -fsSL -o "$RUNNER_TEMP/optica.zip" https://opg.optica.org/resources/author/templates/latex-universal-template.zip; then
+            unzip -o -q "$RUNNER_TEMP/optica.zip" -d "$RUNNER_TEMP/optica"
+            echo "TEXCAST_OPTICA=$RUNNER_TEMP/optica" >>"$GITHUB_ENV"
+            find "$RUNNER_TEMP/optica" -type f | sed "s|$RUNNER_TEMP/||"
+          else
+            echo "Optica template could not be downloaded"
+          fi
+      - name: Fetch kaobook (on CTAN, not in Ubuntu's TeX Live; LPPL 1.3c; not stored in this repository)
+        run: |
+          # CTAN first; its upstream repository if the mirror redirect fails
+          if curl -fSL -o "$RUNNER_TEMP/kaobook.zip" https://mirrors.ctan.org/macros/latex/contrib/kaobook.zip \
+             && unzip -o -q "$RUNNER_TEMP/kaobook.zip" -d "$RUNNER_TEMP"; then echo "kaobook from CTAN"
+          else
+            rm -rf "$RUNNER_TEMP/kaobook"
+            git clone -q --depth 1 https://github.com/fmarotta/kaobook "$RUNNER_TEMP/kaobook" && echo "kaobook from GitHub $(git -C "$RUNNER_TEMP/kaobook" rev-parse --short HEAD)"
+          fi
+          if [ -f "$RUNNER_TEMP/kaobook/kaobook.cls" ]; then
+            echo "TEXCAST_KAOBOOK=$RUNNER_TEMP/kaobook" >>"$GITHUB_ENV"
+            grep -h -m4 'ProvidesClass\|LPPL\|Public License' "$RUNNER_TEMP/kaobook/kaobook.cls"
+          fi
+      - name: Which classes are installed
+        run: |
+          export TEXINPUTS="${TEXCAST_KAOBOOK:+$TEXCAST_KAOBOOK//:}"
+          for f in revtex4-2.cls scrreprt.cls scrbook.cls memoir.cls book.cls classicthesis.sty kaobook.cls; do
+            p=$(kpsewhich "$f") && echo "$f: $p $(grep -m1 -h 'Provides\(Class\|Package\)\|fileversion\|filedate' "$p" | tr -s ' ' | cut -c1-120)" || echo "$f: missing"
+          done
+          if [ -n "${TEXCAST_OPTICA:-}" ]; then
+            grep -n 'RequirePackage\|newcommand\|DeclareOption' "$TEXCAST_OPTICA/optica-article.cls" | cut -c1-140
+            sed -n '1,24p;/begin{document}/,/end{abstract}/p' "$TEXCAST_OPTICA/Optica-template.tex" | cut -c1-140
+          fi
+      - name: Build the test documents
+        run: TEXINPUTS="${TEXCAST_OPTICA:+$TEXCAST_OPTICA//:}${TEXCAST_KAOBOOK:+$TEXCAST_KAOBOOK//:}" TEXCAST_COMPAT_PNG=1 sh tests/compat/run.sh build/compat
+      - name: Gather the preview
+        run: sh tests/compat/preview.sh build/compat preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compat-preview
+          path: preview
+  pages:
+    # the site with every preview, this one included (pages.yml)
+    needs: compat
+    if: startsWith(github.ref_name, 'claude/dev/')
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      actions: read
