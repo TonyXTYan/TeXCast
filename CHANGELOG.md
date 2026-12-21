@@ -19,7 +19,8 @@ New features only; existing documents build and look the same.
 - Pages site: a page that embeds its PDF download links to the PDF beside it instead (the
   Special Relativity textbook page drops from 1.9 to 1.4 MB), and a page titled only with its
   file name takes its catalogue title (`tools/pages/gallery.py`, `tests/gallery_test.py`). The
-  six slide examples in the gallery are rebuilt with their text and titles.
+  six slide examples in the gallery are rebuilt with their text and titles. A `claude/dev/*`
+  branch that changes the gallery publishes it as a preview (`.github/workflows/gallery-preview.yml`).
 - Pages site: every deploy, from `main` or a `claude/dev/*` branch, publishes the examples from
   `main` and every current branch preview under `/dev/<name>/`, listed on `/dev/` and in
   `/previews.json` (schema 1). A preview stays until its branch is deleted. Decision 45.
