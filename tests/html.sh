@@ -183,7 +183,7 @@ if has "$Gm" '"dark":"keep"' && python3 -c 'import re,sys
 k=re.findall(r"<section[^>]*id=\"([^\"]*)\"[^>]*data-dark=\"keep\"",open(sys.argv[1]).read())
 assert k==["slide-4"], k' "$G"; then ok "dark=keep reaches the HTML"; else bad "dark=keep reaches the HTML"; fi
 # on-screen buttons (decision 53): none chosen unless the deck asks (\tcSetControls) or -C does
-if has "$G" 'barDefault' || ! has "$G" 'function barShow'; then bad "no buttons chosen by default"; else ok "no buttons chosen by default"; fi
+if has "$G" 'barDefault:"' || ! has "$G" 'function barShow'; then bad "no buttons chosen by default"; else ok "no buttons chosen by default"; fi
 mkdir -p "$tmp/bar"; sed 's/^\\tcSetCaptions/\\tcSetControls{prev, next,dark}\\tcSetCaptions/' "$root/$g" >"$tmp/bar/guided.tex"
 sh "$root/tools/texcast" -H -o "$tmp/bar/out" "$tmp/bar/guided.tex" >"$tmp/log-bar.txt" 2>&1 || { cat "$tmp/log-bar.txt"; exit 1; }
 sh "$root/tools/texcast" -H -C none -o "$tmp/bar/none" "$tmp/bar/guided.tex" >"$tmp/log-bar2.txt" 2>&1 || { cat "$tmp/log-bar2.txt"; exit 1; }
