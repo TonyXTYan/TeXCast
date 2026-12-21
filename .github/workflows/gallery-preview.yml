@@ -25,7 +25,9 @@ jobs:
       - name: Install the gallery
         run: |
           mkdir -p preview
-          cp docs/site-index.html preview/index.html
+          # the front page's Previews link: from /dev/<name>/ the previews page is one level up
+          sed 's|href="dev/"|href="../"|' docs/site-index.html >preview/index.html
+          grep -q 'href="../"' preview/index.html
           python3 -I tools/pages/gallery.py preview
           find preview -name '*.html' -exec sed -i '0,/<head>\|<meta charset="utf-8">/s//&<meta name="robots" content="noindex">/' {} +
           python3 -I tests/gallery_test.py
