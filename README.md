@@ -85,6 +85,13 @@ with `latexmk -lualatex`.
   size of a journal column, which prints at that size. `tools/texcast -H paper.tex` builds the
   paper's figures as a deck with HTML where each figure loops by itself (`-L` loops any
   deck's HTML). See [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) and decisions 42 to 44.
+- **Web editions of papers, theses and books**: `tools/texcast -W paper.tex` writes
+  `paper.html`, a page to read on screen with the PDF beside it: contents, View settings
+  (theme, text size, figure size, layout), and each figure live in its place, playing its steps
+  and enlarging on a click. REVTeX and other journal classes read as an article (two columns
+  where the paper prints in two); `book`, `report` and kaobook read as a book, kaobook with its
+  margin notes, margin figures and chapter contents. Needs LaTeXML. The gallery's book, thesis,
+  journal and article are built this way from `examples/`. See decision 47.
 - **Links between decks**: `\tcDeckLink{../02-next/lesson}{Next lesson}` links to the other
   deck's PDF in the PDF and to its HTML in the HTML, so a series of talks or lessons links
   page to page. Links from the PDF now stay clickable in every HTML build (needs `pypdf`),

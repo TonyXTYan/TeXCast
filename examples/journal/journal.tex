@@ -1,0 +1,58 @@
+% Illustrative article. Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+\documentclass[aps,pra,reprint,twocolumn]{revtex4-2}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage[slides-dir=figures]{texcast}
+\begin{document}
+\title{Superposition of two pulses on a string}
+\author{A. Rivera}
+\affiliation{Department of Physics, Example University}
+\begin{abstract}
+Two identical pulses approach each other on a stretched string. At the
+instant they meet, the displacement doubles while every point on the
+string is momentarily at rest. We use this instant to locate the energy
+stored in the wave.
+\end{abstract}
+\maketitle
+\section{A symmetric collision}
+Consider a long string with constant tension and small transverse
+displacements. We measure position in pulse widths and displacement in
+units of the height of a single pulse. With the pulse centres at
+$-d$ and $d$, the displacement is
+\begin{equation}
+ u(x,d)=e^{-(x+d)^2}+e^{-(x-d)^2}.
+ \label{eq:sum}
+\end{equation}
+The first term travels to the right as $d$ decreases. The second travels
+to the left. Figure~\ref{fig:pulses} shows how the profiles combine.
+\begin{figure}[b]
+  \tcSlide{pulses}
+  \caption{The solid curve gives the total displacement. The dashed
+  curves show the two pulses. At contact their centres coincide and
+  their profiles overlap exactly.}
+  \label{fig:pulses}
+\end{figure}
+
+\section{Energy at contact}
+As the centres approach, the string rises at the midpoint.
+Setting $x=0$ in Eq.~(\ref{eq:sum}) gives $u(0,d)=2e^{-d^2}$.
+The height reaches two when $d=0$. Yet the velocities of the two
+contributions cancel everywhere at that instant. Where is the energy?
+
+For a string of linear density $\mu$ and tension $T$, the energy per
+unit length in physical coordinates is
+\begin{equation}
+ \mathcal{E}=\frac{\mu}{2}u_t^2+\frac{T}{2}u_x^2 .
+ \label{eq:energy}
+\end{equation}
+The first term vanishes at contact. The second depends on the slope,
+which is greatest on the flanks of the combined pulse. In particular,
+the energy density is zero at the very point where the displacement
+is largest.
+
+\section{After the crossing}
+Continuing $d$ through zero interchanges the positions of the two
+pulses. Each travels on with its original shape and speed. The symmetry
+of Eq.~(\ref{eq:sum}) means that a single photograph cannot tell us
+whether the pulses are approaching or receding.
+\end{document}

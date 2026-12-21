@@ -1,5 +1,6 @@
 name: Gallery preview
-# Publishes this branch's example gallery as a preview: tools/pages/gallery.py installs docs/gallery
+# Publishes this branch's example gallery as a preview: tools/pages/gallery.py builds the documents
+# from examples/ (tools/pages/editions.sh: web editions and figure decks), installs docs/gallery
 # with docs/site-index.html as its front page, every page asks not to be indexed, and the result is
 # kept as the run's "gallery-preview" artifact. The Pages workflow then publishes the site with every
 # current preview, this one at /dev/<name>/ (pages.yml, tools/pages/previews.sh, decision 45). It
@@ -7,7 +8,7 @@ name: Gallery preview
 on:
   push:
     branches: ['claude/dev/**']
-    paths: ['docs/gallery/**', 'docs/site-index.html', 'tools/pages/**', 'tests/gallery_test.py', '.github/workflows/gallery-preview.yml']
+    paths: ['docs/gallery/**', 'docs/site-index.html', 'tools/pages/**', 'tools/web/**', 'tools/texcast', 'tools/html/**', 'tex/**', 'examples/**', 'tests/gallery_test.py', '.github/workflows/gallery-preview.yml']
   workflow_dispatch:
 concurrency:
   group: gallery-preview-${{ github.ref }}
@@ -20,8 +21,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Poppler, for the print views
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: TeX Live 2023, LaTeXML and Poppler, to build the documents and their print views (see VERSIONS.md)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin \
+            python3-pypdf texlive-publishers texlive-plain-generic latexml
       - name: Install the gallery
         run: |
           mkdir -p preview

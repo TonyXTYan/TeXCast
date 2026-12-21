@@ -1,0 +1,45 @@
+#!/bin/sh
+# Builds the gallery's documents from their LaTeX source, for the Pages site:
+#   sh tools/pages/editions.sh DEST
+# For each document in examples/ (below) DEST gets its web edition (tools/texcast -W: NAME.html
+# with NAME.pdf beside it), its figure deck with looping HTML (-H: NAME-figures.html and .pdf),
+# their manifests, and NAME.json / NAME-figures.json, the source files that the gallery's
+# source pages list. tools/pages/gallery.py runs this before it renders the print views, so
+# the readers on the site always come from the source in this repository.
+# Needs what tools/texcast -W needs (TeX Live, latexmk, LaTeXML, Poppler, Node.js and
+# rsvg-convert for the live figures) and kaobook, which is not in Ubuntu's TeX Live: set
+# TEXCAST_KAOBOOK to a kaobook folder, or this fetches it (tools/pages/kaobook.sh).
+# Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+dest=$1; mkdir -p "$dest"; dest=$(CDPATH= cd -- "$dest" && pwd)
+tmp=$(mktemp -d)
+: >"$dest/.built"
+if [ -z "${TEXCAST_KAOBOOK:-}" ]; then
+  sh "$root/tools/pages/kaobook.sh" "$tmp/kaobook"; TEXCAST_KAOBOOK=$tmp/kaobook
+fi
+TEXINPUTS="$TEXCAST_KAOBOOK//:${TEXINPUTS:-}"; export TEXINPUTS
+# name  source  label (what the reader's header calls it)
+while read -r name tex label; do
+  [ -n "$name" ] || continue
+  src="$root/$tex"; dir=$(dirname -- "$src"); base=$(basename -- "$src" .tex)
+  echo "edition: $name from $tex"
+  TEXCAST_WEB_LABEL=$label sh "$root/tools/texcast" -W -H -S -e pdflatex -o "$tmp/$name" "$src" || {
+    echo "FAILED  $name"; exit 1; }
+  for f in "$base.html" "$base.pdf" "$base.texcast.jsonl" \
+           "$base-figures.html" "$base-figures.pdf" "$base-figures.texcast.jsonl"; do
+    [ -f "$tmp/$name/$f" ] && cp "$tmp/$name/$f" "$dest/$name${f#"$base"}"
+  done
+  echo "$name" >>"$dest/.built"
+  [ -f "$dest/$name-figures.html" ] && echo "$name-figures" >>"$dest/.built"
+  # the source files, for the gallery's source pages: the document and every file it inputs
+  # from its folder or its slides folder (figures and their scripts)
+  python3 -I "$root/tools/pages/sources.py" "$src" "$tmp/$name/aux/$base/$base.fls" \
+    "$dest/$name.json" "$dest/$name-figures.json"
+done <<'L'
+kaobook  examples/kaobook/kaobook.tex       Book
+journal  examples/journal/journal.tex       Article
+thesis   examples/thesis/thesis.tex         Thesis
+article  examples/sample-article/article.tex Article
+L
+rm -rf "$tmp"

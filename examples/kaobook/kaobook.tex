@@ -1,0 +1,77 @@
+% An illustrative kaobook chapter. Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+\documentclass[a4paper,fontsize=10pt,twoside=false,secnumdepth=2]{kaobook}
+\usepackage{amsmath}
+\usepackage[slides-dir=figures]{texcast}
+\begin{document}
+\mainmatter
+\chapter{When two pulses meet}
+\margintoc
+A string can be completely still at the height of a collision.
+To see why, send two identical pulses towards one another and
+watch a single point on the string.
+
+\section{Tracking a crest}
+Place a small ink mark halfway between the two sources. The mark
+moves up and down as the waves pass, but it never travels along
+the string.\sidenote{In this model the string moves only in the
+transverse direction. A crest travels, but the ink stays at the
+same horizontal position.}
+
+Write $d$ for half the distance between the crests, measured in
+pulse widths. Each pulse has unit height. A Gaussian centred at
+$d$ contributes $e^{-(x-d)^2}$ to the displacement at position $x$.
+
+\section{Adding the displacements}
+\begin{marginfigure}
+  \centering
+  \tcSlide{midpoint}
+  \caption{Height at the ink mark as the crests approach.
+  The dot reaches two at contact.}
+  \label{fig:height}
+\end{marginfigure}
+The two waves obey the same linear wave equation. Adding their
+displacements gives the shape of the string at any instant,
+\begin{equation}
+  u(x,d)=e^{-(x-d)^2}+e^{-(x+d)^2}.
+  \label{eq:shape}
+\end{equation}
+At the ink mark, $x=0$. Both contributions are equal, so the
+height is $2e^{-d^2}$. Figure~\ref{fig:height} follows this one
+point, while Figure~\ref{fig:pair} shows the whole string.
+
+\begin{figure}[ht]
+  \centering
+  \tcSlide{pulses}
+  \caption{The solid line gives the sum in Eq.~\eqref{eq:shape}.
+  The two dashed curves coincide when the crests meet.}
+  \label{fig:pair}
+\end{figure}
+
+\section{A moment of rest}
+\begin{margintable}
+  \centering
+  \begin{tabular}{rr}
+    \hline
+    $d$ & $u(0,d)$ \\
+    \hline
+    2 & 0.037 \\
+    1 & 0.736 \\
+    0 & 2.000 \\
+    \hline
+  \end{tabular}
+  \caption{Midpoint heights in units of one pulse height.}
+  \label{tab:height}
+\end{margintable}
+The last row of Table~\ref{tab:height} gives the greatest
+displacement. At that instant the ink mark is changing direction.
+Its speed is zero. What about the rest of the string?
+
+Replacing $d$ with $-d$ in Eq.~\eqref{eq:shape} exchanges the
+two terms without changing their sum. At constant wave speed,
+the shape just before contact matches the shape an equal time
+afterwards.%
+\marginnote{The symmetry is in time. A single photograph cannot
+tell us whether the pulses are approaching or receding.}
+The time derivative therefore vanishes at contact for every $x$.
+The whole string stops together.
+\end{document}

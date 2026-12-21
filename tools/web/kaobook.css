@@ -1,0 +1,106 @@
+/* Kaobook web edition. Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+   Keep the text and a single outer margin in the same reading order. */
+body { --rail:clamp(14rem,26vw,18rem);--gutter:clamp(2rem,5vw,4rem);
+  --outer:calc(var(--rail) + var(--gutter));--small:calc(var(--body) * .84);
+  font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif }
+.bar,.thesis main { width:min(91%,62rem) }
+.thesis main { display:block;padding-top:0;max-width:62rem }
+.thesis .ltx_chapter { display:flow-root }
+.thesis .ltx_chapter+.ltx_chapter { padding-top:0 }
+.thesis .ltx_title_chapter { font-size:clamp(2rem,3.6vw,2.8rem);font-weight:600;
+  margin:0 0 1.1em;padding-top:1.1em }
+.ltx_tag_chapter { letter-spacing:0;font:400 1.6em/1 Georgia,serif;margin-bottom:.15em }
+.ltx_title_section { margin-top:1.55em }
+.ltx_tag_section { font-variant-numeric:lining-nums }
+.tc-margintoc { display:block;margin:0 0 1.4rem;border-block:1px solid var(--rule);
+  font:500 .92rem/1.45 var(--sans);padding:.55rem 0 }
+.tc-margintoc a { display:block;padding:.25rem 0;text-decoration:none }
+.tc-margintoc .h4 { padding-left:1.2em;font-weight:400 }
+.tc-margintoc a:hover { text-decoration:underline }
+.tc-marker { vertical-align:super;font:600 .7em/0 var(--sans);text-decoration:none;margin-inline:.13em }
+.ltx_note { line-height:1.5 }
+.ltx_note_content .ltx_note_mark { color:var(--accent);font-weight:bold;margin-right:.35em;text-decoration:none }
+.ltx_note_content .ltx_note_mark::after { content:'.' }
+.tc-margin { max-width:100%;margin:1.5rem auto }
+.tc-margin .ltx_tabular { font-variant-numeric:tabular-nums;min-width:65% }
+.tc-margin .ltx_tabular th,.tc-margin .ltx_tabular td { padding:.17em .4em }
+.tc-margin .ltx_tbody th { font-weight:400 }
+.tc-margin .ltx_thead th { color:var(--accent) }
+figcaption,.tc-margin { font-size:var(--small);line-height:1.45 }
+.ltx_tag_table { color:var(--accent);font-weight:bold }
+.tc-margin .plate { width:100% }
+.ltx_title_document { padding-top:1.2em }
+.ltx_title_part { padding-block:1.25em;border-block:1px solid var(--ink);font-weight:500 }
+.ltx_author_notes { display:block;font-style:italic;color:var(--muted);font-size:.9em }
+.ltx_chapter[data-chapter="lines"] .ltx_title_chapter { border-block:1px solid;padding:.5em 0 }
+[data-chapter="bar"] .ltx_title_chapter { border-left:.14em solid var(--accent);padding:.25em .5em }
+.tc-chapter-image { display:block;margin-bottom:1.8rem }
+.tc-chapter-image img { display:block;width:100%;aspect-ratio:3.5;object-fit:cover }
+.tc-sidecite cite>* { display:block }
+.tc-sidecite a { font-weight:600 }
+.tc-sidecite span+a { margin-top:.7em }
+.ltx_role_footnote .ltx_tag_note,.ltx_role_footnotetext .ltx_note_mark { display:none }
+.ltx_itemize { padding-left:1.35em }
+li>.ltx_tag_item { float:left;margin-left:-1.25em;color:var(--accent) }
+.ltx_description dd { margin-left:0 }
+.ltx_description dt { color:var(--accent) }
+.ltx_listing,.ltx_verbatim { font:normal .86rem/1.6 monospace;padding:.9em 1em;
+  background:color-mix(in srgb,var(--rule) 30%,transparent);overflow:auto;margin-block:1.1em }
+.ltx_listingline { white-space:pre;min-height:1.6em }
+.ltx_listing_data { float:right;margin-inline-start:.5em }
+.ltx_tag_float,.ltx_title_theorem,.tc-box strong { color:var(--accent) }
+.tc-box strong { display:block;margin-bottom:.5em }
+.tc-box,.ltx_theorem { display:block;border-left:2px solid var(--accent);padding:1rem 1.3rem;
+  margin-block:1.5em;background:color-mix(in srgb,var(--accent) 5%,transparent) }
+.ltx_note .tc-box { margin:0;padding:.65em;border:0 }
+.ltx_title_theorem { margin:0 0 .5em;font-size:1em }
+.ltx_theorem .ltx_p:last-child,.tc-box .ltx_p:last-child { margin-bottom:0 }
+.ltx_bibblock { display:block;text-indent:0 }
+.ltx_tag_bibitem+.ltx_bibblock { display:inline }
+.ltx_toc_lof,.ltx_toc_lot { font:normal .95rem/1.45 var(--sans);max-width:40rem }
+.ltx_toclist { list-style:none;padding:0 }
+.ltx_title_contents { font-size:1.15rem }
+.ltx_table .ltx_tabular { font-size:.93em }
+.tc-margin figcaption:first-child { margin:0 0 .8em }
+html[data-layout="single"] .thesis main { max-width:39rem }
+html[data-layout="single"] .tc-margin { max-width:18rem }
+@media screen and (min-width:49rem) {
+  html:not([data-layout="single"]) .ltx_chapter {
+    --side:right;--start:0px;--end:var(--outer);--body-col:1;--note-col:2;
+    padding-inline:var(--start) var(--end) }
+  html[data-layout="left"] .ltx_chapter {
+    --side:left;--start:var(--outer);--end:0px;--body-col:2;--note-col:1 }
+  html:not([data-layout="single"]) .ltx_chapter[data-chapter="kao"] .ltx_title_chapter:has(.ltx_tag_chapter) {
+    position:relative;padding-top:1.65em;text-align:var(--side) }
+  html:not([data-layout="single"]) [data-chapter="kao"] .ltx_tag_chapter {
+    display:flex;align-items:end;position:absolute;bottom:0;top:0;
+    left:calc(100% + var(--gutter)/2);border-left:1px solid var(--ink);
+    padding-left:calc(var(--gutter)/2);margin:0;font-size:2.25em }
+  html[data-layout="left"] [data-chapter="kao"] .ltx_tag_chapter {
+    left:auto;right:calc(100% + var(--gutter)/2);border-left:none;
+    border-right:1px solid var(--ink);padding-right:calc(var(--gutter)/2) }
+  html:not([data-layout="single"]) :is(.tc-margintoc,.tc-margin,.ltx_role_margin,.ltx_role_sidenote) {
+    float:var(--side);clear:var(--side);width:var(--rail);font-size:var(--small);
+    margin:.15rem calc(-1 * var(--end)) 1.4rem calc(-1 * var(--start));text-align:left }
+  html:not([data-layout="single"]) .tc-chapter-image {
+    margin-inline:calc(-1 * var(--start)) calc(-1 * var(--end)) }
+  html[data-layout="left"] .ltx_itemize { padding-left:0 }
+  html:not([data-layout="single"]) .tc-margintoc { font-size:.91rem;margin-top:0 }
+  html:not([data-layout="single"]) .ltx_role_sidenote { padding:0;border:none }
+  html:not([data-layout="single"]) .ltx_chapter figure:not(.tc-margin) {
+    clear:both;max-width:none;margin-inline:calc(-1 * var(--start)) calc(-1 * var(--end)) }
+  html:not([data-layout="single"]) .ltx_chapter figure:not(.tc-margin,.tc-wide) {
+    display:grid;column-gap:var(--gutter);grid-template-columns:minmax(0,1fr) var(--rail) }
+  html[data-layout="left"] .ltx_chapter figure:not(.tc-margin,.tc-wide) {
+    grid-template-columns:var(--rail) minmax(0,1fr) }
+  figure:not(.tc-margin,.tc-wide)>* { grid-column:var(--body-col);min-width:0 }
+  figure:not(.tc-margin,.tc-wide)>figcaption { grid-column:var(--note-col);grid-row:1;align-self:end }
+  figure.ltx_table:not(.tc-margin,.tc-wide)>figcaption { align-self:start }
+}
+@media (max-width:48.99rem) {
+  .thesis main { max-width:39rem }
+  .bar { gap:.9rem }
+  .identity span { display:none }
+  .tc-margin { max-width:18rem }
+  .tc-margintoc { font-size:.9rem }
+}

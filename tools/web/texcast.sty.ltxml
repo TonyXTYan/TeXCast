@@ -1,0 +1,23 @@
+# -*- mode: Perl -*-
+# LaTeXML binding for TeXCast, used by the web editions (tools/texcast -W).
+# Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+# A document's figures come from its figure deck, so here \tcSlide{name} leaves a mark that
+# tools/web/edition.py replaces with the figure: the deck's still and its live player.
+package LaTeXML::Package::Pool;
+use strict;
+use warnings;
+use LaTeXML::Package;
+
+DeclareOption(undef, sub { });
+ProcessOptions();
+RequirePackage('graphicx');
+
+DefConstructor('\tcSlide{}', "<ltx:text class='tc-slide' data-slide='#1'>#1</ltx:text>");
+DefMacro('\tcSlideRef{}', '?');
+DefMacro('\tcDeckLink{}{}', '#2');
+DefMacro('\tcNote{}', '');
+DefMacro('\tcSetTransition{}', '');
+DefMacro('\tcDefineRole{}{}', '');
+DefMacro('\tcDefineRegion{}{}{}{}{}', '');
+DefMacro('\tcPart{}', '');
+1;

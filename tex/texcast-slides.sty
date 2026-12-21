@@ -234,7 +234,7 @@
   \immediate\write\texcast@deckfile{\@percentchar\space The figures of \jobname, as a beamer deck. Written by TeXCast; do not edit.^^J%
     \string\documentclass[aspectratio=169]{beamer}^^J%
     \string\usepackage{amsmath,amssymb}^^J%
-    \string\usepackage[style=\texcast@style,slides-dir=\texcast@slidesdir]{texcast}^^J%
+    \string\usepackage[style=\texcast@style,\iftexcast@short short,\fi slides-dir=\texcast@slidesdir]{texcast}^^J%
     \texcast@decksettings
     \ifx\texcast@deckpreamble\@empty\else\string\input{\texcast@deckpreamble}^^J\fi
     \string\begin{document}}%

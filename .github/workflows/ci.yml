@@ -10,13 +10,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install TeX Live 2023 and tools (see VERSIONS.md)
+      - name: Install TeX Live 2023, LaTeXML and tools (see VERSIONS.md)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin \
-            python3-pypdf
+            python3-pypdf texlive-publishers texlive-plain-generic latexml
       - name: Unit tests
         run: |
           l3build check
@@ -27,6 +27,8 @@ jobs:
         run: sh tests/examples.sh
       - name: HTML tests
         run: sh tests/html.sh
+      - name: Web edition tests
+        run: sh tests/web.sh
       - name: Upload failed test logs
         if: failure()
         uses: actions/upload-artifact@v4

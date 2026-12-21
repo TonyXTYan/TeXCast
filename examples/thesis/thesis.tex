@@ -1,0 +1,54 @@
+% Illustrative thesis excerpt. Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+\documentclass[11pt,oneside]{book}
+\usepackage[inner=28mm,outer=48mm,marginparwidth=35mm]{geometry}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage[slides-dir=figures]{texcast}
+\begin{document}
+\frontmatter
+\tableofcontents
+\mainmatter
+\chapter{Waves on a string}
+Pluck a long string in two places and watch the disturbances travel.
+When two pulses meet, the string can reach twice the height of either
+pulse alone. What happens to the motion at that instant?
+\marginpar{ The string is under constant tension. We consider
+small displacements, far from the ends.}
+
+\section{Following the pulses}
+Take two identical Gaussian profiles and send them towards one another
+at speed $c$. With distance measured in pulse widths and time measured
+from the instant of contact, the centres are at $ct$ and $-ct$.
+The displacement is their sum,
+\begin{equation}
+ u(x,t)=e^{-(x-ct)^2}+e^{-(x+ct)^2}.
+ \label{eq:profile}
+\end{equation}
+Figure~\ref{fig:pulses} separates the two contributions. At the centre
+of the string they always contribute equally.
+\begin{figure}[ht]
+  \centering
+  \tcSlide{pulses}
+  \caption{Two pulses travelling towards the origin. The solid curve
+  traces the string. At contact the two dashed profiles coincide.}
+  \label{fig:pulses}
+\end{figure}
+
+\section{A moment of rest}
+At $t=0$, Eq.~\eqref{eq:profile} reduces to $2e^{-x^2}$. The profile
+is symmetric in time, so its time derivative vanishes at that instant.
+Every point stops at once, even on the steep sides of the pulse.
+
+\chapter{Where the energy goes}
+A motionless string can store energy. The answer lies in the extra
+length of a curved string under tension.
+\section{Stretch and slope}
+For a small slope $u_x$, a segment of horizontal length $dx$ has
+length $\sqrt{1+u_x^2}\,dx$. The leading correction to its length is
+$u_x^2\,dx/2$. Multiplication by the tension gives the energy stored
+in that segment.
+\section{Reading the graph}
+Return to Figure~\ref{fig:pulses}. At the peak, the tangent is
+horizontal. The largest slopes occur on either side of the peak, so
+the stored energy has two maxima even when the displacement has only one.
+\end{document}

@@ -14,27 +14,31 @@ usage: texcast [options] FILE.tex
             For a paper or thesis (any class but beamer), -H builds its figure deck: the
             figures it took with \tcSlide, as a beamer deck, with looping HTML
             (FILE-figures.html, FILE-figures.pdf)
+  -W        web edition, for a paper, thesis or book (any class but beamer): FILE.html, a page
+            to read on screen, with the PDF beside it, contents, View settings (theme, text
+            size, figure size, layout) and each \tcSlide figure live in its place, from the
+            figure deck (tools/web/edition.py). Needs LaTeXML (latexmlc) and Poppler
   -o DIR    output folder (default: build/ beside FILE)
   -f NAMES  only these slides (comma list of slide names): a fast partial build
   -e ENGINE lualatex (default) | pdflatex
   -S        strict: fail when content does not fit (any "fit:" line) or a component still is missing
   -T N      N sampled pages between build steps in the slides PDF, for anything tweened
   -h        this help
-Needs latexmk and a TeX distribution; -H also needs Python 3 and pdftocairo (Poppler).
+Needs latexmk and a TeX distribution; -H and -W also need Python 3 and pdftocairo (Poppler).
 Decks with components (\tcComponent) also need Node.js and rsvg-convert (librsvg) for
 their PDF stills, and Chrome for components that draw only in a browser.
 U
 }
 set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-mode= html= out= only= engine=lualatex strict= samples=0 present= notes= loop=
-while getopts m:HPNLo:f:e:ST:h o; do case $o in
-  m) mode=$OPTARG;; H) html=1;; L) html=1 loop=1;; P) html=1 present=1;; N) html=1 present=1 notes=1;; S) strict=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
+mode= html= out= only= engine=lualatex strict= samples=0 present= notes= loop= web=
+while getopts m:HPNLWo:f:e:ST:h o; do case $o in
+  m) mode=$OPTARG;; W) web=1;; H) html=1;; L) html=1 loop=1;; P) html=1 present=1;; N) html=1 present=1 notes=1;; S) strict=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
   T) samples=$OPTARG;;
   h) usage; exit 0;; *) usage >&2; exit 2;; esac; done
 shift $((OPTIND - 1))
 [ $# = 1 ] || { usage >&2; exit 2; }
-src=$1; dir=$(dirname -- "$src"); base=$(basename -- "$src" .tex)
+src=$1; dir=$(dirname -- "$src"); base=$(basename -- "$src" .tex); name=$base
 [ -n "$out" ] || out="$dir/build"
 mkdir -p "$out"; out=$(CDPATH= cd -- "$out" && pwd)
 TEXINPUTS="$here/../tex//:${TEXINPUTS:-}"; export TEXINPUTS
@@ -44,6 +48,12 @@ if sed -n '/^[^%]*\\documentclass/,/}/p' "$src" | tr -d '\n ' | grep -q '\\docum
 then beamer=1; else beamer=; fi
 [ -n "$mode" ] || { [ -n "$beamer" ] && mode=slides || mode=print; }
 case $mode in all) modes="slides handout";; slides|handout|print) modes=$mode;; *) usage >&2; exit 2;; esac
+if [ -n "$web" ] && [ -n "$beamer" ]; then
+  echo "FAILED  -W makes the web edition of a paper, thesis or book; $base is a beamer deck: use -H for its HTML"; exit 2
+fi
+if [ -n "$web" ] && ! command -v latexmlc >/dev/null; then
+  echo "FAILED  -W needs LaTeXML (latexmlc): see VERSIONS.md"; exit 2
+fi
 # slides, handouts and the HTML player are made from beamer pages; any other class (an article,
 # REVTeX, a thesis) has one output, print, where every figure shows its final state
 if [ -z "$beamer" ]; then
@@ -118,5 +128,25 @@ if [ -n "${figdeck:-}" ] && [ "$status" = 0 ]; then
   else
     echo "note    no figure deck for $base: it takes no figure with \\tcSlide"
   fi
+fi
+# the web edition (decision 47): the figure deck with plain HTML (no loop: the reader steps the
+# figures), then LaTeXML for the text, then tools/web/edition.py puts them together
+if [ -n "$web" ] && [ "$status" = 0 ]; then
+  wdir="$out/aux/web"; rm -rf "$wdir"; mkdir -p "$wdir"
+  deck="$out/aux/$name/$name.texcast-deck.tex"
+  set --
+  if [ -f "$deck" ] && grep -q '^\\tcSlide{' "$deck"; then
+    ( out=$wdir texfile=$deck base=$name-figures html=1 loop= present= notes= strict=; one slides ) >"$wdir/deck.txt" 2>&1 ||
+      { cat "$wdir/deck.txt"; echo "FAILED  $name: its figure deck, for the web edition"; exit 1; }
+    set -- --deck "$wdir/$name-figures.html" --deck-pdf "$wdir/$name-figures.pdf" \
+      --deck-manifest "$wdir/aux/$name-figures/$name-figures.texcast.jsonl"
+  fi
+  if ! ( cd "$dir" && timeout "${TEXCAST_LATEXML_TIMEOUT:-600}" latexmlc --format=html5 --nodefaultresources \
+      --path="$here/web" --log="$wdir/latexml.log" --dest="$wdir/$name.latexml.html" "$name.tex" ) >"$wdir/latexml.txt" 2>&1; then
+    tail -20 "$wdir/latexml.txt"; echo "FAILED  $name: LaTeXML (log: $wdir/latexml.txt)"; exit 1
+  fi
+  grep -h '^\(Error\|Fatal\):' "$wdir/latexml.txt" | sort | uniq -c | sed 's/^ */  latexml: /' | head -10 || true
+  python3 -I "$here/web/edition.py" "$wdir/$name.latexml.html" "$out/$name.html" --tex "$src" --pdf "$name.pdf" \
+    ${TEXCAST_WEB_LABEL:+--label "$TEXCAST_WEB_LABEL"} "$@" || status=1
 fi
 exit $status

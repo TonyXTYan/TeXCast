@@ -560,3 +560,42 @@ with `hyperref`'s `pdftitle`, or by a class that sets it), then the first line o
 slide, which is a deck's title in practice. Speaker notes are never on a PDF page, so they
 never reach the text.
 
+
+## 47. Web editions: LaTeXML for the text, the figure deck for the figures
+
+A paper, thesis or book is read on screen as often as it is printed, and its figures are made
+to move. `tools/texcast -W` makes its web edition: one HTML page with the PDF beside it.
+
+The text goes through LaTeXML, the tool that most other LaTeX-to-HTML work builds on. Its HTML
+keeps the document's structure (chapters, sections, equations as MathML with their TeX, cross
+references, captions), so the page reads well with a screen reader and an AI agent can find
+each equation's source. LaTeXML reads a package or class through a binding of its own. Two are
+in `tools/web`: `texcast.sty.ltxml`, where `\tcSlide{name}` leaves a mark and the other TeXCast
+commands do nothing, and `kaobook.cls.ltxml`, because LaTeXML has none for kaobook: book, plus
+sidenotes, margin notes, margin figures and tables and the chapter's margin contents as markup
+of their own. Other classes use LaTeXML's own bindings (REVTeX, book, article).
+
+The figures come from the figure deck (decision 43), which already draws each figure as slides
+with its steps. `tools/web/edition.py` puts each figure's plate where its mark is: a still of the
+figure's last step (the SVG of its deck page, cropped to the figure's size), which the reader
+replaces with the live deck at that figure once the figure is on screen. The deck's player is
+kept once in the page and each figure's own slide beside it, as JSON, so ten figures do not
+carry ten players. Marks and deck slides match in order. The figure's size is the `size` it
+was drawn at (decision 42) and the deck page's size is read from the deck's PDF, so the package
+writes nothing new for this.
+
+The reader itself (`reader.css`, `kaobook.css`, `reader.js`) is the one the gallery already
+used: a header with the contents and the View settings (theme, text size, figure size, layout,
+animated figures), kept in the browser; figures that play by themselves unless the reader's
+system asks for reduced motion, step on a click and enlarge. Journal classes read as an article,
+with two columns where the paper prints in two; book classes as a book, chapters in the
+contents; kaobook with its margin column on the right, or the left, or none.
+
+The gallery's documents (a kaobook chapter, a REVTeX article, a thesis in `book`, the sample
+article) used to be kept as built pages made elsewhere, so nothing here could rebuild them. They
+are now built from `examples/` every time the site is built (`tools/pages/editions.sh`), and
+their source pages list the files they are made of. Three of them come out as they were; the
+sample article gains the reader's newer contents and layout, and the figure decks gain the
+player's newer features (slide text, motion setting). The kaobook manual (a benchmark that
+needs bindings for kaobook's bibliography, theorems and boxes) and the Special Relativity
+textbook (its course extras live in the demo repository) are still kept as built pages.

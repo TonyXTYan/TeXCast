@@ -6,6 +6,22 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- Web editions: `tools/texcast -W` makes a paper, thesis or book (any class but beamer) into
+  `FILE.html`, a page to read on screen with `FILE.pdf` beside it. The page has the contents,
+  View settings (theme, text size, figures at print size or column width, layout, animated
+  figures), and each figure taken with `\tcSlide` in its place: a still of its last step, then
+  the live figure from the figure deck, with Play, step and enlarge buttons. LaTeXML turns the
+  text into HTML (new bindings `tools/web/texcast.sty.ltxml` and `kaobook.cls.ltxml`);
+  `tools/web/edition.py` builds the page. Journal classes read as an article, in two columns
+  where the paper prints in two; book classes as a book with chapters in the contents, and
+  kaobook with its margin layout (sidenotes, margin notes, margin figures and tables, each
+  chapter's margin contents, notes on the left or right). Decision 47.
+- Gallery: the book, thesis, journal and article readers and their figure decks are built from
+  `examples/` (`kaobook`, `journal`, `thesis`, `sample-article`) every time the site is built
+  (`tools/pages/editions.sh`), no longer kept as built pages. kaobook is fetched from its own
+  repository at a fixed commit (`tools/pages/kaobook.sh`). Tests: `tests/web.sh`.
+- Fixed: a paper loaded with `short` now gets `short` in its figure deck too, so figures that
+  use the short names (`\Put`, ...) build there.
 - HTML slides carry their text: each step's text, read from the slides PDF with `pdftotext`,
   goes into the slide as text that is never drawn (`.tc-text`). Screen readers read the
   current step (other slides are `aria-hidden`; each slide is a labelled group), and search

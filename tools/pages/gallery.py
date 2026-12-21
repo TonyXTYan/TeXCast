@@ -1,4 +1,10 @@
-"""Install the rendered gallery and generate its print views and source downloads."""
+"""Install the gallery: build its documents from source, then make their print views and source pages.
+
+The documents (the book, thesis, journal and article readers, and their figure decks) are
+built from examples/ by tools/pages/editions.sh, with tools/texcast -W and -H, every time the
+site is built; only the slide examples and the two benchmarks (the kaobook manual and the
+Special Relativity textbook) are kept as built pages in docs/gallery/examples.
+"""
 # Part of TeXCast. LPPL 1.3c or later (see LICENSE).
 import json
 import re
@@ -66,19 +72,32 @@ def tidy(page, title):
 def install(root):
     gallery = Path(__file__).resolve().parents[2] / 'docs/gallery'
     shutil.copytree(gallery, root, dirs_exist_ok=True)
+    # the documents, built from source here; the rest of the gallery is copied as it is
+    examples = root / 'examples'
+    subprocess.run(['sh', str(gallery.parents[1] / 'tools/pages/editions.sh'), str(examples)], check=True)
+    built = set((examples / '.built').read_text().split())
+    (examples / '.built').unlink()
     (root / 'source').mkdir(exist_ok=True)
-    for entry in json.loads((gallery / 'catalog.json').read_text()):
+    catalog = json.loads((gallery / 'catalog.json').read_text())
+    for entry in catalog:
         stem = entry['path']
         tidy(root / (stem + '.html'), entry['title'])
         source_page(root, entry['id'], escape(entry['title']), stem)
-        outputs = [('.pdf', 1700, entry['pages'])]
+        outputs = [('.pdf', 1700, 'pages')]
         if entry['kind'] == 'Slides':
-            outputs.append(('-handout.pdf', 1600, entry['slides']))
-        for suffix, scale, expected in outputs:
+            outputs.append(('-handout.pdf', 1600, 'slides'))
+        for suffix, scale, key in outputs:
             pdf = root / (stem + suffix)
             count = render(pdf, scale)
-            if count != expected:
-                raise ValueError(f'{pdf}: expected {expected} pages, rendered {count}')
+            if count == entry[key]:
+                continue
+            if entry['id'] not in built:
+                raise ValueError(f'{pdf}: expected {entry[key]} pages, rendered {count}')
+            # a document built here can come out a page longer or shorter with another TeX
+            # Live or other fonts: the gallery shows the pages it has
+            print(f'gallery: {entry["id"]} has {count} pages (the catalogue says {entry[key]})')
+            entry[key] = count
+    (root / 'catalog.json').write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + '\n')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,54 @@
+# -*- mode: Perl -*-
+# LaTeXML binding for the kaobook class, used by the web editions (tools/texcast -W).
+# Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+# kaobook is book with a wide margin. LaTeXML has no binding for it, so this gives it one:
+# book, plus the margin material as notes and floats that tools/web/edition.py lays out in a
+# margin column (sidenotes, margin notes, margin figures and tables, the chapter's margin
+# contents). Commands that only change the look of the printed page do nothing here.
+package LaTeXML::Package::Pool;
+use strict;
+use warnings;
+use LaTeXML::Package;
+
+DeclareOption(undef, sub { });
+ProcessOptions();
+LoadClass('book');
+RequirePackage('graphicx');
+RequirePackage('xcolor');
+RequirePackage('hyperref');
+
+# margin material
+DefConstructor('\sidenote[]{}', "<ltx:note role='sidenote'>#2</ltx:note>");
+DefConstructor('\marginnote[]{}', "<ltx:note role='margin' class='ltx_marginpar'><ltx:inline-logical-block>#2</ltx:inline-logical-block></ltx:note>");
+DefMacro('\margintoc[]', '\lx@tc@margintoc');
+DefConstructor('\lx@tc@margintoc', "<ltx:text class='tc-margintoc'>margintoc</ltx:text>");
+foreach my $type (qw(figure table)) {
+  DefEnvironment("{margin$type}[]",
+    "<ltx:$type xml:id='#id' inlist='#inlist' class='tc-margin'>#tags#body</ltx:$type>",
+    properties   => { layout => 'vertical' },
+    beforeDigest => sub { beforeFloat($type); },
+    afterDigest  => sub { afterFloat($_[1]); });
+  DefEnvironment("{wide$type}[]",
+    "<ltx:$type xml:id='#id' inlist='#inlist' class='tc-wide'>#tags#body</ltx:$type>",
+    properties   => { layout => 'vertical' },
+    beforeDigest => sub { beforeFloat($type); },
+    afterDigest  => sub { afterFloat($_[1]); }); }
+DefEnvironment('{fullwidth}', '#body');
+DefEnvironment('{widepar}', '#body');
+
+# page layout and look: nothing to do on the web
+DefMacro('\setchapterstyle{}', '');
+DefMacro('\setchapterpreamble[]{}', '');
+DefMacro('\setchapterimage[]{}', '');
+DefMacro('\pagelayout{}', '');
+DefMacro('\setpartpreamble[]{}', '');
+DefMacro('\marginlayout', '');
+DefMacro('\setlength@margin', '');
+DefMacro('\addpart{}', '\part{#1}');
+DefMacro('\addchap{}', '\chapter*{#1}');
+DefMacro('\addsec{}', '\section*{#1}');
+DefMacro('\labpage{}', '');
+DefMacro('\labsec{}', '');
+DefMacro('\labsubsec{}', '');
+DefMacro('\labch{}', '');
+1;
