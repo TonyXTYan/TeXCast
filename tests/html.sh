@@ -179,7 +179,9 @@ assert c[2]["say"].startswith("With the voice on, the deck waits for the voice")
 assert "audio" not in c[0]' "$G"; then ok "guided mode reads the caption's words from the PDF, or say="; else bad "guided mode reads the caption's words from the PDF, or say="; fi
 if has "$tmp/GH/guided.html" 'data-captions=' || has "$tmp/GH/guided.html" 'function plan'; then bad "without -G no guided mode"; else ok "without -G no guided mode"; fi
 if has "$G" 'id="slide-3" data-number="3" data-transition="morph"' && has "$G" 'function crossMorph'; then ok "the morph transition reaches the HTML"; else bad "the morph transition reaches the HTML"; fi
-if has "$Gm" '"dark":"keep"' && has "$G" 'data-dark="keep"' && [ "$(grep -o 'data-dark="keep"' "$G" | wc -l | tr -d ' ')" = 1 ]; then ok "dark=keep reaches the HTML"; else bad "dark=keep reaches the HTML"; fi
+if has "$Gm" '"dark":"keep"' && python3 -c 'import re,sys
+k=re.findall(r"<section[^>]*id=\"([^\"]*)\"[^>]*data-dark=\"keep\"",open(sys.argv[1]).read())
+assert k==["slide-4"], k' "$G"; then ok "dark=keep reaches the HTML"; else bad "dark=keep reaches the HTML"; fi
 for f in "$H" "$G"; do if python3 -c 'import sys; h=open(sys.argv[1]).read(); i=h.find("texcast:dark"); assert 0<i<h.find("</head>")' "$f"; then ok "dark mode in the head of $(basename "$(dirname "$f")")"; else bad "dark mode in the head of $(basename "$(dirname "$f")")"; fi; done
 if command -v node >/dev/null 2>&1; then
   for f in player.js present.js motion.js theme.js guide.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
