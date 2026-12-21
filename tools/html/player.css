@@ -70,3 +70,7 @@ html,body{margin:0;height:100%;background:#111;}
 #tc-explore .tc-buttons button{position:static;border:1px solid #fff3;border-radius:6px;padding:3px 9px;color:#ddd;font:inherit;}
 #tc-explore .tc-buttons button.on{border-color:var(--c);color:#fff;background:#8fc8ff22;}
 #tc-explore .tc-slider output{font:12px system-ui,-apple-system,sans-serif;}
+/* each step's text from the PDF (steps2html.py): read by screen readers and search, never drawn;
+   the player shows the current step's text to assistive technology and hides the rest */
+.tc-text{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;
+  clip:rect(0 0 0 0);clip-path:inset(50%);white-space:pre-line;}

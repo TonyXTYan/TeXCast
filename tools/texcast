@@ -79,7 +79,8 @@ one() { # mode
       latex "$hjob" "$hpre" || { failed "$hjob"; return 1; }
     fi
     set -- "$out/aux/$hjob/$hjob.pdf" "$out/$job.html" \
-      --manifest "$out/aux/$hjob/$hjob.texcast.jsonl" --srcdir "$dir" --title "$base"
+      --manifest "$out/aux/$hjob/$hjob.texcast.jsonl" --srcdir "$dir"
+    [ "$hjob" != "$job" ] && set -- "$@" --text "$aux/$job.pdf"
     [ -n "$present" ] && set -- "$@" --present
     [ -n "$present" ] && [ "$hjob" != "$job" ] && set -- "$@" --thumbs "$aux/$job.pdf"
     [ -n "$notes" ] && set -- "$@" --notes "$aux/$job.texcast-notes.jsonl"

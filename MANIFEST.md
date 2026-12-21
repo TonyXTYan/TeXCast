@@ -26,7 +26,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 ## Tests
 
 - `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`,
-  `tests/tween.test.js`, `tests/motion.test.js`, `tests/html.sh`
+  `tests/tween.test.js`, `tests/motion.test.js`, `tests/html.sh`, `tests/gallery_test.py`
 
 ## Examples and documentation
 

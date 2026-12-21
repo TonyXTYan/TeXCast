@@ -18,7 +18,7 @@ comes next and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way
 ## Quick start
 
 You need a recent TeX distribution with LuaLaTeX (LaTeX 2022-11 or newer), `latexmk`
-and TikZ. For HTML you also need Python 3 and Poppler (`pdftocairo`).
+and TikZ. For HTML you also need Python 3 and Poppler (`pdftocairo`, `pdftotext`).
 
 ```sh
 git clone https://github.com/TonyXTYan/TeXCast.git

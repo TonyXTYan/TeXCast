@@ -1,6 +1,7 @@
 """Install the rendered gallery and generate its print views and source downloads."""
 # Part of TeXCast. LPPL 1.3c or later (see LICENSE).
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -40,12 +41,35 @@ def source_page(root, key, title, stem):
     (source / (key+'.html')).write_text('\n'.join(body+['</main></html>']))
 
 
+EMBEDDED_PDF = re.compile(r'href="data:application/pdf;base64,[A-Za-z0-9+/=]+"')
+
+
+def tidy(page, title):
+    """Make one installed page lighter and easier to find: a PDF download embedded in the page
+    (data: address) becomes a link to the PDF beside it, which the site already serves, and a
+    page titled only with its file name takes the catalogue's title. Returns what changed."""
+    text = page.read_text(encoding='utf-8')
+    changed = []
+    pdf = page.with_suffix('.pdf')
+    if pdf.exists() and EMBEDDED_PDF.search(text):
+        text = EMBEDDED_PDF.sub(f'href="{pdf.name}"', text)
+        changed.append('pdf link')
+    m = re.search(r'<title>([^<]*)</title>', text)
+    if m and m.group(1).strip() == page.stem:
+        text = text[:m.start(1)] + escape(title) + text[m.end(1):]
+        changed.append('title')
+    if changed:
+        page.write_text(text, encoding='utf-8')
+    return changed
+
+
 def install(root):
     gallery = Path(__file__).resolve().parents[2] / 'docs/gallery'
     shutil.copytree(gallery, root, dirs_exist_ok=True)
     (root / 'source').mkdir(exist_ok=True)
     for entry in json.loads((gallery / 'catalog.json').read_text()):
         stem = entry['path']
+        tidy(root / (stem + '.html'), entry['title'])
         source_page(root, entry['id'], escape(entry['title']), stem)
         outputs = [('.pdf', 1700, entry['pages'])]
         if entry['kind'] == 'Slides':

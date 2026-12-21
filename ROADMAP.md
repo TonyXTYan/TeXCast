@@ -25,7 +25,7 @@ minor and patch releases never break existing documents.
 
 - HTML through latexml-oxide, with a binding that reads the same shared configuration.
 - Tests that build every sample both ways (PDF and HTML).
-- Alt text for figures and slides.
+- Alt text for figures and slides (slides: each step's text, read from the PDF, is in the page).
 
 ## v0.5: fast feedback
 

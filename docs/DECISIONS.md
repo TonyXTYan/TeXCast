@@ -479,3 +479,29 @@ artifacts, not in a branch of the repository, keeps PDFs out of the history.
 
 Previews are linked from the front page, and their pages ask not to be indexed, because they
 are unfinished work.
+
+## 46. Slides carry their text, read from the PDF
+
+The HTML player shows each step as a picture of its PDF page, so the page had no text: a
+screen reader found nothing, the browser's tab said `deck`, and a search engine or an AI agent
+reading the page could not tell what the talk says. That also leaves no way to quote a slide.
+
+The text is already in the PDF, so `steps2html.py` reads each page with `pdftotext` (Poppler,
+which the HTML build needs anyway for `pdftocairo`) and puts it in the slide as text that is
+clipped out of sight (`.tc-text`), one block per step. Reading the PDF, not the LaTeX source,
+means the text is what the audience sees, macros and all expanded, in reading order, and it
+needs nothing new from the package. The pictures stay as they are (`alt=""`): a whole page of
+text in an image's `alt` would be read again for every step stacked under the current one.
+
+Steps are cumulative pages, so each block holds everything on its step. The player shows only
+the current step's block to assistive technology and marks the other slides `aria-hidden`
+(they are only made transparent). Without the player, every block is still in the page for
+anything that reads the HTML itself. A layers build leaves moving objects and morph versions
+off its pages, so for those decks the text comes from the full slides PDF (`--text`), matched
+by slide and step through its manifest.
+
+The page title follows the same idea: an explicit `--title`, then the PDF's own title (set
+with `hyperref`'s `pdftitle`, or by a class that sets it), then the first line of the first
+slide, which is a deck's title in practice. Speaker notes are never on a PDF page, so they
+never reach the text.
+

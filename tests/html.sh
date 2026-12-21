@@ -22,6 +22,14 @@ if has "$H" 'addons:\[' || has "$H" 'tc-notes' || has "$H" 'tc-progress'; then b
 if has "$P" 'addons:\["present"\]' && has "$P" 'tc-progress' && ! has "$P" 'id="tc-notes"'; then ok "-P has the add-on and no notes"; else bad "-P has the add-on and no notes"; fi
 for f in "$H" "$P"; do if python3 -c 'import sys; h=open(sys.argv[1]).read(); i=h.find("texcast:motion"); assert 0<i<h.find("</head>")' "$f"; then ok "motion setting in the head of $(basename "$(dirname "$f")")"; else bad "motion setting in the head of $(basename "$(dirname "$f")")"; fi; done
 if has "$N" 'id="tc-notes"'; then ok "-N carries the notes"; else bad "-N carries the notes"; fi
+# the steps' text from the PDF, for screen readers and anything that reads the page; the title from the first slide
+if has "$H" '<title>Why is the sky blue?</title>'; then ok "title from the first slide"; else bad "title from the first slide"; fi
+if python3 -c 'import re,sys; h=open(sys.argv[1]).read()
+s=re.search(r"<section[^>]*id=\"title\"[^>]*aria-label=\"Slide 1\".*?</section>",h,re.S).group(0)
+t=dict(re.findall(r"<div data-step=\"(\d)\" hidden>(.*?)</div>",s,re.S))
+assert "Answer on slide 4" in t["2"] and "Answer on slide 4" not in t["1"], t' "$H"; then ok "each step carries its own text"; else bad "each step carries its own text"; fi
+if python3 -c 'import re,sys,json; h=open(sys.argv[1]).read(); n=json.loads(open(sys.argv[2]).readline())["note"][:30]
+assert n not in "".join(re.findall(r"class=\"tc-text\">(.*?)</div></div>",h,re.S))' "$N" "$notes"; then ok "notes stay out of the slide text"; else bad "notes stay out of the slide text"; fi
 if [ -f "$notes" ] && python3 -c 'import json,sys
 n=[json.loads(l) for l in open(sys.argv[1])]
 assert len(n)==3 and {x["slide"] for x in n}=={"why-blue"} and [x["from"] for x in n]==[1,2,3], n
@@ -110,6 +118,7 @@ sh "$root/tools/texcast" -H -o "$tmp/M" "$root/$m" >"$tmp/log-M.txt" 2>&1 || { c
 mkdir -p "$tmp/plain"; sed -E 's/morph=[a-z]+,//; s/,morph time=[0-9.]+//' "$root/$m" >"$tmp/plain/morph.tex"
 sh "$root/tools/texcast" -o "$tmp/P0" "$tmp/plain/morph.tex" >"$tmp/log-P0.txt" 2>&1 || { cat "$tmp/log-P0.txt"; exit 1; }
 if has "$tmp/M/morph.html" 'data-morphs=' && [ "$(grep -o 'class="layer"' "$tmp/M/morph.html" | wc -l)" -eq 11 ]; then ok "morph HTML lists its versions as layers"; else bad "morph HTML lists its versions as layers"; fi
+if python3 -c 'import sys; assert "data-step=\"3\" hidden>One object, three places\nNow it is square." in open(sys.argv[1]).read()' "$tmp/M/morph.html"; then ok "layers build reads text from the full slides PDF"; else bad "layers build reads text from the full slides PDF"; fi
 pdftoppm -r 30 -png "$tmp/M/morph.pdf" "$tmp/M/p"; pdftoppm -r 30 -png "$tmp/P0/morph.pdf" "$tmp/P0/p"
 same=1; for f in "$tmp"/M/p-*.png; do cmp -s "$f" "$tmp/P0/$(basename "$f")" || same=0; done
 if [ $same = 1 ] && [ "$(ls "$tmp"/M/p-*.png | wc -l)" = "$(ls "$tmp"/P0/p-*.png | wc -l)" ]; then ok "morph= leaves the slides PDF unchanged"; else bad "morph= leaves the slides PDF unchanged"; fi

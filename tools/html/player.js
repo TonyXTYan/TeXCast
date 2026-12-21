@@ -9,6 +9,7 @@
    Moving objects are layer images; components are drawn by their scripts, live. A component
    marked behind is put under the slide's pages, which are see-through on such a slide (tc-clear).
    Links (.tc-link, from the PDF's links) show only on the steps whose pages carry them.
+   Each step's text (.tc-text, from the PDF) is read out on its own step; other slides are aria-hidden.
    Morphs (data-morphs): each name has versions, each a layer image shown on its own steps;
    stepping by one glides the old step's version into the new one's place and size while
    the two cross-fade, and fades in or out a version with no partner.
@@ -85,7 +86,7 @@
     const moving=ns!==s,old=slides[s],animate=moving&&!instant&&!quiet();
     finishLeave(slides[ns]);
     const hand=animate?handoff(old,slides[ns],nk+1):null,carried=!!(hand&&hand.n);
-    slides.forEach((el,i)=>el.classList.toggle('on',i===ns));
+    slides.forEach((el,i)=>{el.classList.toggle('on',i===ns);el.setAttribute('aria-hidden',i===ns?'false':'true');});
     // a step is the whole page at that step: show it over the ones before, so a fade never shows a gap.
     // A slide with a backdrop (tc-clear) has see-through pages, so only its current step shows.
     const clear=slides[ns].classList.contains('tc-clear');
@@ -100,7 +101,10 @@
     const anims=JSON.parse(slides[ns].dataset.anims||'[]');
     anims.forEach(a=>{if(a.script&&TeXCast.scripts[a.script])TeXCast.scripts[a.script](slides[ns],k+1,a);});
     slides[ns].querySelectorAll('.tc-link').forEach(a=>{a.hidden=!(' '+a.dataset.steps+' ').includes(' '+(k+1)+' ');});
-    if(push)history.replaceState(null,'','#'+slides[ns].id+'.'+(k+1));
+    // the step's text, for screen readers and anything else that reads the page (steps2html.py)
+    slides[ns].querySelectorAll('.tc-text>[data-step]').forEach(t=>{t.hidden=+t.dataset.step!==k+1;});
+    // a page shown in a frame of its own (srcdoc, about:blank) has no address of its own to change
+    if(push&&location.protocol!=='about:')history.replaceState(null,'','#'+slides[ns].id+'.'+(k+1));
     dispatchEvent(new CustomEvent('texcast:show',{detail:{slide:s,step:k+1,from:was,instant:!!instant}}));
   }
   function place(node,e){ // a box given in canvas millimetres (origin bottom left)

@@ -30,7 +30,12 @@ when it is installed): web and mail links, links inside the deck, and relative l
 files, so one deck can link to the next; a link made with \\tcDeckLink goes to the other
 deck's HTML file instead of its PDF. --notes adds the speaker notes that \\tcNote wrote (<job>.texcast-notes.jsonl);
 they are left out unless asked for, so a page meant for the public never carries them.
-Needs: Python 3.8+, pdftocairo; pypdf (optional) for links.
+Each step's text, read from the PDF with pdftotext, goes into the slide as text that is never drawn
+(.tc-text): screen readers read the current step, and search engines and AI agents that read the
+page find what the slides say. --text gives the full slides PDF to read it from, when the pages
+come from a layers build (which leaves moving objects off its pages). The page title is --title,
+else the PDF's own title, else the first line of the first slide.
+Needs: Python 3.8+, pdftocairo and pdftotext (Poppler); pypdf (optional) for links.
 """
 import argparse, base64, html, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -98,6 +103,41 @@ def page_svgs(pdf, wanted, tmp):
         with open(svg, 'rb') as f:
             out[p] = base64.b64encode(f.read()).decode('ascii')
     return out
+
+
+def page_text(pdf, p):
+    """The text of one PDF page (pdftotext), lines kept, blank lines and spaces squeezed."""
+    r = subprocess.run(['pdftotext', '-enc', 'UTF-8', '-f', str(p), '-l', str(p), pdf, '-'],
+                       capture_output=True, check=True)
+    lines = (' '.join(l.split()) for l in r.stdout.decode('utf-8', 'replace').replace('\f', '\n').splitlines())
+    return '\n'.join(l for l in lines if l)
+
+
+def step_texts(pdf, manifest, wanted):
+    """(slide, step) -> text, for the steps in wanted, read from pdf, whose manifest says which
+    slide and step each page is (sampled in-between pages are skipped)."""
+    pages = read_manifest(manifest)[0]
+    return {(r['slide'], int(r['step'])): page_text(pdf, p) for p, r in sorted(pages.items())
+            if (r['slide'], int(r['step'])) in wanted}
+
+
+def pdf_title(pdf):
+    """The title in the PDF's own information (hyperref's pdftitle), or ''."""
+    try:
+        r = subprocess.run(['pdfinfo', '-enc', 'UTF-8', pdf], capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return ''
+    for line in r.stdout.decode('utf-8', 'replace').splitlines():
+        if line.startswith('Title:'):
+            return ' '.join(line[6:].split())
+    return ''
+
+
+def text_html(texts, name, nsteps):
+    """The steps' text of one slide, each step in its own block, all hidden until the player shows one."""
+    out = [f'<div data-step="{k}" hidden>{html.escape(texts[(name, k)])}</div>'
+           for k in range(1, nsteps + 1) if texts.get((name, k))]
+    return f'<div class="tc-text">{"".join(out)}</div>' if out else ''
 
 
 def thumbs_of(pdf, manifest, names, tmp):
@@ -233,7 +273,9 @@ def main():
     ap.add_argument('pdf')
     ap.add_argument('out')
     ap.add_argument('--manifest')
-    ap.add_argument('--title', default='TeXCast deck')
+    ap.add_argument('--title', help="the page's title (default: the PDF's title, else the first line of the first slide)")
+    ap.add_argument('--text', metavar='PDF', help='the full slides PDF (its manifest beside it) to read each step\'s '
+                    'text from, when the PDF given first comes from a layers build; default: that PDF')
     ap.add_argument('--srcdir', default='.')
     ap.add_argument('--present', action='store_true', help='add the presenting add-on (keys, grid, presenter window, links)')
     ap.add_argument('--thumbs', metavar='PDF', help='with --present: the full slides PDF (and its manifest beside it), '
@@ -242,8 +284,9 @@ def main():
     a = ap.parse_args()
     if a.notes and not a.present:
         sys.exit('steps2html: --notes needs --present')
-    if not shutil.which('pdftocairo'):
-        sys.exit('steps2html: pdftocairo (Poppler) is needed')
+    for tool in ('pdftocairo', 'pdftotext'):
+        if not shutil.which(tool):
+            sys.exit(f'steps2html: {tool} (Poppler) is needed')
     manifest = a.manifest or os.path.splitext(a.pdf)[0] + '.texcast.jsonl'
     pages, slides, anims, embeds, tweens, layers, morphs, controls = read_manifest(manifest)
     if not pages:
@@ -266,6 +309,12 @@ def main():
         if p in pages:
             links.setdefault(pages[p]['slide'], []).append((int(pages[p]['step']), rect, href, label))
     info = {s['slide']: s for s in slides}
+    wanted = {(r['slide'], int(r['step'])) for r in pages.values()}
+    if a.text:
+        texts = step_texts(a.text, os.path.splitext(a.text)[0] + '.texcast.jsonl', wanted)
+    else:
+        texts = {(r['slide'], int(r['step'])): page_text(a.pdf, p) for p, r in sorted(pages.items())}
+    title = a.title or pdf_title(a.text or a.pdf) or next(iter(texts.get((order[0], 1), '').splitlines()), '') or 'TeXCast deck'
     parts = []
     for name in order:
         meta = info.get(name, {})
@@ -285,7 +334,8 @@ def main():
                      + (f' data-morphs="{html.escape(json.dumps(morphs[name]))}"' if name in morphs else '')
                      + (f' data-controls="{html.escape(json.dumps(controls[name]))}"' if name in controls else '')
                      + (f' data-thumb="{thumbs[name]}"' if name in thumbs else '')
-                     + f'>{imgs}{links_html(links.get(name, []))}</section>')
+                     + f' role="group" aria-roledescription="slide" aria-label="Slide {html.escape(str(meta.get("number", "") or name))}"'
+                     + f'>{imgs}{text_html(texts, name, len(steps[name]))}{links_html(links.get(name, []))}</section>')
     with open(os.path.join(HERE, 'player.css'), encoding='utf-8') as f:
         css = f.read()
     with open(os.path.join(HERE, 'player.js'), encoding='utf-8') as f:
@@ -322,7 +372,7 @@ def main():
         tail = script(add)
     doc = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
            f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-           f'<title>{html.escape(a.title)}</title><style>{css}</style>{motion}</head>'
+           f'<title>{html.escape(title)}</title><style>{css}</style>{motion}</head>'
            f'<body>{head}<main id="deck">{"".join(parts)}</main>{pre}{script(js)}{tail}</body></html>')
     with open(a.out, 'w', encoding='utf-8') as f:
         f.write(doc)

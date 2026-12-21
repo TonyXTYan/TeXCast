@@ -6,6 +6,20 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- HTML slides carry their text: each step's text, read from the slides PDF with `pdftotext`,
+  goes into the slide as text that is never drawn (`.tc-text`). Screen readers read the
+  current step (other slides are `aria-hidden`; each slide is a labelled group), and search
+  engines and AI agents that read the page find what the slides say. For a layers build the
+  text comes from the full slides PDF (`steps2html.py --text`), so moving objects and morph
+  versions are included. Speaker notes are never in it. Decks look and play as before. Decision 46.
+- The HTML page's title is the deck's own: `--title`, else the PDF's title, else the first line
+  of the first slide. Before, `tools/texcast` named the page after the file (`deck`).
+- Fixed: the player no longer tries to change the address of a page shown in a frame of its
+  own (`srcdoc`), where browsers refuse it.
+- Pages site: a page that embeds its PDF download links to the PDF beside it instead (the
+  Special Relativity textbook page drops from 1.9 to 1.4 MB), and a page titled only with its
+  file name takes its catalogue title (`tools/pages/gallery.py`, `tests/gallery_test.py`). The
+  six slide examples in the gallery are rebuilt with their text and titles.
 - Pages site: every deploy, from `main` or a `claude/dev/*` branch, publishes the examples from
   `main` and every current branch preview under `/dev/<name>/`, listed on `/dev/` and in
   `/previews.json` (schema 1). A preview stays until its branch is deleted. Decision 45.

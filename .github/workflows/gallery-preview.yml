@@ -1,0 +1,37 @@
+name: Gallery preview
+# Publishes this branch's example gallery as a preview: tools/pages/gallery.py installs docs/gallery
+# with docs/site-index.html as its front page, every page asks not to be indexed, and the result is
+# kept as the run's "gallery-preview" artifact. The Pages workflow then publishes the site with every
+# current preview, this one at /dev/<name>/ (pages.yml, tools/pages/previews.sh, decision 45). It
+# runs by hand, so a preview costs one run only when it is wanted.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gallery:
+    if: startsWith(github.ref_name, 'claude/dev/')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Poppler, for the print views
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Install the gallery
+        run: |
+          mkdir -p preview
+          cp docs/site-index.html preview/index.html
+          python3 -I tools/pages/gallery.py preview
+          find preview -name '*.html' -exec sed -i '0,/<head>\|<meta charset="utf-8">/s//&<meta name="robots" content="noindex">/' {} +
+          python3 -I tests/gallery_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gallery-preview
+          path: preview
+  pages:
+    needs: gallery
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      actions: read
