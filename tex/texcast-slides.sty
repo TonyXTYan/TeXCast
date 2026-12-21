@@ -222,7 +222,8 @@
 % \tcSetCaptions{keys}: how captions look, from here on (a style may set them too)
 %   in=<region>   where (default: the region "caption" when the style defines it, else body)
 %   align=<anchor> in the region (default south); width=<mm>|full (default full)
-%   node={..}     TikZ options for the caption's node (a box behind it: fill=.., fill opacity=..)
+%   node={..}     TikZ options for the caption's node (a box behind it: fill=.., fill opacity=..;
+%                 with inner sep, give a width that leaves room for it: the fit check counts it)
 %   font={..}     put before the text (default empty: the body font)
 %   handout=last|all   handouts and print: the last caption (default) or all of them
 \pgfkeys{/texcast/caption/.is family,/texcast/caption/.cd,
