@@ -259,20 +259,10 @@
   \edef\texcast@s{\tcThisStep}\def\texcast@pick{0}\count@=0
   \ifnum\texcast@s=99
     \def\texcast@tmpa{all}\ifx\texcast@cs@handout\texcast@tmpa\def\texcast@pick{-1}\else\edef\texcast@pick{\the\texcast@capn}\fi
-  \else
-    \loop\ifnum\count@<\texcast@capn\advance\count@ 1
-      \ifnum\csname texcast@capstep@\the\count@\endcsname>\texcast@s\else\edef\texcast@pick{\the\count@}\fi
-    \repeat
-  \fi
+  \else\texcast@cappick\fi
   \ifnum\texcast@pick=0 \else
     \ifx\texcast@cs@in\@empty\@ifundefined{texcast@region@caption}{\def\texcast@cs@in{body}}{\def\texcast@cs@in{caption}}\fi
-    \ifnum\texcast@pick=-1
-      \def\texcast@captext{}\count@=0
-      \loop\ifnum\count@<\texcast@capn\advance\count@ 1
-        \edef\texcast@captext{\unexpanded\expandafter{\texcast@captext}\ifnum\count@>1 \noexpand\\[.35ex]\fi
-          \unexpanded\expandafter\expandafter\expandafter{\csname texcast@captext@\the\count@\endcsname}}%
-      \repeat
-    \else\expandafter\let\expandafter\texcast@captext\csname texcast@captext@\texcast@pick\endcsname\fi
+    \ifnum\texcast@pick=-1 \texcast@capall\else\expandafter\let\expandafter\texcast@captext\csname texcast@captext@\texcast@pick\endcsname\fi
     \edef\texcast@tmpa{\noexpand\tcPut[in=\texcast@cs@in,align=\texcast@cs@align,width=\texcast@cs@width,id=tc-caption,
       node={\unexpanded\expandafter{\texcast@cs@node}}]}%
     \edef\texcast@tmpb{\unexpanded\expandafter{\texcast@cs@font}\unexpanded\expandafter{\texcast@captext}}%
@@ -280,6 +270,18 @@
     \ifnum\texcast@pick>0 \ifnum\texcast@s<99 \ifnum\texcast@thissub=0
       \ifnum\csname texcast@capstep@\texcast@pick\endcsname=\texcast@s\relax\texcast@caprecord\fi\fi\fi\fi
   \fi\endgroup\fi}
+% (the loops are macros of their own: a \loop in a skipped branch of an \if unbalances it)
+% the caption shown on step \texcast@s: the last one that starts on it or before
+\newcommand\texcast@cappick{\count@=0
+  \loop\ifnum\count@<\texcast@capn\advance\count@ 1
+    \ifnum\csname texcast@capstep@\the\count@\endcsname>\texcast@s\else\edef\texcast@pick{\the\count@}\fi
+  \repeat}
+% all of a slide's captions, one under the other
+\newcommand\texcast@capall{\def\texcast@captext{}\count@=0
+  \loop\ifnum\count@<\texcast@capn\advance\count@ 1
+    \edef\texcast@captext{\unexpanded\expandafter{\texcast@captext}\ifnum\count@>1 \noexpand\\[.35ex]\fi
+      \unexpanded\expandafter\expandafter\expandafter{\csname texcast@captext@\the\count@\endcsname}}%
+  \repeat}
 % the manifest record of caption \texcast@pick: its steps, its words and its box
 \newcommand\texcast@caprecord{%
   \edef\texcast@cstep{\csname texcast@capstep@\texcast@pick\endcsname}%
