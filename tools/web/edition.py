@@ -87,6 +87,8 @@ LAYOUTS = {
 def text(fragment):
     """The plain text of an HTML fragment, its spaces collapsed (for titles, alt text, contents)."""
     fragment = re.sub(r'<math\b[^>]*\balttext="([^"]*)".*?</math>', r'\1', fragment, flags=re.S)
+    # a note's marks and its kind ("margin: "): classicthesis sets the chapter number as a margin note
+    fragment = re.sub(r'<(sup|span) class="ltx_note_(?:mark|type)">.*?</\1>', '', fragment, flags=re.S)
     return ' '.join(html.unescape(re.sub(r'<[^>]+>', '', fragment)).split())
 
 

@@ -1,7 +1,8 @@
 #!/bin/sh
 # The compatibility documents as web editions (tools/texcast -W), with a page that lists them:
 #   sh tests/compat/readers.sh DEST
-# Each shows two or more figures, from two slides, and has at least two headings; a reader that lacks them fails.
+# Each shows two or more figures, from two slides, and has at least two headings, clean in the contents; a reader
+# that lacks them fails.
 # Classes that are not installed are left out (kaobook: set TEXCAST_KAOBOOK, Optica: TEXCAST_OPTICA).
 # Part of TeXCast. LPPL 1.3c or later (see LICENSE).
 set -eu
@@ -30,7 +31,8 @@ while read -r class src; do
   base=$(basename "$src" .tex)
   [ -f "$tmp/$base.txt" ] || { echo "skip  $base: no $class"; continue; }
   n=$(sed -n 's/^edition: .*, \([0-9]*\) headings, \([0-9]*\) figures.*/\1 \2/p' "$tmp/$base.txt")
-  if [ -n "$n" ] && [ "${n% *}" -ge 2 ] && [ "${n#* }" = 2 ]; then
+  if [ -n "$n" ] && [ "${n% *}" -ge 2 ] && [ "${n#* }" = 2 ] &&
+     ! grep -q '<a class="h[23]"[^>]*>[^0-9A-Za-z]' "$tmp/$base/$base.html"; then
     cp "$tmp/$base/$base.html" "$tmp/$base/$base.pdf" "$dest/"
     echo "ok    $base: ${n% *} headings, 2 figures"
     rows="$rows<li><a href=\"$base.html\">$class</a> (<a href=\"$base.pdf\">PDF</a>)</li>"
