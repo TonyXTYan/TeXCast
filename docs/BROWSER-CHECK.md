@@ -16,7 +16,7 @@ are, how they move, what colour they have. It takes about half a minute and send
 | Not tested | it could not be tried, and the line under it says why. It is never counted as working |
 
 Full screen, the presenter window and sound need a press in most browsers. The check tries them with the one press you
-give it. If the browser wants another, there is a **Try it** button beside the result.
+give it. If the browser wants another, the heading says how many things are left to try, and each has a **Try it** button.
 
 The table of frames shows how smoothly three scenes ran. "Smooth" is as many frames as the screen shows, up to 60 a second, and no
 long wait; "slow" is under 24. A slow result is never a failure: it changes with the battery and with what else is open.

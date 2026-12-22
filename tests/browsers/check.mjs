@@ -43,6 +43,7 @@ async function visit(engine, name, context = {}, before) {
 const sorted = s => JSON.stringify(Object.entries(JSON.parse(s)).sort());
 const status = (o, id) => (o.results.find(r => r.id === id) || {}).status;
 function judge(engine, name, o, more = {}) {
+  if (o.summary.ok && o.summary.left) say(`${engine.n}, ${name}: nothing is left to try`, false, o.title);
   const known = {...KNOWN.all, ...KNOWN[engine.n], ...more};
   lines.push('', `== ${engine.n} ${engine.v}, ${name}: ${o.title}, in ${Math.round(o.took / 1000)} s`, ...o.text.split('\n').slice(5).map(l => '     ' + l));
   for (const r of o.results) if (r.status !== 'pass' && !(r.id in known)) say(`${engine.n}, ${name}: ${r.title}`, false, [r.status, r.note]);
@@ -68,7 +69,7 @@ async function runs(n) {
       ['dark device, reduced motion', {colorScheme: 'dark', reducedMotion: 'reduce'}, null, o => judge(engine, 'dark-reduced', o)],
       ['phone', {viewport: {width: 390, height: 780}, isMobile: true, hasTouch: true, deviceScaleFactor: 2}, null, o => { lines.push('', `== chromium, phone: ${o.title}`); say('on a phone the required checks pass', !o.results.some(r => r.status === 'fail'), o.results.filter(r => r.status === 'fail')); }],
       ['no animations', {}, () => { Element.prototype.animate = function () { return {cancel() {}, finished: new Promise(() => {})}; }; }, o => say('a browser that does not animate: slide transitions fail, and what does not need them passes', status(o, 'fades') === 'fail' && ['pictures', 'tools', 'moves', 'presenter'].every(i => status(o, i) === 'pass') && !o.summary.ok, [status(o, 'fades'), o.title])],
-      ['windows blocked', {}, () => { window.open = () => null; }, o => say('a blocked window counts as not tested, never as working', status(o, 'presenter') === 'untested' && o.summary.ok, status(o, 'presenter'))],
+      ['windows blocked', {}, () => { window.open = () => null; }, o => say('a blocked window counts as not tested, never as working', status(o, 'presenter') === 'untested' && o.summary.ok && /one thing left to try/.test(o.title), [status(o, 'presenter'), o.title])],
       ['no pictures', {}, () => { const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'naturalWidth'); Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', {get() { return /svg/.test(this.src.slice(0, 40)) ? 0 : d.get.call(this); }}); }, o => say('slides that are not drawn fail', status(o, 'pictures') === 'fail', status(o, 'pictures'))],
       ['no message ports', {}, () => { delete window.MessageChannel; }, o => say('without message ports plugins fail, and the error shows', status(o, 'plugin') === 'fail', status(o, 'plugin'))]
     ];

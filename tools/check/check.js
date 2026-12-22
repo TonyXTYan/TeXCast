@@ -237,7 +237,7 @@
       try {
         const bg = () => [d.body, d.documentElement].map(e => w.getComputedStyle(e).backgroundColor).join(), set = v => { const t = d.querySelector('#theme'); t.value = v; t.onchange(); };
         set('light'); const a = bg(); set('dark'); const b = bg(); set('light'); expect(a !== b, 'the theme does not change');
-        const p = d.querySelector('.plate'), count = () => p.querySelector('.step').textContent; p.scrollIntoView(); await sleep(150);
+        const p = d.querySelector('.plate'), count = () => p.querySelector('.step').textContent; w.scrollTo(0, p.getBoundingClientRect().top + w.scrollY - 60); await sleep(150);
         p.querySelector('.next').click(); expect(await until(() => p.querySelector('.window.live iframe'), 5000), 'the figure does not come to life');
         const was = count(); p.querySelector('.next').click(); await sleep(100); expect(count() !== was, 'the figure does not step');
         p.querySelector('.zoom').click(); const z = d.querySelector('dialog'); expect(z.open && await until(() => z.querySelector('.window.live'), 4000), 'the figure does not enlarge'); z.close();
@@ -332,8 +332,9 @@
 
   function finish() {
     const n = s => API.results.filter(r => r.status === s).length, S = API.summary = {pass: n('pass'), fail: n('fail'), limited: n('limited'), untested: n('untested')}; S.ok = !S.fail;
+    S.left = API.results.filter(r => rows[r.id].querySelector('button')).length;   // could be tried with another press
     const bad = API.results.filter(r => r.status === 'fail');
-    title(S.fail ? S.fail === 1 ? 'One thing does not work here' : `${S.fail} things do not work here` : 'TeXCast works in this browser', S.fail ? 'bad' : 'good');
+    title(S.fail ? S.fail === 1 ? 'One thing does not work here' : `${S.fail} things do not work here` : S.left ? `TeXCast works here so far, with ${S.left === 1 ? 'one thing' : S.left + ' things'} left to try` : 'TeXCast works in this browser', S.fail ? 'bad' : 'good');
     $('#about').textContent = `${S.pass} of ${CHECKS.length} checks passed` + [[S.fail, 'failed'], [S.limited, 'limited'], [S.untested, 'not tested']].filter(x => x[0]).map(([k, w]) => `, ${k} ${w}`).join('') + '. ' + pacing() + ' These results stay on this computer unless you copy them.';
     const list = $('#trouble'); list.hidden = !bad.length; list.replaceChildren(...bad.map(r => { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = r.title + ': '; li.append(b, r.lost); return li; }));
     if (API.speed) { $('#speed').hidden = false; $('#speed tbody').replaceChildren(...API.speed.scenes.map(s => { const tr = document.createElement('tr'); [s.scene, Math.round(s.fps), s.longest + ' ms', s.verdict].forEach(x => { const td = document.createElement('td'); td.textContent = x; tr.append(td); }); return tr; }));
