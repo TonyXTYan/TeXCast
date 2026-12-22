@@ -1,27 +1,47 @@
-% stress.tex: the deck of the stress test (tools/stress, docs/BROWSER-CHECK.md): two black holes that merge, drawn three
-% ways, each with a slider for how much there is to draw. An ordinary TeXCast deck: tools/stress/build.sh builds it with
-% tools/texcast -N, and the test then turns the sliders up while it counts frames.
+% stress.tex: the deck of the stress test (tools/stress, docs/BROWSER-CHECK.md): black holes, confetti and a wave, each on a
+% slide that can be given more and more to draw. An ordinary TeXCast deck: tools/stress/build.sh builds it with tools/texcast -N,
+% and the test then turns the sliders up, or steps on to more confetti, while it counts frames.
 % Part of TeXCast. LPPL 1.3c or later (see LICENSE).
 \documentclass[aspectratio=169]{beamer}
 \usepackage[short]{texcast}
+\tcDefineRole{A}{D8344A}\tcDefineRole{B}{F2A71B}\tcDefineRole{C}{2FA36B}\tcDefineRole{D}{2E6FD6}\tcDefineRole{E}{9B4DCA}
+\newcommand\holes[4]{% the slide and the figure on it, its script, lines, by
+  \Component[in=page,align=center,script={rays.js,#2.js},width=160,height=90,behind,id=#1,carry=none,
+    params={time=-60,lines=#3,by=#4},types={by=discrete},at={2}{time=60,duration=12,ease=linear}]{#2}}
+\newcommand\lines[3]{\Control[in=page,align=south,node={yshift=3mm},width=70,min=#2,max=#3,scale=log,digits=0,text=Lines,backdrop=white]{#1}{lines}}
+% #1 a step, #2 how many pieces come with it: a drawing of that many paths (made once, in a box), and one line that lets each fall
+\newcommand\confetti[2]{%
+  \expandafter\newsavebox\csname confetti#1\endcsname
+  \AtBeginDocument{\global\expandafter\sbox\csname confetti#1\endcsname{\tikz[x=1mm,y=1mm]{\pgfmathsetseed{#1}\path(0,0)rectangle(160,90);
+    \foreach\i in{1,...,#2}{\pgfmathtruncatemacro\k{mod(\i,5)}\edef\c{\ifcase\k tcA\or tcB\or tcC\or tcD\else tcE\fi}%
+      \fill[\c,shift={(4+152*rnd,2+86*rnd)},rotate=360*rnd](-1,-.6)rectangle(1,.6);}}}}}
+\newcommand\throw[1]{%
+  \Put[id=c#1,in=page,align=south west]{\expandafter\usebox\csname confetti#1\endcsname}%
+  \Play[step=#1,time=0.2]{FadeIn}{c#1}
+  \Play[with,each,x={3*sin(t+k)},y={mod(y+3-(14+mod(k*0.618,1)*14)*t,96)-3-y},rotate={200*(mod(k*0.382,1)-0.5)*t}]{UpdateFromFunc}{c#1}}
+\confetti{1}{25}\confetti{2}{25}\confetti{3}{50}\confetti{4}{100}\confetti{5}{200}\confetti{6}{400}\confetti{7}{800}\confetti{8}{1600}
 \begin{document}
 
-\begin{tcslide}[steps=2,layout=plain,name=graphics]{}
-  \Component[in=page,align=center,script=merger.js,width=160,height=90,behind,id=merger,
-    params={time=-60,lines=270,by=graphics},types={by=discrete},at={2}{time=60,duration=12,ease=linear}]{merger}
-  \Control[in=page,align=south,node={yshift=3mm},width=70,min=45,max=4320,scale=log,digits=0,text=Lines,backdrop=white]{merger}{lines}
+\begin{tcslide}[steps=2,layout=plain,name=merger]{}
+  \holes{merger}{merger}{270}{graphics}\lines{merger}{45}{4320}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,layout=plain,name=hole]{}
+  \holes{hole}{hole}{270}{graphics}\lines{hole}{45}{4320}
 \end{tcslide}
 
 \begin{tcslide}[steps=2,layout=plain,name=processor]{}
-  \Component[in=page,align=center,script=merger.js,width=160,height=90,behind,id=merger,carry=none,
-    params={time=-60,lines=36,by=processor},types={by=discrete},at={2}{time=60,duration=12,ease=linear}]{merger}
-  \Control[in=page,align=south,node={yshift=3mm},width=70,min=9,max=1080,scale=log,digits=0,text=Lines,backdrop=white]{merger}{lines}
+  \holes{processor}{hole}{72}{processor}\lines{processor}{9}{1080}
+\end{tcslide}
+
+\begin{tcslide}[steps=8,layout=plain,name=confetti]{}
+  \throw{1}\throw{2}\throw{3}\throw{4}\throw{5}\throw{6}\throw{7}\throw{8}
 \end{tcslide}
 
 \begin{tcslide}[steps=2,layout=plain,name=dots]{}
-  \Component[in=page,align=center,script=merger.js,width=160,height=90,behind,id=wave,
+  \Component[in=page,align=center,script={rays.js,merger.js},width=160,height=90,behind,id=dots,carry=none,
     params={time=-60,dots=1000},at={2}{time=60,duration=12,ease=linear}]{wave}
-  \Control[in=page,align=south,node={yshift=3mm},width=70,min=100,max=16000,scale=log,digits=0,text=Dots,backdrop=white]{wave}{dots}
+  \Control[in=page,align=south,node={yshift=3mm},width=70,min=100,max=16000,scale=log,digits=0,text=Dots,backdrop=white]{dots}{dots}
 \end{tcslide}
 
 \end{document}

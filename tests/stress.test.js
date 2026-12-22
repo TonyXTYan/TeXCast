@@ -1,9 +1,9 @@
-// The stress test's rays (tools/stress/deck/merger.js) against Schwarzschild's metric: node tests/stress.test.js
+// The stress test's rays (tools/stress/deck) against what is known exactly: node tests/stress.test.js
 // Long after the merger the two holes are one of mass 1, so its light must bend by the exact amount and its shadow's edge must be at
-// an impact parameter of sqrt(27). Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+// an impact parameter of sqrt(27). The spinning hole is Kerr's, so its shadow must end on Kerr's bound photon orbits. Part of TeXCast. LPPL 1.3c or later (see LICENSE).
 'use strict';
 const fs = require('fs'), path = require('path'), made = {};
-new Function('TeXCast', fs.readFileSync(path.join(__dirname, '../tools/stress/deck/merger.js'), 'utf8'))({component: (n, c) => { made[n] = c; }});
+new Function('TeXCast', ['rays.js', 'merger.js', 'hole.js'].map(f => fs.readFileSync(path.join(__dirname, '../tools/stress/deck', f), 'utf8')).join('\n'))({component: (n, c) => { made[n] = c; }});
 const M = made.merger, box = {width: 160, height: 90}; let bad = 0;
 const say = (name, ok, more) => { console.log(`${ok ? 'ok   ' : 'FAIL '} ${name}${ok ? '' : '  ' + JSON.stringify(more)}`); if (!ok) bad++; };
 const near = (a, b, by) => Math.abs(a - b) <= by;
@@ -25,6 +25,18 @@ say('the holes move at the speed that their places say, below that of light', wo
 const w = M.wide(36), dark = t => { const p = M.pixels(t, w, 36); let n = 0; for (let i = 0; i < p.length; i += 4) n += p[i] + p[i + 1] + p[i + 2] === 0; return n / (w * 36); };
 const end = dark(200), want = Math.PI * 27 / (40 * .32) ** 2 / 4 * 9 / 16;   // roughly: the shadow's disc on a picture 2 x 0.32 high, from 40 M
 say('the last shadow has the size it should from 40 M away', near(end / want, 1, .12), [end, want]);
+// the spinning hole: a ray keeps its energy, spin L and Carter's Q; the last ones that escape, all round the shadow, must have those of a bound photon orbit
+const K = made.hole, a = K.spin;
+function send(sx, sy) { const y = K.aim(sx, sy, 0), L = y[0] * y[5] - y[1] * y[4], d = y[0] ** 2 + y[1] ** 2 + y[2] ** 2 - a * a, r2 = (d + Math.sqrt(d * d + 4 * a * a * y[2] ** 2)) / 2, r = Math.sqrt(r2), c = y[2] / r, q = Math.sqrt(1 - c * c);
+  const p = c / q * (y[0] * y[4] + y[1] * y[5]) - r * q * y[6], z = Float64Array.from(y); return {out: K.trace(z), L, Q: p * p + c * c * (L * L / (q * q) - a * a), H: K.energy(z)}; }
+let far = 0, light = 0; for (let k = 0; k < 24; k++) { const t = (k + .5) / 12 * Math.PI, at = m => send(.1 + m * Math.cos(t), m * Math.sin(t)); let lo = 0, hi = 1; for (let i = 0; i < 34; i++) { const m = (lo + hi) / 2; if (at(m).out) hi = m; else lo = m; }
+  const e = at(hi); let best = 9; for (let r = 1.5579; r < 3.911; r += .0005) { const x = (r * r * (3 - r) - a * a * (r + 1)) / (a * (r - 1)), q = r ** 3 * (4 * a * a - r * (r - 3) ** 2) / (a * a * (r - 1) ** 2); if (q >= 0) best = Math.min(best, Math.hypot(e.L - x, Math.sqrt(Math.max(0, e.Q)) - Math.sqrt(q))); }
+  far = Math.max(far, best); light = Math.max(light, Math.abs(send(.1 + 1.05 * hi * Math.cos(t), 1.05 * hi * Math.sin(t)).H)); }
+say(`the shadow of the hole that spins at ${a} ends on its bound photon orbits`, far < .02, far); say('  and the light that passes it stays light', light < 1e-3, light);
+{ const h = 90, w = K.wide(h), p = K.pixels(0, w, h); let left = 0, right = 0; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = p[4 * (j * w + i)]; if (i < w / 2) left += v; else right += v; }
+  say('the side of the disc that comes towards us is the brighter one', left > 1.3 * right, [left, right]); }
+say('its still is a picture too', /^<svg .*data:image\/png;base64,iVBORw0KGgo/.test(K.svg({time: 0, lines: 36}, box)));
+
 const s = M.svg({time: 0, lines: 36}, box); say('its still is a picture for the PDF', /^<svg .*data:image\/png;base64,iVBORw0KGgo/.test(s), s.slice(0, 200));
 say('the wave has the dots it is asked for', near((made.wave.svg({time: 0, dots: 4000}, box).match(/<circle/g) || []).length, 4000, 60) && !/NaN/.test(made.wave.svg({time: 0, dots: 400}, box)));
 console.log(bad ? `${bad} failed` : 'All stress figure tests passed.'); process.exit(bad ? 1 : 0);

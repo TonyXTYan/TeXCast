@@ -6,8 +6,10 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
-- Stress test: [a black hole merger](https://tonyxtyan.github.io/TeXCast/stress/) on a slide, traced ray by ray at a higher and higher resolution, to find how
+- Stress test: [black holes and confetti](https://tonyxtyan.github.io/TeXCast/stress/) on slides. A merger and a spinning hole are traced ray by ray at a higher and higher
+  resolution, and TeXCast's own animations move up to 3200 pieces of confetti, to find how
   much a computer's browser can draw smoothly. New `tools/stress`, `tests/stress.test.js`, `tests/browsers/stress.mjs`. Decision 66.
+- `\tcPlay[each,..]{UpdateFromFunc}{..}` (and `UpdateFromAlphaFunc`) moves every part of an object by itself, with formulas in its number `k` of `n` and its place `x`, `y`.
 - Browser check: [one page](https://tonyxtyan.github.io/TeXCast/check/) that tells, with one click, whether everything the HTML does works in the browser
   it is opened in, and how smoothly it moves. The same page runs in Chromium, Firefox and WebKit in the tests. New `tools/check`,
   `tests/browsers/check.mjs`, `docs/BROWSER-CHECK.md`. Decision 65.

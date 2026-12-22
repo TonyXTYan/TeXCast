@@ -871,11 +871,18 @@ be is another question, so it has a page of its own, `/stress/`. One number at a
 time or it is not. The test turns the load up instead, and the answer is in units that a speaker uses, the resolution that is still smooth beside the one that
 fills this screen.
 
-The load is a black hole merger, because its cost is honest: each pixel is its own light path, so twice the lines are four times the work, and none of it can be
+The heavy load is a black hole merger, because its cost is honest: each pixel is its own light path, so twice the lines are four times the work, and none of it can be
 kept from the frame before. The metric is two boosted Kerr-Schild holes added together, on Peters' inspiral. It becomes
-Schwarzschild's when they have merged, where the tests compare it with exact results. The same sums run as a shader and in
-JavaScript, which shows what the graphics card is worth, and lets the page check one picture against the other. The third part, dots drawn
-by `svg()`, is there because most figures are made that way.
+Schwarzschild's when they have merged, where the tests compare it with exact results. A single spinning hole with a disc stands beside it. It is Kerr's
+exact solution, several times cheaper for each ray, and a better picture, so two WebGL figures of different weight are measured. The same sums run as a shader and in
+JavaScript, which shows what the graphics card is worth, and lets the page check one picture against the other: a wrong or black picture is
+told, since its speed would mean nothing.
+
+Two parts leave the figure out and measure TeXCast. Confetti is drawn in LaTeX and moved by the player's own animations, and each step doubles the pieces. Dots drawn
+by `svg()` are there because most figures are made that way.
+
+The confetti needed something new. A `\Play` for each piece worked, but 400 of them took over a minute to build, since LaTeX reads every one on every step. With `each`, one
+`UpdateFromFunc` moves all the parts of an object, by formulas that know a part's number and place. Now 3200 pieces take eight lines.
 
 The test plays an ordinary deck through the values that its sliders set. A frame counts as drawn when one pixel of it has been read back, since a browser may
 otherwise report a frame that the graphics card has only queued. That costs a little speed, so the numbers are slightly low.

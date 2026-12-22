@@ -25,22 +25,25 @@ long wait; "slow" is under 24. A slow result is never a failure: it changes with
 
 ## The stress test
 
-**[Run the stress test](https://tonyxtyan.github.io/TeXCast/stress/)** to find how much a computer can draw. Two black holes merge on a
-slide, and the resolution goes up until the picture no longer moves smoothly. It takes about a minute, and the fan may start.
+**[Run the stress test](https://tonyxtyan.github.io/TeXCast/stress/)** to find how much a computer can draw. Black holes are drawn at a higher and
+higher resolution, and more and more confetti falls, until each no longer moves smoothly. It takes about a minute, and the fan may start.
 
 | Part | What it stands for |
 |---|---|
-| The merger, drawn by the graphics card | a figure in WebGL: one light ray for each pixel |
-| The merger, drawn by the processor | the same sums in plain JavaScript, on a canvas |
-| Its gravitational wave, in dots | a figure that redraws its shapes with `svg()` for every frame, as most figures do |
+| Two black holes merging, drawn by the graphics card | a heavy figure in WebGL: one light ray for each pixel |
+| A spinning black hole and its rings, drawn by the graphics card | a lighter one, several times cheaper |
+| The same hole, drawn by the processor | the same sums in plain JavaScript, on a canvas |
+| Confetti, moved by TeXCast alone | TeXCast's own animations: up to 3200 pieces drawn in LaTeX, each falling by a [`\Play`](ANIMATIONS.md) |
+| A gravitational wave, in dots | a figure that redraws its shapes with `svg()` for every frame, as most figures do |
 
 "Smooth" is at least nine in ten of the frames that the screen shows, up to 60 a second. "Usable" is 27 a second or more, about a film's. The page also says
 which resolution fills this screen, so you can tell whether a heavy figure can. **Hold it for a minute** keeps the
 heaviest smooth size running, because a laptop that heats up slows down, and a talk is longer than a minute.
 
-Each ray is a light path traced back through curved spacetime. After the merger that is Schwarzschild's metric exactly, and
-`tests/stress.test.js` compares the bending of light and the size of the shadow with it. While there are two holes, their
-metrics are added, which is an approximation and not a solution of Einstein's equations. The holes do not spin.
+Each ray is a light path traced back through curved spacetime. The spinning hole is Kerr's, exactly, at 0.9 of the greatest spin. The merger becomes
+Schwarzschild's metric; while there are two holes, their metrics are added, which is an approximation and not a solution of Einstein's
+equations, and they do not spin. `tests/stress.test.js` compares the bending of light and both shadows with exact results.
+The page also compares what the graphics card draws with the same rays in JavaScript, and says so if the picture is wrong.
 
 ## What it cannot tell
 

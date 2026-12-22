@@ -13,7 +13,7 @@ showing the final state, and an HTML player that steps through the animation.
 **[Documentation](https://tonyxtyan.github.io/TeXCast/doc/)**, with every command and live examples ·
 **[Gallery](https://tonyxtyan.github.io/TeXCast/)** of decks, papers and books built with it ·
 **[Check your browser](https://tonyxtyan.github.io/TeXCast/check/)**, one click before a talk, or
-**[stress it](https://tonyxtyan.github.io/TeXCast/stress/)** with a black hole merger
+**[stress it](https://tonyxtyan.github.io/TeXCast/stress/)** with black holes and confetti
 
 ## Status
 

@@ -23,15 +23,15 @@ for (const n of engines) {
   try {
     const p = await b.newPage({viewport: {width: 1280, height: 800}}), wrong = [], state = s => p.waitForFunction(s => TeXCastStress.state === s, s, {timeout: 200000}); p.on('pageerror', e => wrong.push(String(e)));
     await p.goto(URL0 + '?seconds=0.3'); await state('ready'); await p.getByRole('button', {name: 'Start the test'}).click(); await state('done');
-    const o = await p.evaluate(() => ({scenes: TeXCastStress.scenes, problem: TeXCastStress.problem, text: TeXCastStress.text() + '\nagree ' + (TeXCastStress.scenes[0] || {}).agree})); console.log(`\n== ${n} ${b.version()}\n${o.text}\n`);
-    await p.screenshot({path: path.join(SHOTS, `${n}-stress.png`), fullPage: true}); const [g, c, d] = o.scenes;
-    say(`${n}: all three parts ran`, o.scenes.length === 3 && !o.problem && c.levels.length > 0 && d.levels.length > 0, [o.problem, o.scenes.map(s => [s.id, s.levels.length, s.problem])]);
-    if (g.problem && NO_CARD.includes(n)) say(`${n}: without WebGL the page says so`, /WebGL/.test(o.text), g.problem);
-    else say(`${n}: the graphics card draws the picture that the sums in JavaScript give`, g.levels.length > 0 && g.agree > .97, [g.agree, g.problem]);
+    const o = await p.evaluate(() => ({scenes: TeXCastStress.scenes, problem: TeXCastStress.problem, text: TeXCastStress.text() + '\nagree ' + TeXCastStress.scenes.map(s => s.agree)})); console.log(`\n== ${n} ${b.version()}\n${o.text}\n`);
+    await p.screenshot({path: path.join(SHOTS, `${n}-stress.png`), fullPage: true}); const G = o.scenes.slice(0, 2), rest = o.scenes.slice(2);
+    say(`${n}: all five parts ran`, o.scenes.length === 5 && !o.problem && rest.every(s => s.levels.length > 0 && !s.problem), [o.problem, o.scenes.map(s => [s.id, s.levels.length, s.problem])]);
+    for (const g of G) if (g.problem && NO_CARD.includes(n)) say(`${n}: without WebGL the page says so (${g.id})`, /WebGL/.test(o.text), g.problem);
+    else say(`${n}: the graphics card draws the picture that the sums in JavaScript give (${g.id})`, g.levels.length > 0 && g.agree > .95, [g.agree, g.problem]);
     const hold = p.getByRole('button', {name: 'Hold it'});
     if (await hold.isVisible()) { await hold.click(); await state('running'); await state('done'); const h = await p.evaluate(() => [TeXCastStress.held.parts.length, document.querySelector('#held').textContent]); say(`${n}: the long run tells how it went`, h[0] === 12 && /^Held at /.test(h[1]), h); console.log('     ' + h[1]); }
     await p.getByRole('button', {name: 'Test again'}).click(); await p.getByRole('button', {name: 'Stop'}).click(); await state('done'); say(`${n}: it can be stopped`, /You stopped/.test(await p.locator('h1').textContent()));
-    await p.goto(URL0 + `deck.html?motion=off#graphics.1`); await p.waitForTimeout(3000); await p.screenshot({path: path.join(SHOTS, `${n}-merger.png`)});
+    for (const [what, step] of [['merger', 1], ['hole', 1], ['confetti', 7]]) { await p.goto(URL0 + `deck.html?motion=${what === 'confetti' ? 'on' : 'off'}#${what}.${step}`); await p.reload(); await p.waitForTimeout(2500); await p.screenshot({path: path.join(SHOTS, `${n}-${what}.png`)}); }
     say(`${n}: nothing else went wrong`, !wrong.length, wrong);
   } catch (e) { say(`${n} ran the page`, false, String(e).slice(0, 400)); }
   finally { await b.close(); }

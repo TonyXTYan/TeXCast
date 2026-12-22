@@ -101,6 +101,10 @@ origin. A point is `x,y` in mm on the slide, an object (`about=ball`) or a place
 atan2 sinh cosh tanh exp ln sqrt abs min max mod floor round sign deg rad`; complex ones also have `i`,
 `re im arg conj`. They are read by a small parser: no other code runs.
 
+**Many parts at once.** With `each`, the formulas of `UpdateFromFunc` and `UpdateFromAlphaFunc` move every part of an object by itself, about its
+own centre. They may use `k`, the part's number from 1, `n`, how many there are, and `x`, `y`, where it is in mm. One line then drives hundreds:
+`\Play[each,y={mod(y-20*t,90)-y},rotate={k*t}]{UpdateFromFunc}{confetti}` lets confetti fall, and start again at the top.
+
 **Speed curves**: `linear`, `smooth` (default), `smoothstep`, `smootherstep`, `smoothererstep`,
 `rush_into`, `rush_from`, `slow_into`, `double_smooth`, `there_and_back`,
 `there_and_back_with_pause`, `running_start`, `not_quite_there`, `wiggle`, `lingering`,
@@ -192,7 +196,7 @@ next. "Own options" are besides the ones above.
 | `TracedPath` | `\Play[with]{TracedPath}{a}` | follows its centre; `color`, `stroke width`, `dissipating time` |
 | `always_rotate` | `\Play[rate=20]{AlwaysRotate}{a}` | degrees a second; `about`; also under the name `always_rotate` |
 | `always_shift` | `\Play[direction=right,rate=2]{AlwaysShift}{a}` | mm a second; also under the name `always_shift` |
-| `UpdateFromFunc`, `always`, `f_always` | `\Play[y={5*sin(t)}]{UpdateFromFunc}{a}` | `x`, `y` (mm), `rotate`, `scale`, `opacity` as formulas in `t`, in seconds; `about` |
+| `UpdateFromFunc`, `always`, `f_always` | `\Play[y={5*sin(t)}]{UpdateFromFunc}{a}` | `x`, `y` (mm), `rotate`, `scale`, `opacity` as formulas in `t`, in seconds; `about`; `each` |
 | `UpdateFromAlphaFunc` | `\Play[rotate={90*t}]{UpdateFromAlphaFunc}{a}` | the same, with `t` from 0 to 1 |
 | `MaintainPositionRelativeTo` | `\Play[with,to=b]{MaintainPositionRelativeTo}{a}` | `a` follows what `b` does on this step |
 | `cycle_animation` | `\Play[loop]{Rotate}{a}` | any animation loops |

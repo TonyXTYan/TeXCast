@@ -67,6 +67,13 @@ test('a number is rewritten with its own digits', () => {
   const s = scene([{effect: 'ChangeDecimalToValue', step: 2, targets: ['num'], opts: {value: '-12.25'}}, {effect: 'Animate', step: 3, targets: ['num'], opts: {shift: '5,0'}}, {effect: 'ChangeDecimalToValue', step: 4, targets: ['num'], opts: {value: '7'}}]);
   const read = k => s.state(k).num.items.map(it => it.m[4]); assert.equal(read(1).length, 4); assert.deepEqual(read(2), [40, 46, 52, 58, 64, 70]); assert.deepEqual(read(4), [50, 56, 62, 68]); });
 
+test('with each, a formula moves every part by its number and place', () => {
+  const s = scene([{effect: 'UpdateFromAlphaFunc', step: 2, targets: ['a'], opts: {each: 'true', x: 'k*t', y: '10*n*t-y*t', rotate: '180*t'}}, {effect: 'UpdateFromFunc', step: 3, targets: ['b'], opts: {each: 'true', x: 'x*t'}}]);
+  const was = s.base('a').map(it => P.box([it])), now = s.state(2).a.items.map(it => P.box([it])), c = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+  was.forEach((b, i) => { const [x, y] = c(b), [X, Y] = c(now[i]); assert(Math.abs(X - x - S * (i + 1)) < 1e-6); assert(Math.abs(Y - (H - S * 50)) < 1e-6, 'all at 10 n mm'); });
+  const at = s.moment(3, 1, () => 1).st.get('b').items.map(it => c(P.box([it]))[0]); s.base('b').forEach((it, i) => assert(Math.abs(at[i] - 2 * c(P.box([it]))[0]) < 1e-6));
+  assert.throws(() => scene([{effect: 'UpdateFromFunc', step: 2, targets: ['a'], opts: {x: 'k'}}]).frame(2, 1, () => 1), /no value called k/); });
+
 test('formulas are read, and nothing else is', () => {
   const f = (s, ...v) => P.formula(s, ['x', 'y', 't'])(...v); assert(Math.abs(f('x + 0.3*sin(y + t*pi)^2 - -1', 1, 2, .5) - (2 + .3 * Math.sin(2 + Math.PI / 2) ** 2)) < 1e-9);
   assert.equal(f('2^3^2', 0, 0, 0), 512); assert.equal(f('-x^2', 3, 0, 0), -9); assert.equal(f('max(x, y)', 3, 5, 0), 5);

@@ -1,7 +1,7 @@
-/* The stress test: plays a TeXCast deck of a black hole merger in this browser and gives it more and more to draw, until it no
-   longer moves smoothly. Part of TeXCast. LPPL 1.3c or later (see LICENSE). docs/BROWSER-CHECK.md says how to read it.
+/* The stress test: plays a TeXCast deck of black holes and confetti in this browser and gives it more and more to draw, until it
+   no longer moves smoothly. Part of TeXCast. LPPL 1.3c or later (see LICENSE). docs/BROWSER-CHECK.md says how to read it.
    The deck (deck/stress.tex) is an ordinary build; the test turns up the same values as the sliders on its slides, frame by frame,
-   through TeXCast.deck.setUser. Each amount runs for about a second. A frame counts when the browser asks for the next one, and its
+   through TeXCast.deck.setUser, and for the confetti goes to a later step, where TeXCast's own animations move more pieces. Each amount runs for about a second. A frame counts when the browser asks for the next one, and its
    cost is the time from asking the figure to draw to the picture being there (for graphics, one pixel is read back).
      smooth   as many frames as the screen shows, up to 60 a second (nine in ten of them)
      usable   27 frames a second or more, about a film's
@@ -10,12 +10,16 @@
 (() => {
   'use strict';
   const $ = s => document.querySelector(s), runB = $('#run'), holdB = $('#hold'), copyB = $('#copy'), now = $('#now'), held = $('#held'), stage = $('#stage');
-  const SECONDS = Math.max(.1, +new URLSearchParams(location.search).get('seconds') || 1.1), FROM = -60, TO = 60, SPEED = 40;   // the merger's time, in M, and M a second
+  const SECONDS = Math.max(.1, +new URLSearchParams(location.search).get('seconds') || 1.1), FROM = -60, TO = 60, SPEED = 40;   // the figures' time, in M, and M a second
   const wide = h => 2 * Math.round(h * 8 / 9), size = h => `${wide(h)} \u00d7 ${h}`, count = n => n.toLocaleString('en');
+  const LINES = [90, 128, 180, 256, 360, 512, 720, 1080, 1440, 2160, 2880, 4320], rays = {key: 'lines', say: size, rate: h => wide(h) * h, of: 'light rays'};
+  // id: the slide, and the figure on it; figure: the component, for those whose picture is checked; steps: the loads are the slide's steps
   const SCENES = [
-    {id: 'graphics', target: 'merger', key: 'lines', title: 'The merger, drawn by the graphics card', about: 'A figure in WebGL, one ray for each pixel', loads: [90, 128, 180, 256, 360, 512, 720, 1080, 1440, 2160, 2880, 4320], say: size, rate: h => wide(h) * h, of: 'light rays'},
-    {id: 'processor', target: 'merger', key: 'lines', title: 'The merger, drawn by the processor', about: 'The same sums in plain JavaScript, on a canvas', loads: [18, 26, 36, 52, 72, 104, 144, 208, 288, 416, 576, 1080], say: size, rate: h => wide(h) * h, of: 'light rays'},
-    {id: 'dots', target: 'wave', key: 'dots', title: 'Its gravitational wave, in dots', about: 'A figure that redraws its shapes for every frame, as most figures do', loads: [250, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000], say: n => count(n) + ' dots', rate: n => n, of: 'dots'}
+    {id: 'merger', figure: 'merger', name: 'the merger', title: 'Two black holes merging, drawn by the graphics card', about: 'A heavy figure in WebGL, one light ray for each pixel', loads: LINES, ...rays},
+    {id: 'hole', figure: 'hole', name: 'the spinning black hole', title: 'A spinning black hole and its rings, drawn by the graphics card', about: 'A lighter one: a single hole, and a glowing disc around it', loads: LINES, ...rays},
+    {id: 'processor', name: 'the hole without the graphics card', title: 'The same hole, drawn by the processor', about: 'The same sums in plain JavaScript, on a canvas', loads: [18, 26, 36, 52, 72, 104, 144, 208, 288, 416, 576, 1080], ...rays},
+    {id: 'confetti', name: 'confetti', title: 'Confetti, moved by TeXCast alone', about: 'No figure of its own: pieces drawn in LaTeX, each falling by one of TeXCast\'s animations', steps: true, loads: [25, 50, 100, 200, 400, 800, 1600, 3200], say: n => count(n) + ' pieces'},
+    {id: 'dots', key: 'dots', name: 'the wave', title: 'A gravitational wave, in dots', about: 'A figure that redraws its shapes for every frame, as most figures do', loads: [250, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000], say: n => count(n) + ' dots', rate: n => n, of: 'dots'}
   ];
   const API = window.TeXCastStress = {state: 'loading', scenes: [], display: 0, screen: 0, held: null, browser: navigator.userAgent, text};
   let W, D, stop = false, time = FROM;
@@ -27,25 +31,28 @@
   const canvas = s => D.slides[D.find(s.id)].querySelector('canvas');
   async function open(s) { D.show(D.find(s.id), 1, true); await sleep(60); const c = canvas(s); return c && c.dataset.problem || ''; }
   function draw(s, load) { // one frame, to the end; its cost in ms
-    const t = performance.now(); D.setUser(D.find(s.id), {[s.target]: {time: round(time, 3), [s.key]: load}});
-    if (s.id === 'graphics') { const gl = canvas(s).getContext('webgl2'); if (gl.isContextLost()) throw new Error('the graphics card gave up'); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
+    const t = performance.now(); D.setUser(D.find(s.id), {[s.id]: {time: round(time, 3), [s.key]: load}});
+    if (s.figure) { const gl = canvas(s).getContext('webgl2'); if (gl.isContextLost()) throw new Error('the graphics card gave up'); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
     else if (s.id === 'dots') D.slides[D.find(s.id)].querySelector('svg').getBoundingClientRect();
     return performance.now() - t; }
   async function pace(s, load, seconds) { // frames a second and the cost of one, over some seconds, after a moment to settle
-    const settle = Math.min(.3, seconds / 3) * 1000, times = [], cost = []; let last = performance.now(); const t0 = last;
-    for (;;) { await frame(); if (stop) return null; if (document.hidden) throw new Error('hidden'); const t = performance.now(); time += SPEED * Math.min(.1, (t - last) / 1000); last = t; if (time > TO) time = FROM;
-      const c = draw(s, load); if (t - t0 >= settle || times.length) { times.push(t); cost.push(c); }
-      if (times.length > 3 && t - times[0] >= seconds * 1000 || t - t0 > 6000 && times.length > 1) break; }
+    const settle = Math.min(.3, seconds / 3) * 1000, times = [], cost = [], real = W.requestAnimationFrame; let last = performance.now(), own = 0; const t0 = last;
+    if (s.steps) { // the player draws these frames itself, so its own time is what is measured
+      W.requestAnimationFrame = f => real.call(W, t => { const a = performance.now(); try { f(t); } finally { own += performance.now() - a; } }); D.show(D.find(s.id), s.loads.indexOf(load) + 1, true); }
+    try {
+      for (;;) { await frame(); if (stop) return null; if (document.hidden) throw new Error('hidden'); const t = performance.now(); time += SPEED * Math.min(.1, (t - last) / 1000); last = t; if (time > TO) time = FROM;
+        const c = s.steps ? own : draw(s, load); own = 0; if (t - t0 >= settle || times.length) { times.push(t); cost.push(c); }
+        if (times.length > 3 && t - times[0] >= seconds * 1000 || t - t0 > 6000 && times.length > 1) break; }
+    } finally { W.requestAnimationFrame = real; }
     return {fps: round(1000 * (times.length - 1) / (times[times.length - 1] - times[0])), ms: round(median(cost), 2)}; }
   const smooth = r => r.fps >= .9 * Math.min(API.display, 60), usable = r => r.fps >= 27;
 
-  // what the shader draws against the same rays in JavaScript, at a small size: the share of pixels that agree
-  function agree() {
-    const s = SCENES[0], h = 54, w = wide(h), was = time; time = -20; draw(s, h); const gl = canvas(s).getContext('webgl2'), a = new Uint8Array(4 * w * h);
-    D.setUser(D.find(s.id), {}); time = -20; draw(s, h); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); time = was;
-    const b = W.TeXCast.components.merger.pixels(-20, w, h); let ok = 0;
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = 4 * (j * w + i), q = 4 * ((h - 1 - j) * w + i); if (Math.abs(a[p] - b[q]) < 24 && Math.abs(a[p + 1] - b[q + 1]) < 24 && Math.abs(a[p + 2] - b[q + 2]) < 24) ok++; }
-    return round(ok / (w * h), 3); }
+  // what the shader draws against the same rays in JavaScript, at a small size: the share of the pixels that are lit in either that agree
+  function agree(s) {
+    const h = 54, w = wide(h), was = time, a = new Uint8Array(4 * w * h), T = -20; D.setUser(D.find(s.id), {}); time = T; draw(s, h); const gl = canvas(s).getContext('webgl2'); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); time = was;
+    const b = W.TeXCast.components[s.figure].pixels(T, w, h); let ok = 0, lit = 0;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = 4 * (j * w + i), q = 4 * ((h - 1 - j) * w + i), d = [0, 1, 2].map(k => Math.abs(a[p + k] - b[q + k])); if (Math.max(a[p], a[p + 1], a[p + 2], b[q], b[q + 1], b[q + 2]) < 24) continue; lit++; if (Math.max(...d) < 24) ok++; }
+    return round(ok / Math.max(1, lit), 3); }
 
   // ---------------------------------------------------------------- the test
   const rows = {};
@@ -58,7 +65,7 @@
   async function climb(s) {
     const out = {id: s.id, title: s.title, levels: [], smooth: 0, usable: 0, top: false, rate: 0, note: ''}; API.scenes.push(out);
     const why = await open(s); if (why) { out.problem = why; out.note = `${why}, so this was not tried.`; sum(s, out); return; }
-    if (s.id === 'graphics') { out.agree = agree(); const gl = canvas(s).getContext('webgl2'), i = gl.getExtension('WEBGL_debug_renderer_info'); out.card = i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); out.software = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(out.card); out.most = Math.min(...gl.getParameter(gl.MAX_VIEWPORT_DIMS), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)); }
+    if (s.figure) { out.agree = agree(s); out.wrong = out.agree < .8; const gl = canvas(s).getContext('webgl2'), i = gl.getExtension('WEBGL_debug_renderer_info'); out.card = i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); out.software = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(out.card); out.most = Math.min(...gl.getParameter(gl.MAX_VIEWPORT_DIMS), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)); }
     try {
       for (const load of s.loads) {
         if (out.most && wide(load) > out.most) break;
@@ -68,13 +75,13 @@
     } catch (e) { if (e.message === 'hidden') throw e; out.problem = e.message; }
     const best = f => Math.max(0, ...out.levels.filter(f).map(r => r.load)); out.smooth = best(smooth); out.usable = best(usable);
     const last = out.levels[out.levels.length - 1]; out.top = !!last && last.load === s.loads[s.loads.length - 1] && smooth(last);
-    out.rate = Math.max(0, ...out.levels.map(r => Math.round(s.rate(r.load) / Math.max(.05, r.ms) * 1000)));
-    out.note = (out.smooth ? `Smooth ${out.top ? 'at every size, up to' : 'up to'} ${s.say(out.smooth)}` : 'Not smooth at any size') + (out.usable > out.smooth ? `, usable up to ${s.say(out.usable)}` : '') + `. ${big(out.rate)} ${s.of} a second.` + (out.software ? ' The browser is drawing without the graphics card, which is slow. Turn on hardware acceleration in its settings.' : '') + (out.problem ? ` It ended early: ${out.problem}.` : '');
+    if (s.rate) out.rate = Math.max(0, ...out.levels.map(r => Math.round(s.rate(r.load) / Math.max(.05, r.ms) * 1000)));
+    out.note = (out.smooth ? `Smooth ${out.top ? 'at every size, up to' : 'up to'} ${s.say(out.smooth)}` : 'Not smooth at any size') + (out.usable > out.smooth ? `, usable up to ${s.say(out.usable)}` : '') + '.' + (s.rate ? ` ${big(out.rate)} ${s.of} a second.` : '') + (out.wrong ? ' But the picture is wrong: the graphics card does not draw what the same sums give in JavaScript.' : '') + (out.software ? ' The browser is drawing without the graphics card, which is slow. Turn on hardware acceleration in its settings.' : '') + (out.problem ? ` It ended early: ${out.problem}.` : '');
     sum(s, out); }
   const big = n => n >= 1e9 ? round(n / 1e9) + ' billion' : n >= 1e6 ? round(n / 1e6) + ' million' : count(n >= 1e4 ? Math.round(n / 1e3) * 1e3 : n);
 
   function busy(on, label) { document.body.classList.toggle('running', on); API.state = on ? 'running' : 'done'; stop = false; runB.disabled = false; runB.textContent = on ? 'Stop' : label || 'Test again'; runB.classList.toggle('again', true); copyB.hidden = on || !API.scenes.length; holdB.hidden = on || !best(); }
-  const best = () => API.scenes.find(s => s.id !== 'dots' && s.usable);
+  const best = () => API.scenes.find(s => s.id !== 'dots' && !s.wrong && s.usable);
   async function run() {
     if (API.state === 'running') { stop = true; runB.disabled = true; return; }
     busy(true); API.scenes = []; API.held = null; held.hidden = true; Object.values(rows).forEach(d => { d.querySelector('tbody').textContent = ''; d.querySelector('.table').hidden = d.querySelector('.sum').hidden = true; }); title('Testing this browser');
@@ -86,14 +93,17 @@
       if (stop) ended = 'You stopped the test';
     } catch (e) { ended = e.message === 'hidden' ? 'The page was hidden, so the test stopped' : 'The test stopped: ' + e.message; API.problem = e.message; }
     await rest(); now.textContent = '\u00a0'; busy(false); finish(ended); }
-  async function rest() { // the two holes, as a picture to end on
-    const s = SCENES[API.scenes[0] && API.scenes[0].levels.length ? 0 : 1]; time = -5; try { await open(s); draw(s, s.id === 'graphics' ? Math.min(1080, Math.max(270, API.scenes[0].smooth)) : 144); } catch (e) {} }
+  async function rest() { // the hole with its rings, as a picture to end on
+    const got = API.scenes.find(s => s.id === 'hole' && s.levels.length && !s.wrong), s = SCENES[got ? 1 : 2]; time = -5; try { await open(s); draw(s, got ? Math.min(1080, Math.max(270, got.smooth)) : 144); } catch (e) {} }
   function finish(ended) {
-    const g = API.scenes[0]; if (ended) { title(ended); return; }
-    if (g.problem && !g.levels.length) title('No WebGL here, so only the processor was tested', 'bad');
-    else title(g.smooth ? `The merger is smooth here ${g.top ? 'even at' : 'up to'} ${size(g.smooth)}` : 'The merger is not smooth here at any size', g.smooth ? 'good' : 'bad');
-    const S = API.screen, full = g.smooth >= S || g.top; $('#about').textContent = (g.levels.length ? `A slide that fills this screen is ${size(S)}. ` + (full ? 'So a figure as heavy as this one can fill it.' : `A figure as heavy as this one is better drawn at ${g.smooth || g.usable ? size(g.smooth || g.usable) : 'a lower resolution'} and enlarged, or shown as a video.`) : 'Turn on hardware acceleration in the browser\'s settings to use WebGL.')
-      + ` The screen draws ${API.display} frames a second when nothing moves. Speed changes with the battery and with what else is open.`; }
+    if (ended) { title(ended); return; }
+    const by = id => API.scenes.find(s => s.id === id), G = SCENES.filter(s => s.figure).map(s => ({...by(s.id), name: s.name})), ran = G.filter(g => g.levels.length), wrong = ran.filter(g => g.wrong), good = ran.filter(g => g.smooth && !g.wrong), c = by('confetti'), S = API.screen;
+    if (!ran.length) title('No WebGL here, so only the processor was tested', 'bad');
+    else if (wrong.length) title(`The graphics card draws ${wrong.map(g => g.name).join(' and ')} wrongly here`, 'bad');
+    else title(good.length ? 'Smooth here: ' + good.map(g => `${g.name} up to ${size(g.smooth)}`).join(', ') : 'Neither black hole is smooth here at any size', good.length ? 'good' : 'bad');
+    const full = ran.filter(g => !g.wrong && (g.smooth >= S || g.top)), most = Math.max(0, ...ran.map(g => g.smooth || g.usable));
+    $('#about').textContent = (wrong.length ? 'Please report it with the results, which Copy the results gives. ' : ran.length ? `A slide that fills this screen is ${size(S)}. ` + (full.length === G.length ? 'So figures as heavy as these can fill it. ' : full.length ? `So a figure as heavy as ${full[0].name} can fill it, but not one like ${G.find(g => !full.some(f => f.id === g.id)).name}. ` : `Figures as heavy as these are better drawn at ${most ? size(most) : 'a lower resolution'} and enlarged, or shown as a video. `) : 'Turn on hardware acceleration in the browser\'s settings to use WebGL. ')
+      + (c && c.smooth ? `TeXCast's own animations move ${count(c.smooth)} pieces at once${c.top ? ', the most that was tried' : ''}. ` : '') + `The screen draws ${API.display} frames a second when nothing moves. Speed changes with the battery and with what else is open.`; }
 
   async function hold() { // the heaviest size that was smooth, for a minute: a computer that heats up slows down
     const s = best(), sc = SCENES.find(x => x.id === s.id), load = s.smooth || s.usable, out = API.held = {id: s.id, load, parts: []}; busy(true); held.hidden = false; const n = 12, each = SECONDS < 1 ? SECONDS : 5;
