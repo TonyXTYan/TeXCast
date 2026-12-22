@@ -231,7 +231,7 @@ assert {o["id"] for o in d["objects"]}=={"a","b","c","n"}
 a=[o for o in d["objects"] if o["id"]=="a"][0]["layer"]
 assert sum("x" in p.get("n",[]) for p in a["parts"])==1, a["parts"]
 assert "class=\"layer\"" not in s["plays"] and "tc-morphparts" in s["morphs"] and "tc-plays" not in s["morphs"]' "$Y"; then ok "plays and named symbols reach the HTML"; else bad "plays and named symbols reach the HTML"; fi
-if has "$H" 'TeXCast.play =' || has "$H" 'tc-plays'; then bad "a deck without plays has no play.js"; else ok "a deck without plays has no play.js"; fi
+if ! has "$Y" 'SmoothedVectorizedHomotopy' || has "$H" 'SmoothedVectorizedHomotopy' || has "$H" 'tc-plays'; then bad "a deck without plays has no play.js"; else ok "a deck without plays has no play.js"; fi
 sed 's/{Animate}{c}/{Animate}{zz}/' "$tmp/play/play.tex" >"$tmp/play/bad.tex"
 if sh "$root/tools/texcast" -H -o "$tmp/play/bad" "$tmp/play/bad.tex" >"$tmp/log-bad.txt" 2>&1; then bad "an unknown object stops the build"; elif has "$tmp/log-bad.txt" 'no object with id=zz'; then ok "an unknown object stops the build"; else bad "an unknown object stops the build"; tail -5 "$tmp/log-bad.txt"; fi
 # plain LaTeX, without tools/texcast: objects still come and go on their steps
