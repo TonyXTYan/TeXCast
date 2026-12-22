@@ -274,7 +274,10 @@
   const ring = (x, y, r) => { const k = .5522847498 * r; return [x + r, y, x + r, y - k, x + k, y - r, x, y - r, x - k, y - r, x - r, y - k, x - r, y,
     x - r, y + k, x - k, y + r, x, y + r, x + k, y + r, x + r, y + k, x + r, y]; };
   const set = (it, c) => { const q = Object.assign({}, it, c); if (c.g || c.m) q.flat = undefined; return q; };
-  const moved = (it, M) => isId(M) ? it : set(it, {m: mul(M, it.m)});
+  // a matrix that keeps shapes (a turn, a uniform scale, a move) scales lines with them; one that
+  // squeezes or shears moves the points and leaves the line its width
+  const keeps = m => Math.abs(m[0] * m[2] + m[1] * m[3]) < 1e-6 * (1 + m[0] * m[0] + m[1] * m[1]) && Math.abs(Math.hypot(m[0], m[1]) - Math.hypot(m[2], m[3])) < 1e-6;
+  const moved = (it, M) => isId(M) ? it : it.raw || !it.s || keeps(M) ? set(it, {m: mul(M, it.m)}) : set(it, {g: mapG(flat(it), (x, y) => [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]]), m: ID, sw: wide(it)});
   const faded = (it, o) => o >= 1 ? it : set(it, {o: it.o * Math.max(0, o)});
   const shaped = (it, g) => set(it, {g, m: ID});
   const paint = (it, c) => set(it, {f: it.f ? c : null, s: it.s ? c : null});
@@ -319,6 +322,9 @@
   function pairs(A, B) {
     const n = Math.max(A.length, B.length), out = [];
     for (let i = 0; i < n; i++) out.push({a: A.length ? A[Math.floor(i * A.length / n)] : null, b: B.length ? B[Math.floor(i * B.length / n)] : null});
+    // one symbol shared by several: the others fade as they meet it, or fade in as they leave it
+    const sa = new Set(), sb = new Set();
+    for (const q of out) { if (q.a && q.b && sa.has(q.a)) q.a = faded(q.a, .001); else if (q.a && q.b && sb.has(q.b)) q.b = faded(q.b, .001); sa.add(q.a); sb.add(q.b); }
     return out.map(q => q.a && q.b ? q : q.a ? {a: q.a, b: faded(q.a, 0)} : {a: faded(q.b, 0), b: q.b});
   }
 
@@ -422,8 +428,8 @@
     const rows = []; items.forEach((it, i) => { const y = it.m[5], b = gbox(flat(it)); let r = rows.find(q => Math.abs(q.y - y) < 2.5 || (b[1] < q.b && b[3] > q.t && Math.abs(q.y - y) < 5)); if (!r) { r = {y, t: b[1], b: b[3], at: []}; rows.push(r); } r.t = Math.min(r.t, b[1]); r.b = Math.max(r.b, b[3]); r.at.push(i); });
     return rows; };
   function words(items) { // groups of neighbouring glyphs: a wider gap or a new line starts a new word
-    const out = []; let last = null;
-    items.forEach((it, i) => { const b = gbox(flat(it)), h = Math.max(4, b[3] - b[1]); if (!last || b[0] - last[2] > .22 * h || b[0] < last[0] - h || b[1] > last[3] + .4 * h) out.push([]); out[out.length - 1].push(i); last = b; });
+    const out = [], tall = {}; let last = null; lines(items).forEach(r => { const h = Math.max(...r.at.map(i => { const b = gbox(flat(items[i])); return b[3] - b[1]; })); r.at.forEach(i => { tall[i] = h; }); });
+    items.forEach((it, i) => { const b = gbox(flat(it)), h = tall[i]; if (!last || b[0] - last[2] > .22 * h || b[0] < last[0] - h || b[1] > last[3] + .4 * h) out.push([]); out[out.length - 1].push(i); last = b; });
     return out; }
   function subset(x, groups, n) { const on = new Set(groups.slice(0, n).flat()); return x.items.filter((_, i) => on.has(i)); }
   function typed(x, n, on) { // the first n letters and a cursor after them
@@ -441,13 +447,13 @@
   function numberItems(x, v) { // a \tcDecimal showing another value, built from its own digits
     const nm = x.items.find(it => it.n.some(n => n.startsWith('@num:'))), info = x.layer.syms, key = Object.keys(info).find(k => k.startsWith('@num:'));
     if (!key) throw new Error('"' + x.id + '" holds no \\tcDecimal');
-    const [, , dig, plus] = key.split(':'), base = x.keep('digits', () => itemsOf(x.layer, x.box)), rel = nm ? mul(nm.m, inv(base[nm.i].m)) : ID;
+    const [, , dig, plus] = key.split(':'), base = x.keep('digits', () => itemsOf(x.layer, x.box)), rel = nm ? mul(nm.m, inv(nm.m0 || base[nm.i].m)) : ID; // m0: where it was set; the rest of its matrix is what other plays did
     let s = Math.abs(v).toFixed(+dig); s = (v < 0 && +s !== 0 ? '-' : plus === '1' ? '+' : '') + s;
     // (the mark before a number may stand before the space that TeX puts around a relation, so its first digit says where it starts)
     const old = base.filter(it => it.n.includes(key)).sort((p, q) => p.m[4] - q.m[4])[0], at0 = [old.m[4], old.m[5], info[key][2]], wOf = c => { const q = info['@' + c]; return q[2] - q[0]; }, W = [...s].reduce((a, c) => a + wOf(c), 0), edge = x.o.edge || 'left';
     let px = edge === 'right' ? at0[2] - W : edge === 'center' ? (at0[0] + at0[2] - W) / 2 : at0[0]; const out = x.items.filter(it => !it.n.includes(key)), look = nm || {};
-    const shift = (edge === 'left' ? at0[0] + W - at0[2] : 0), rest = out.map(it => base[it.i] && base[it.i].m[4] >= at0[2] - .5 ? moved(it, mul(mul(rel, move(shift, 0)), inv(rel))) : it);
-    [...s].forEach((c, j) => { const q = info['@' + c]; base.filter(it => it.n.includes('@' + c)).forEach(it => rest.push(set(it, {m: mul(rel, mul(move(px - q[0], at0[1] - q[1]), it.m)), n: [key, ...(nm ? nm.n.filter(n => n !== key) : [])], i: nm ? nm.i : j, f: look.f || it.f, fo: look.fo == null ? it.fo : look.fo, o: look.o == null ? 1 : look.o}))); px += wOf(c); });
+    const shift = (edge === 'left' ? at0[0] + W - at0[2] : 0), rest = out.map(it => { const b = base[it.i]; return b && b.g === it.g && b.m[4] >= at0[2] - .5 ? set(it, {m: mul(rel, mul(move(shift, 0), b.m))}) : it; });
+    [...s].forEach((c, j) => { const q = info['@' + c]; base.filter(it => it.n.includes('@' + c)).forEach(it => { const m0 = mul(move(px - q[0], at0[1] - q[1]), it.m); rest.push(set(it, {m: mul(rel, m0), m0, n: [key, ...(nm ? nm.n.filter(n => n !== key) : [])], i: nm ? nm.i : j, f: look.f || it.f, fo: look.fo == null ? it.fo : look.fo, o: look.o == null ? 1 : look.o})); }); px += wOf(c); });
     return rest; }
   const valueOf = x => { const it = x.items.find(q => q.val != null); if (it) return it.val; const k = Object.keys(x.layer.syms).find(n => n.startsWith('@num:')); return k ? +k.split(':')[1] : 0; };
   const withValue = (its, v) => its.map(it => it.n.some(n => n.startsWith('@num:')) ? set(it, {val: v}) : it);
@@ -697,15 +703,16 @@
       for (let k = ends.length; k <= s; k++) { const st = new Map(ends[k - 1]); if (k === 1) saved.clear(); run(st, k, Infinity, []); ends.push(st); } return ends[s]; }
     function run(st, s, t, over) { const L = (line2[s] || []).filter(p => !p.forever); for (const p of L) if (!p.D.late) apply(p, t, st, over); for (const p of L) if (p.D.late) apply(p, t, st, over); }
     const rolling = s => plays.filter(p => p.forever && p.step <= s && s <= p.until);
-    // where a traced object has been (48 points a step), and where it is
+    // where a traced object has been (60 points a step, joined by a smooth curve), and where it is
     const trails = new Map();
     function trail(p, s, t) {
       const pts = [], r = p.targets[0], now = (k, u) => { const st = new Map(after(k - 1)); run(st, k, u, []); const q = st.get(r.id), its = pick(q.items, r.sym); return q.vis && its.length ? mid(box(its)) : null; };
-      for (let k = p.step; k <= s; k++) { const key = p.k + ':' + k, D = duration(k); if (!trails.has(key)) { const L = []; for (let i = 0; i <= 48; i++) L.push([D * i / 48, now(k, D * i / 48)]); trails.set(key, L); }
+      for (let k = p.step; k <= s; k++) { const key = p.k + ':' + k, D = duration(k); if (!trails.has(key)) { const L = []; for (let i = 0; i <= 60; i++) L.push([D * i / 60, now(k, D * i / 60)]); trails.set(key, L); }
         for (const [u, q] of trails.get(key)) if (q && (k < s || u < t)) pts.push([k, u, q]); }
       const here = now(s, t); if (here) pts.push([s, t, here]);
       const keep = +p.o.dissipating_time, Q = keep ? pts.filter(q => q[0] === s && q[1] >= t - keep) : pts, line = []; for (const q of Q) { const z = line[line.length - 1]; if (!z || Math.hypot(z[0] - q[2][0], z[1] - q[2][1]) > .02) line.push(q[2]); }
-      if (line.length < 2) return []; const o = [...line[0]]; for (let i = 1; i < line.length; i++) seg(o, line[i][0], line[i][1]);
+      if (line.length < 2) return []; const o = [...line[0]], q = i => line[clamp(i, 0, line.length - 1)];
+      for (let i = 1; i < line.length; i++) o.push(q(i - 1)[0] + (q(i)[0] - q(i - 2)[0]) / 6, q(i - 1)[1] + (q(i)[1] - q(i - 2)[1]) / 6, q(i)[0] - (q(i + 1)[0] - q(i - 1)[0]) / 6, q(i)[1] - (q(i + 1)[1] - q(i - 1)[1]) / 6, q(i)[0], q(i)[1]);
       return [{i: 3e6, n: [], o: 1, m: ID, g: {subs: [{p: o, z: false}]}, f: null, fo: 0, s: p.o.color || data.accent || 'D55181', so: 1, sw: (+p.o.stroke_width || .35) * S, r: 0, cap: 'round', join: 'round'}]; }
     function moment(s, t, clock) {
       const st = new Map(after(s - 1)), over = [], R = rolling(s), T = p => Math.max(0, clock ? clock(p.k) : 0);

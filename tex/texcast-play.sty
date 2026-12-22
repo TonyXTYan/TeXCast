@@ -163,7 +163,7 @@
 % symbol by symbol, so it goes on a page of its own in the layers build, like a moving object.
 \pgfkeys{/texcast/put/.cd,hidden/.code={\def\texcast@p@hidden{1}}}
 \def\texcast@p@hidden{}
-\newcommand\texcast@playlook{\def\texcast@p@played{}%
+\newcommand\texcast@playlook{\def\texcast@p@played{}\edef\texcast@p@id{\texcast@p@id}%
   \ifx\texcast@p@id\@empty\ifx\texcast@p@hidden\@empty\else\PackageError{texcast}{hidden needs id=}
       {A hidden object waits for a \string\tcPlay, which names it by its id.}\fi
   \else\@ifundefined{texcast@po@\tcSlideName @\texcast@p@id}{\ifx\texcast@p@hidden\@empty\else\def\texcast@p@played{1}\fi}%

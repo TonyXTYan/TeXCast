@@ -101,11 +101,11 @@ layered() { # job: its layers build, in $ljob (moving objects, morphs and played
 }
 withplays() { # job pretex
   grep -q '^{"play"' "$out/aux/$1/$1.texcast.jsonl" 2>/dev/null || return 0
-  if [ -z "$beamer" ]; then echo "note    $base: a figure's \\tcPlay shows its objects as they were set, moved by nothing, in print"; return 0; fi
+  if [ -z "$beamer" ]; then echo "note    $base: a figure's tcPlay shows its objects as they were set, moved by nothing, in print"; return 0; fi
   command -v node >/dev/null && command -v rsvg-convert >/dev/null || {
-    echo "FAILED  $1: \\tcPlay needs Node.js and rsvg-convert for the PDF"; return 1; }
+    echo "FAILED  $1: tcPlay needs Node.js and rsvg-convert for the PDF"; return 1; }
   layered "$base${only:+-part}" || return 1
-  made=$(node "$here/html/plays.js" "$out/aux/$ljob/$ljob.texcast.jsonl" "$partsfile" "$stills" "$samples") || { echo "FAILED  $1: \\tcPlay"; return 1; }
+  made=$(node "$here/html/plays.js" "$out/aux/$ljob/$ljob.texcast.jsonl" "$partsfile" "$stills" "$samples") || { echo "FAILED  $1: tcPlay"; return 1; }
   case $made in *changed*) latex "$1" "$2" -g || { failed "$1"; return 1; };; esac
 }
 one() { # mode
