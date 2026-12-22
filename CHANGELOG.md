@@ -6,6 +6,12 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- [Credits](docs/CREDITS.md): whose work TeXCast uses, adapts or takes ideas from, with licences, also on the documentation site, the front page
+  and in the README. New `THIRD-PARTY-NOTICES.txt`, and a check that finds a package, program, font or picture with no credit
+  (`tests/credits_test.py`). Decision 67.
+- Fixed: `tools/html/play.js`, and so every deck that plays an animation, now carries the licence notices of Manim and of Robert Penner's
+  easing equations, parts of which it adapts. They were missing.
+- Web editions name the program that made them (`<meta name="generator">`).
 - Browser check: [one page](https://tonyxtyan.github.io/TeXCast/check/) that tells, with one click, whether everything the HTML does works in the browser
   it is opened in, and how smoothly it moves. The same page runs in Chromium, Firefox and WebKit in the tests. New `tools/check`,
   `tests/browsers/check.mjs`, `docs/BROWSER-CHECK.md`. Decision 65.

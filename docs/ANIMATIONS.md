@@ -230,5 +230,6 @@ next. "Own options" are besides the ones above.
   cannot be drawn in, bent or recoloured.
 - **`TypeWithCursor`** needs no cursor object: it draws its own, and takes it away at the end.
 
-Manim Community is MIT licensed (© 2018 3Blue1Brown LLC, © 2024 the Manim Community Developers). TeXCast's code is
-its own; the names, defaults and speed curves follow Manim's.
+Manim is by 3Blue1Brown and the Manim Community Developers, under the MIT licence. TeXCast takes its names, defaults and
+speed curves, and adapts some of its code; the back, elastic and bounce curves are Robert Penner's. What draws the
+animations is TeXCast's own. The [credits](CREDITS.md) have the details, and Manim's authors have no part in TeXCast.

@@ -38,7 +38,11 @@ def source_page(root, key, title, stem):
 <h1>Source files</h1>''']
     if key == 'relativity':
         body.append('<p><a href="https://github.com/TonyXTYan/demo_TeXCast_SRKit/tree/main/textbook">Full textbook source and original SR Kit figures</a></p>')
-    if key != 'manual':
+    if key == 'manual':
+        body.append('<p>The manual of <a href="https://github.com/fmarotta/kaobook">kaobook</a> by Federico Marotta, '
+                    'unchanged (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>). '
+                    '<a href="../doc/credits.html">Credits</a></p>')
+    else:
         body.append(f'<p><a href="../{stem}.texcast.jsonl" download>Download TeXCast manifest</a></p>')
     for i,(name,txt) in enumerate(files.items()):
         path = f'{key}-{i}.txt'
@@ -74,6 +78,8 @@ def tidy(page, title):
 def install(root):
     gallery = Path(__file__).resolve().parents[2] / 'docs/gallery'
     shutil.copytree(gallery, root, dirs_exist_ok=True)
+    # the licences of other people's code in the decks, and of the manual and its photograph
+    shutil.copy(gallery.parents[1] / 'THIRD-PARTY-NOTICES.txt', root / 'assets')
     # the documents, built from source here; the rest of the gallery is copied as it is
     examples = root / 'examples'
     subprocess.run(['sh', str(gallery.parents[1] / 'tools/pages/editions.sh'), str(examples)], check=True)

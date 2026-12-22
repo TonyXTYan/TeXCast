@@ -9,6 +9,7 @@
 # and a token that can read Actions artifacts. SITE/dev/index.html lists the previews and asks not to be
 # indexed; previews.json (schema 1, tools/pages/previews_manifest.py) lets an index of the account's sites
 # find them.
+# Part of TeXCast. LPPL 1.3c or later (see LICENSE).
 set -eu
 site=${1:?usage: previews.sh SITE}
 repo=${GITHUB_REPOSITORY:?set GITHUB_REPOSITORY=owner/repo}

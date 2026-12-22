@@ -1,4 +1,5 @@
 /* Kaobook web edition. Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+   After the look of kaobook by Federico Marotta (https://github.com/fmarotta/kaobook); written anew for the web.
    Keep the text and a single outer margin in the same reading order. */
 body { --rail:clamp(14rem,26vw,18rem);--gutter:clamp(2rem,5vw,4rem);
   --outer:calc(var(--rail) + var(--gutter));--small:calc(var(--body) * .84);

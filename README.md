@@ -167,6 +167,7 @@ features listed above began as gaps it found. The demo's site is
 
 ```sh
 l3build check          # unit tests in testfiles/
+python3 -I tests/credits_test.py  # everything TeXCast uses is credited (--site DIR: also a built site)
 python3 -I tests/docs_test.py  # the guides against the code (--site: also build them and their examples)
 sh tests/examples.sh   # builds every example in every mode and checks the results
 sh tests/html.sh       # the HTML player with and without the presenting add-on
@@ -184,6 +185,23 @@ If you are building something similar, or want TeXCast to work with a class or t
 use, please open an issue or start a discussion. Ideas, bug reports and pull requests
 are all welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Built on other people's work
+
+TeXCast would not exist without
+
+- [LaTeX](https://www.latex-project.org/), [Beamer](https://ctan.org/pkg/beamer) and [TikZ](https://ctan.org/pkg/pgf), which set and draw every slide;
+- [Manim](https://www.manim.community/), by 3Blue1Brown and the Manim Community, whose animations `\tcPlay` follows, by the same
+  names and with some of the same code, and [Robert Penner](https://robertpenner.com/easing/)'s easing equations;
+- [latexml-oxide](https://github.com/dginev/latexml-oxide) by Deyan Ginev and [LaTeXML](https://math.nist.gov/~BMiller/LaTeXML/) by Bruce Miller and
+  Deyan Ginev, which turn papers and books into HTML;
+- [kaobook](https://github.com/fmarotta/kaobook) by Federico Marotta, the model for the margin layout of web editions, and the other
+  thesis and journal classes in the examples;
+- [Poppler](https://poppler.freedesktop.org/), [latexmk](https://ctan.org/pkg/latexmk), [librsvg](https://gitlab.gnome.org/GNOME/librsvg) and
+  [Pandoc](https://pandoc.org/), which the build scripts run.
+
+**[Credits](docs/CREDITS.md)** names everyone, with licences and what is used, adapted or only an inspiration. None of them endorses TeXCast.
+
 ## Licence
 
-[LaTeX Project Public License 1.3c](LICENSE). Maintainer: TonyXTYan.
+[LaTeX Project Public License 1.3c](LICENSE). Maintainer: TonyXTYan. A few parts come from other people under their own licences:
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

@@ -13,7 +13,7 @@
 </header>
 <p>One LaTeX source for slides, handouts, print and interactive HTML. <a href="https://github.com/TonyXTYan/TeXCast">GitHub</a></p>
 <nav>
-<a href="doc/">Documentation</a> |
+<a href="doc/">Documentation</a> | <a href="#credits">Credits</a> |
 <a href="#documents">Documents</a> &middot; <a href="#theses">Thesis classes</a> &middot; <a href="#slides">Slides</a> &middot; <a href="#figures">Figures</a>
 <span class="js"> | <a href="#benchmarks">Benchmarks</a> &middot; <a href="#saved">Saved</a> &middot; <a href="#open">Open local file</a></span>
  | <a href="check/">Check this browser</a> | <a href="dev/">Previews</a></nav>
@@ -55,7 +55,7 @@ Thesis chapters</a>
 <a class="sample" href="examples/manual/main.html" data-id="manual">
 <img src="thumbs/manual.jpg" alt="" title="PDF page 16" >
 Kaobook manual</a>
-<div>Benchmark, 46 pages</div>
+<div>Benchmark, 46 pages, by <a href="https://github.com/fmarotta/kaobook">Federico Marotta</a></div>
 <a href="examples/manual/main.html">HTML</a> <a href="examples/manual/main.pdf">PDF</a> <a href="source/manual.html">Source</a>
 <a class="js" href="#example/manual/compare">Compare</a>
 </article>
@@ -69,8 +69,9 @@ Sample article</a>
 </article>
 </div></section>
 <section id="theses"><h2>One thesis, three more classes</h2>
-<p>The web pages are made by <a href="https://github.com/dginev/latexml-oxide">latexml-oxide</a>, the converter arXiv uses. LaTeXML, the older one, does not
-manage these three classes. To compare the two where both work, open
+<p>The web pages are made by <a href="https://github.com/dginev/latexml-oxide">latexml-oxide</a>, the converter arXiv uses. <a href="https://math.nist.gov/~BMiller/LaTeXML/">LaTeXML</a>, the older one, does not
+manage these three classes, which are by Markus Kohm (<a href="https://komascript.de/">KOMA-Script</a>), Peter Wilson and Lars Madsen (<a href="https://ctan.org/pkg/memoir">memoir</a>), and
+André Miede and Ivo Pletikosić (<a href="https://ctan.org/pkg/classicthesis">classicthesis</a>). To compare the two where both work, open
 <a href="examples/kaobook-latexml.html" data-converter="kaobook">Kaobook margins</a>,
 <a href="examples/journal-latexml.html" data-converter="journal">Journal article</a>,
 <a href="examples/thesis-latexml.html" data-converter="thesis">Thesis chapters</a> or
@@ -131,7 +132,7 @@ Morph transitions</a>
 <a class="sample" href="examples/animations.html" data-id="animations">
 <img src="thumbs/animations.jpg" alt="" title="PDF page 1" loading="lazy">
 Animations written in LaTeX</a>
-<div>13 slides, 56 steps</div>
+<div>13 slides, 56 steps, after <a href="https://www.manim.community/">Manim</a></div>
 <a href="examples/animations.html">HTML</a> <a href="examples/animations.pdf">PDF</a> <a href="source/animations.html">Source</a> <a href="examples/animations-handout.pdf">Handout</a>
 <a class="js" href="#example/animations/compare">Compare</a>
 </article>
@@ -225,7 +226,17 @@ Rayleigh scattering</a>
 <p><a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/textbook/">Interactive textbook</a> &middot; <a href="https://tonyxtyan.github.io/demo_TeXCast_SRKit/">All eight lessons</a> &middot; <a href="https://github.com/TonyXTYan/SRKit">SR Kit</a> &middot;
 <a href="https://github.com/TonyXTYan/demo_TeXCast_SRKit">Demo sources</a></p>
 </section>
-<footer><a href="assets/TeXCast-LICENSE.txt">TeXCast license</a> &middot;
+<section id="credits"><h2>Built on other people’s work</h2>
+<ul>
+<li>Slides are set by <a href="https://www.latex-project.org/">LaTeX</a> with <a href="https://ctan.org/pkg/beamer">Beamer</a> and <a href="https://ctan.org/pkg/pgf">TikZ</a>, first written by Till Tantau.</li>
+<li>Animations take their names and timing from <a href="https://www.manim.community/">Manim</a>, by 3Blue1Brown and the Manim Community, and some of its code. Some speed curves are <a href="https://robertpenner.com/easing/">Robert Penner’s</a>.</li>
+<li>Papers and books become web pages through <a href="https://github.com/dginev/latexml-oxide">latexml-oxide</a> by Deyan Ginev, or <a href="https://math.nist.gov/~BMiller/LaTeXML/">LaTeXML</a> by Bruce Miller and Deyan Ginev.</li>
+<li>The books with wide margins use <a href="https://github.com/fmarotta/kaobook">kaobook</a> by Federico Marotta.</li>
+<li>The boat in the kaobook manual: <a href="https://commons.wikimedia.org/wiki/File:Turtle_Beach_Karachi_2018.jpg">Turtle Beach Karachi 2018</a> by Bushra Feroz, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, made smaller.</li>
+</ul>
+<p><a href="doc/credits.html">Everyone else, with licences</a></p>
+</section>
+<footer><a href="assets/TeXCast-LICENSE.txt">TeXCast license</a> &middot; <a href="assets/THIRD-PARTY-NOTICES.txt">Third-party notices</a> &middot;
 Special Relativity textbook and SR Kit thumbnails adapted from TonyXTYan’s course, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
 </main>
 <main id="app" hidden></main>

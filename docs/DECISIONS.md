@@ -779,7 +779,7 @@ moving content, and `tools/html/svgparts.py` takes that page apart into glyphs a
 animations are then changes to those parts. No second typesetter is involved, so an animated formula
 is the same formula to the pixel. Shadings, clipped drawings and pictures stay one part.
 
-The code is our own. Manim is MIT licensed, and its names, default values and curves are followed and credited.
+Manim is MIT licensed. Its names, default values, curves and a few formulas are taken over, with its notice; what draws them is our own (decision 67).
 
 ## 60. A symbol morph pairs names, then shapes, in runs
 
@@ -863,3 +863,24 @@ although both claim the CSS it used; and it breaks the browser on purpose and as
 A check that is not tried on the test machine has to be listed there with its reason, so none goes missing quietly.
 
 Speed is told and never fails. In a browser on battery, or on a shared test machine, the number says as much about the moment as about TeXCast.
+
+## 67. Credit where the work shows, and a test that asks for it
+
+(66 is the stress test's, on its own branch.)
+
+TeXCast uses a lot of other people's work, and until now said so in passing. `docs/CREDITS.md` names all of it in one place, and
+keeps apart what is adapted in TeXCast's files, what it only runs, and what was an idea. The front page and the README name the
+works a visitor meets first, and a guide names one where it is used: Manim under animations, the converters under papers.
+
+Going through the code found one real fault. `play.js` was described as our own code after Manim's names. Most of it is, but its
+speed curves, timing rules and one wave are Manim's formulas put into JavaScript, and three families of curves are Robert Penner's.
+Both are under the MIT licence, which asks for the notice in every copy. The player puts `play.js` into each deck's HTML, so
+the notice is in the file itself and travels with every deck, wherever its author publishes it. It adds 1.5 kB.
+
+A list written by hand goes out of date. `tests/credits_test.py` reads the code for what it loads, the workflows for what they install,
+the repository for pictures, PDFs and copyright lines, and a built site for fonts, notices and anything fetched from another
+address. It fails when one of them has no credit. It cannot see an idea or a formula that was taken over by reading; that is for whoever makes the
+change, and [CONTRIBUTING.md](../CONTRIBUTING.md#other-peoples-work) says what to do.
+
+A web edition carries only a line in its `<head>` that names TeXCast and the converter. LaTeXML asks to be acknowledged where it is used, and this
+does it without putting our names on the page of somebody's paper.
