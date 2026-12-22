@@ -100,11 +100,10 @@
     {id: 'dark', title: 'Dark mode', extra: true, lost: 'Dark mode does not show. Slides stay as they were made.', async run() {
       const s = await at('dark'), keep = s.querySelector('.tc-keep');
       T.dark.set('on'); await frames(2);
-      const on = style(s, 'filter'), kept = style(el('kept'), 'filter'), back = style(keep, 'backdropFilter') || style(keep, 'webkitBackdropFilter') || 'none', disp = style(keep, 'display');
-      T.dark.set('off'); await frames(2);
+      const on = style(s, 'filter'), kept = style(el('kept'), 'filter'), box = keep.getBoundingClientRect(), back = style(keep, 'filter'), copy = keep.querySelector('img');
+      const drawn = copy && await until(() => copy.complete && copy.naturalWidth, 1500); T.dark.set('off'); await frames(2);
       expect(/invert/.test(on) && /hue-rotate/.test(on), 'slides are not turned dark'); expect(kept === 'none', 'a slide that keeps its colours was turned dark');
-      expect(style(s, 'filter') === 'none', 'dark mode does not turn off');
-      if (disp !== 'block' || !/invert/.test(back)) return {limited: 'A piece that should keep its colours, such as a QR code, is turned dark with its slide.'}; }}
+      expect(drawn && box.width > 5 && /invert/.test(back), 'a piece that keeps its colours, such as a QR code, was turned dark'); expect(style(s, 'filter') === 'none', 'dark mode does not turn off'); }}
   ]);
 
   group('Movement', [
@@ -125,12 +124,12 @@
       expect(most >= 6, `only ${most} symbols were drawn`); expect(new Set(v.map(x => x.toFixed(1))).size > 2, 'the symbols did not move');
       expect(!s.querySelector('.tc-play') && +style(b, 'opacity') === 1, 'the new formula did not take its place'); }},
     {id: 'plays', title: 'Played animations (\\tcPlay)', lost: 'Animations such as Write and Transform do not play.', async run() {
-      const s = await at('plays'), svg = s.querySelector('.tc-play'), m = mm(), left = s.getBoundingClientRect().left; expect(svg, 'nothing was drawn');
+      const s = await at('plays'), svg = s.querySelector('.tc-play'), m = mm(); expect(svg, 'nothing was drawn');
       const look = () => svg.innerHTML;
       let v = await film(() => D.next(), look, 1000); expect(new Set(v).size > 2, 'Write did not play');
       v = await film(() => D.next(), look, 1000); expect(new Set(v).size > 2, 'Transform did not play');
-      const right = Math.max(...shownParts({children: [...svg.children].filter(e => e.tagName === 'path')}).map(r => r.right));
-      expect(near((right - left) / m, 151, 1.5), `Transform ended at ${round((right - left) / m)} mm, not 151`);
+      const right = Math.max(...[...svg.children].filter(e => e.tagName === 'path' && e.style.display !== 'none').map(e => { const r = e.getBBox(), m = e.transform.baseVal.consolidate(); return m ? m.matrix.a * (r.x + r.width) + m.matrix.e : r.x + r.width; })) / svg.viewBox.baseVal.width * 160;
+      expect(near(right, 151, 1), `Transform ended at ${round(right)} mm, not 151`);
       const ball = [...svg.children].find(e => e.tagName === 'image' && e.style.display !== 'none'); expect(ball, 'a shaded ball was not drawn');
       const x0 = ball.getBoundingClientRect().left; glided(await film(() => D.next(), () => (ball.getBoundingClientRect().left - x0) / m, 1050), 0, 80, 1, 'the ball'); }}
   ]);
@@ -238,8 +237,9 @@
       try {
         const bg = () => [d.body, d.documentElement].map(e => w.getComputedStyle(e).backgroundColor).join(), set = v => { const t = d.querySelector('#theme'); t.value = v; t.onchange(); };
         set('light'); const a = bg(); set('dark'); const b = bg(); set('light'); expect(a !== b, 'the theme does not change');
-        const p = d.querySelector('.plate'); p.scrollIntoView(); expect(await until(() => p.querySelector('.window.live iframe'), 5000), 'the figure does not come to life');
-        const count = () => p.querySelector('.step').textContent, was = count(); p.querySelector('.next').click(); await sleep(100); expect(count() !== was, 'the figure does not step');
+        const p = d.querySelector('.plate'), count = () => p.querySelector('.step').textContent; p.scrollIntoView(); await sleep(150);
+        p.querySelector('.next').click(); expect(await until(() => p.querySelector('.window.live iframe'), 5000), 'the figure does not come to life');
+        const was = count(); p.querySelector('.next').click(); await sleep(100); expect(count() !== was, 'the figure does not step');
         p.querySelector('.zoom').click(); const z = d.querySelector('dialog'); expect(z.open && await until(() => z.querySelector('.window.live'), 4000), 'the figure does not enlarge'); z.close();
       } finally { f.remove(); } }},
     {id: 'math', title: 'Formulas in the page (MathML)', lost: 'Formulas in web editions are not laid out. Read the PDF, or use a newer browser.', async run() {

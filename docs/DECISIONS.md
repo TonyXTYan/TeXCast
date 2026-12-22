@@ -749,9 +749,12 @@ can use.
 
 Dark mode inverts a slide, and many phones cannot read a QR code light on dark. `dark=keep`
 (decision 48) saves a whole slide, which is too much for one code on it. `\tcPut[dark=keep]` keeps
-one piece: the player lays an element over it whose `backdrop-filter` inverts it back before the
-slide's own filter turns it over. The slide's image is not touched, so nothing changes in light mode,
-in PDFs, or in a browser without backdrop filters, where the piece is inverted as before.
+one piece: the player lays a box over it with a copy of what the slide shows there, and a filter on the box
+turns the copy back before the slide's own filter turns it over. The slide's image is not touched, so nothing changes in
+light mode or in PDFs. The first version used `backdrop-filter`, which needs no copy, but Firefox and WebKit
+draw nothing for one inside an element that has a filter, though both say they support it; the browser check's
+screenshots (decision 64) showed the piece inverted there. Black and white come back exactly; strong colours come
+back a little duller, because the slide's filter has already cut them off.
 
 The CHSH Game plugin draws its QR code in LaTeX, with the `qrcode` package, for the same reason that
 its scripts are in the page: the code is then in the PDF and the handout, and no other site is asked

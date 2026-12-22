@@ -21,7 +21,9 @@ const say = (name, ok, more) => { lines.push(`${ok ? 'ok   ' : 'FAIL '} ${name}$
 // what these browsers cannot try or lack on the test machine, and why; anything else that is not "pass" fails the run
 const KNOWN = {
   all: {tilt: 'no motion sensor', voice: 'no voices installed'},
-  chromium: {}, firefox: {}, webkit: {}
+  chromium: {awake: 'refused without a real screen', recorded: 'this build has no M4A'},
+  firefox: {webgl: 'no graphics card', recorded: 'no M4A on the test machine'},
+  webkit: {awake: 'refused without a real screen'}
 };
 
 async function visit(engine, name, context = {}, before) {
@@ -52,8 +54,9 @@ async function darkShot(engine, page) {
   const p = await page.context().newPage(); await p.goto(URL0 + 'deck.html?dark=on&motion=off#dark.1'); await p.waitForFunction(() => window.TeXCast && TeXCast.present); await p.setViewportSize({width: 1280, height: 720}); await p.waitForTimeout(500);
   const png = (await p.screenshot({path: path.join(SHOTS, `${engine.n}-dark.png`)})).toString('base64');
   const c = await p.evaluate(async s => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
-    return [[10, 40], [30, 45], [80, 45]].map(([x, y]) => [...g.getImageData(x * 8, 720 - y * 8, 1, 1).data].slice(0, 3)); }, png);
-  say(`${engine.n}: in dark mode the slide is dark, a red block stays reddish, and a piece that keeps its colours does`, Math.max(...c[0]) < 40 && c[1][0] > c[1][2] + 40 && Math.abs(c[2][0] - 208) < 16 && c[2][1] < 60 && c[2][2] < 60, c); await p.close(); }
+    return [[10, 40], [30, 45], [80, 45], [122, 37], [130, 45]].map(([x, y]) => [...g.getImageData(x * 8, 720 - y * 8, 1, 1).data].slice(0, 3)); }, png);
+  say(`${engine.n}: in dark mode the slide is dark and a red block turns light red`, Math.max(...c[0]) < 40 && c[1][0] > 230 && c[1][1] > 120, c);
+  say(`${engine.n}: in dark mode a piece that keeps its colours stays red, and black on white`, c[2][0] > 140 && c[2][1] < 90 && c[2][2] < 90 && Math.min(...c[3]) > 235 && Math.max(...c[4]) < 25, c.slice(2)); await p.close(); }
 
 async function runs(n) {
   const engine = {n, b: await PW[n].launch()}; engine.v = engine.b.version();
