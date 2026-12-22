@@ -87,6 +87,11 @@ with `latexmk -lualatex`.
   mode; I overrides it, and `dark=keep` leaves a slide as drawn.
 - **On-screen buttons**: none by default; `\tcSetControls{prev,next}` (or `-C`, or the
   viewer's `?controls=`) chooses which ones show over the deck.
+- **Plugins**: programs that run on a slide and keep running between slides, over a still in
+  PDFs: `\tcUsePlugin[server=https://..]{chsh-game}` and `\tcChshJoin`, `\tcChshGame` put a live
+  [CHSH Game](https://github.com/TonyXTYan/CHSH-Game) in a talk, from the QR code to the results. Each runs
+  sandboxed, and connects only when you press Connect. See [`docs/PLUGINS.md`](docs/PLUGINS.md)
+  and [`examples/plugins`](examples/plugins).
 - **Presenting from the browser** (opt-in): `tools/texcast -P` adds remote-friendly keys,
   an overview, a presenter window with notes, the current and next steps shown live, a timer, black screen, links and
   more to the HTML; `-N` adds speaker notes written with `\tcNote`. See

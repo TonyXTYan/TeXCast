@@ -37,6 +37,9 @@ Each step's text, read from the PDF with pdftotext, goes into the slide as text 
 page find what the slides say. --text gives the full slides PDF to read it from, when the pages
 come from a layers build (which leaves moving objects off its pages). The page title is --title,
 else the PDF's own title, else the first line of the first slide.
+A deck's plugins (\\tcPlugin, plugins.py) go into the page with plugins.js, which runs each in a
+sandboxed frame; a deck without any has none of this. With --notes, the speaker's copy, their host
+controls work too.
 Needs: Python 3.8+, pdftocairo and pdftotext (Poppler); pypdf (optional) for links.
 """
 import argparse, base64, html, json, os, re, shutil, subprocess, sys, tempfile
@@ -82,6 +85,36 @@ def read_bar(path):
             if line.startswith('{"bar"'):
                 bar = json.loads(line)['bar']
     return bar
+
+
+def read_keeps(path):
+    """The boxes that keep their colours in dark mode (\\tcPut[dark=keep]), by slide, as HTML."""
+    out = {}
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            if line.startswith('{"keep"'):
+                r = json.loads(line)
+                W, H = r['canvas']
+                out[r['slide']] = out.get(r['slide'], '') + (
+                    f'<div class="tc-keep" data-from="{int(r["from"])}"'
+                    + (f' data-until="{int(r["until"])}"' if r.get('until') else '')
+                    + ' style="left:%.3f%%;top:%.3f%%;width:%.3f%%;height:%.3f%%"></div>' % (
+                        100 * r['x'] / W, 100 * (H - r['y'] - r['h']) / H, 100 * r['w'] / W, 100 * r['h'] / H))
+    return out
+
+
+def read_plugins(manifest, srcdir, host):
+    """The deck's plugins (plugins.py): (data for the page, {slide: its places}), or None."""
+    with open(manifest, encoding='utf-8') as f:
+        if not any(line.startswith('{"pluginview"') for line in f):
+            return None
+    sys.path.insert(0, HERE)
+    sys.dont_write_bytecode = True
+    import plugins
+    try:
+        return plugins.build(manifest, srcdir, host)
+    except plugins.PluginError as e:
+        sys.exit(f'steps2html: {e}')
 
 
 def read_decklinks(path):
@@ -407,6 +440,8 @@ def main():
         texts = step_texts(a.text, os.path.splitext(a.text)[0] + '.texcast.jsonl', wanted)
     else:
         texts = {(r['slide'], int(r['step'])): page_text(a.pdf, p) for p, r in sorted(pages.items())}
+    keeps = read_keeps(manifest)
+    plugged = read_plugins(manifest, a.srcdir, a.notes)
     title = a.title or pdf_title(a.text or a.pdf) or next(iter(texts.get((order[0], 1), '').splitlines()), '') or 'TeXCast deck'
     parts = []
     for name in order:
@@ -428,9 +463,10 @@ def main():
                      + (f' data-morphs="{html.escape(json.dumps(morphs[name]))}"' if name in morphs else '')
                      + (f' data-controls="{html.escape(json.dumps(controls[name]))}"' if name in controls else '')
                      + (f' data-captions="{html.escape(json.dumps(guided[name], ensure_ascii=False))}"' if guided.get(name) else '')
+                     + (f' data-plugins="{html.escape(json.dumps(plugged[1][name], ensure_ascii=False))}"' if plugged and name in plugged[1] else '')
                      + (f' data-thumb="{thumbs[name]}"' if name in thumbs else '')
                      + f' role="group" aria-roledescription="slide" aria-label="Slide {html.escape(str(meta.get("number", "") or name))}"'
-                     + f'>{imgs}{text_html(texts, name, len(steps[name]))}{links_html(links.get(name, []))}</section>')
+                     + f'>{imgs}{text_html(texts, name, len(steps[name]))}{links_html(links.get(name, []))}{keeps.get(name, "")}</section>')
     with open(os.path.join(HERE, 'player.css'), encoding='utf-8') as f:
         css = f.read()
     with open(os.path.join(HERE, 'player.js'), encoding='utf-8') as f:
@@ -481,6 +517,13 @@ def main():
     if a.guide:
         with open(os.path.join(HERE, 'guide.js'), encoding='utf-8') as f:
             tail += script(f.read())
+    if plugged:   # last, so that it finds the presenting add-on ready (decision 54)
+        with open(os.path.join(HERE, 'plugins.css'), encoding='utf-8') as f:
+            css += f.read()
+        head += ('<script type="application/json" id="tc-plugins-data">'
+                 + json.dumps(plugged[0], ensure_ascii=False).replace('</', '<\\/').replace('<!--', '<\\u0021--') + '</script>')
+        with open(os.path.join(HERE, 'plugins.js'), encoding='utf-8') as f:
+            tail += script(f.read())
     doc = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
            f'<meta name="viewport" content="width=device-width,initial-scale=1">'
            f'<title>{html.escape(title)}</title><style>{css}</style>{motion}</head>'
@@ -493,6 +536,9 @@ def main():
         extra = ', looping' + extra
     if a.guide:
         extra = f', guided ({sum(len(v) for v in guided.values())} captions)' + extra
+    if plugged:
+        extra = ', plugins: ' + ', '.join(
+            n + (f' (can connect to {p["reach"][0]})' if p['reach'] else ' (connects nowhere)') for n, p in plugged[0]['plugins'].items()) + extra
     if a.present:
         extra = ', presenting add-on' + extra
         if a.notes:

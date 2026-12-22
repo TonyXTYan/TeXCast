@@ -1,0 +1,71 @@
+name: Plugins
+# The plugin system in a real browser (tests/plugins/live.mjs): the example deck in Chrome, with the CHSH
+# Game plugin talking to a copy of the game that runs on the runner and nowhere else. The game is checked out
+# at the commit the plugin was last tested with, and once more at its latest master, so that a change there
+# shows up here (that second run only warns).
+on:
+  push:
+    branches: [main, 'claude/dev/**']
+    paths: ['plugins/**', 'tools/html/**', 'tools/texcast', 'tex/**', 'examples/plugins/**', 'tests/plugins/**', '.github/workflows/plugins.yml']
+  workflow_dispatch:
+concurrency:
+  group: plugins-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [c544ae01270e00683781f12ac1ad0eb50f5a5f7b, master]
+    continue-on-error: ${{ matrix.game == 'master' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The game
+        uses: actions/checkout@v4
+        with:
+          repository: TonyXTYan/CHSH-Game
+          ref: ${{ matrix.game }}
+          path: build/game
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: TeX Live, Poppler, a QR reader, Playwright's driver (Chrome is on the runner) and the game's packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils zbar-tools
+          npm install --no-save --no-audit --no-fund playwright-core@1.56.1
+          python3 -m venv build/venv && build/venv/bin/pip install -q -r build/game/requirements.txt
+      - name: Decks
+        run: |
+          mkdir -p build/decks/live && cp -r examples/plugins/. build/decks/live/
+          sed -i 's|\\UsePlugin\[join=https://game.example.org\]|\\UsePlugin[server=http://localhost:8090]|' build/decks/live/plugins.tex
+          grep -q 'server=http://localhost:8090' build/decks/live/plugins.tex
+          tools/texcast -P -S -o build/decks/public build/decks/live/plugins.tex
+          tools/texcast -N -S -o build/decks/speaker build/decks/live/plugins.tex
+          tools/texcast -m all -P -S -o build/decks/demo examples/plugins/plugins.tex
+      - name: Chrome, the deck and the game
+        run: |
+          node tests/plugins/live.mjs build/decks/public/plugins.html build/decks/speaker/plugins.html build/decks/demo/plugins.html \
+            build/game "$PWD/build/venv/bin/python" build/shots
+      - name: The QR code reads, in the PDF, on screen and in dark mode
+        run: |
+          pdftoppm -r 150 -f 1 -l 1 -singlefile -png build/decks/demo/plugins.pdf build/shots/qr-pdf
+          for f in qr-pdf qr-light qr-dark; do
+            got=$(zbarimg --quiet --raw build/shots/$f.png) || true
+            echo "$f: $got"; [ "$got" = https://game.example.org ]
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plugin-shots-${{ matrix.game }}
+          path: build/shots/*.png
+      - name: Pictures, in the log for a reader without the artifact
+        if: always()
+        run: |
+          sudo apt-get install -y --no-install-recommends imagemagick >/dev/null
+          for f in build/shots/*.png; do echo "SHOT $(basename "$f" .png) $(convert "$f" -resize 800x -quality 70 jpg:- | base64 -w0)"; done

@@ -1,0 +1,129 @@
+%% texcast-plugin.sty
+%% TeXCast plugins: programs that run on a slide in the HTML player (a live game, a poll, a clock),
+%% over a still that PDFs, handouts and print show.
+%% Copyright (C) 2026 TonyXTYan and the TeXCast contributors
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   https://www.latex-project.org/lppl.txt
+%% and version 1.3c or later is part of all distributions of LaTeX
+%% version 2008 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is TonyXTYan.
+%%
+%% This work consists of the files listed in MANIFEST.md.
+\NeedsTeXFormat{LaTeX2e}[2022-11-01]
+\ProvidesPackage{texcast-plugin}[2026-12-22 v0.2.0-dev TeXCast plugins]
+%
+% A plugin is a folder, plugins/<name>/, beside the deck or in TeXCast itself (docs/PLUGINS.md).
+% This file knows only its name, its options and its places; tools/html/plugins.py reads the
+% folder when the HTML is made, so a deck builds to PDF without it.
+%
+% ---------------------------------------------------------------- loading
+% \tcUsePlugin[<option>=<value>, ..]{<name>}: in the preamble. Sets the plugin's options for the
+%   whole deck, and loads texcast-plugin-<name>.sty when the plugin has one (its own commands).
+%   Values are expanded, so they may come from macros. Put a value that contains a comma or
+%   an equals sign in braces.
+% \tcPluginOption{<name>}{<option>}: an option's value, or nothing; for a plugin's own commands.
+\def\texcast@plugins{}
+\newcommand\tcPluginOption[2]{\@ifundefined{texcast@plo@#1@#2}{}{\csname texcast@plo@#1@#2\endcsname}}
+% collects options as JSON, "name":"value", in \texcast@pl@json, and tells \texcast@pl@each about each
+\pgfkeys{/texcast/pluginoptions/.is family,/texcast/pluginoptions/.cd,.unknown/.code={%
+  \ifx\pgfkeysnovalue#1\def\texcast@pl@v{true}\else
+    \begingroup\edef~{\string~}\protected@xdef\texcast@pl@v{#1}\endgroup\fi
+  \expandafter\texcast@pl@each\expandafter{\pgfkeyscurrentname}%
+  \expandafter\texcast@notejson\expandafter{\texcast@pl@v}%
+  \edef\texcast@pl@json{\texcast@pl@json\ifx\texcast@pl@json\@empty\else,\fi
+    "\detokenize\expandafter{\pgfkeyscurrentname}":"\texcast@notestr"}}}
+\newcommand\tcUsePlugin[2][]{%
+  \begingroup\def\texcast@pl@json{}%
+  \def\texcast@pl@each##1{\expandafter\global\expandafter\let\csname texcast@plo@#2@##1\endcsname\texcast@pl@v}%
+  \pgfkeys{/texcast/pluginoptions/.cd,#1}%
+  \expandafter\xdef\csname texcast@plj@#2\endcsname{\texcast@pl@json}\endgroup
+  \xdef\texcast@plugins{\texcast@plugins\ifx\texcast@plugins\@empty\else,\fi#2}%
+  \texcast@deckrecord{\string\tcUsePlugin[\detokenize{#1}]{#2}}%
+  \IfFileExists{texcast-plugin-#2.sty}{\RequirePackage{texcast-plugin-#2}}{}}
+\@onlypreamble\tcUsePlugin
+% one record each, with the style's colours, so a plugin can look like the deck
+\newcommand\texcast@plcolor[2]{\texcast@hexof{#2}\edef\texcast@pl@json{\texcast@pl@json
+  \ifx\texcast@pl@json\@empty\else,\fi"#1":"\texcast@chex"}}
+\AddToHook{begindocument/end}{\begingroup\ifx\texcast@plugins\@empty\else
+  \def\texcast@pl@json{}%
+  \texcast@plcolor{canvas}{tcCanvas}\texcast@plcolor{ink}{tcInk}\texcast@plcolor{muted}{tcMuted}%
+  \texcast@plcolor{rule}{tcRule}\texcast@plcolor{pale}{tcPale}\texcast@plcolor{panel}{tcPanel}%
+  \texcast@plcolor{key}{tcKey}%
+  \@for\texcast@pl@n:=\texcast@plugins\do{%
+    \texcast@writenow{{"plugin":"\texcast@pl@n","options":{\csname texcast@plj@\texcast@pl@n\endcsname},"colors":{\texcast@pl@json}}}}%
+  \fi\endgroup}
+%
+% ---------------------------------------------------------------- placing
+% \tcPlugin[keys]{<name>}{<still>}: a place where the plugin shows. The still is any content; it
+% gives the place its size, it is what PDFs, handouts and print show, and what the HTML player
+% shows until the plugin runs and wherever it cannot.
+%   view=<name>        which of the plugin's views (default its first)
+%   options={..}       options for this place only, over the deck's
+%   session=<name>     which running copy (default the plugin's name). Places with the same
+%                      session, on any slides, show one copy, which goes on running between them.
+%   keep=deck|slide    keep it running to the end of the deck, or stop it when the slide is
+%                      left (default the plugin's own; deck when it says nothing)
+%   start=press|show   start when someone presses its button, or by itself with its slide
+%                      (default the plugin's own; press when it connects to a server)
+%   title=<text>       its name in the player (default the plugin's title)
+%   link=<address>     what the still links to in PDFs (default nothing)
+%   from=, until=      the steps it shows on
+%   any \tcPut key     where to put it (in=, align=, col=, id=, ..)
+\texcast@idcounter{texcastplugin}
+\pgfkeys{/texcast/plugin/.is family,/texcast/plugin/.cd,
+  view/.store in=\texcast@pl@view, session/.store in=\texcast@pl@session, options/.store in=\texcast@pl@options,
+  keep/.store in=\texcast@pl@keep, start/.store in=\texcast@pl@start, title/.store in=\texcast@pl@title,
+  link/.store in=\texcast@e@link, id/.store in=\texcast@pl@id,
+  from/.code={\def\texcast@pl@from{#1}\edef\texcast@m@put{\unexpanded\expandafter{\texcast@m@put},from=#1}},
+  until/.code={\def\texcast@pl@until{#1}\edef\texcast@m@put{\unexpanded\expandafter{\texcast@m@put},until=#1}},
+  .unknown/.code={\texcast@passputkey{#1}}}
+\NewDocumentCommand\tcPlugin{O{} m +m}{\begingroup
+  \def\texcast@pl@view{}\def\texcast@pl@session{}\def\texcast@pl@options{}\def\texcast@pl@keep{}\def\texcast@pl@start{}%
+  \def\texcast@pl@title{}\def\texcast@e@link{}\def\texcast@pl@id{}\def\texcast@pl@from{1}\def\texcast@pl@until{}%
+  \def\texcast@m@put{}%
+  \pgfkeys{/texcast/plugin/.cd,#1}%
+  \@ifundefined{texcast@plj@#2}{\PackageError{texcast}{\string\tcPlugin: the plugin `#2' is not loaded}
+    {Put \string\tcUsePlugin{#2} in the preamble.}}{}%
+  \texcast@nextid{texcastplugin}%
+  \ifx\texcast@pl@id\@empty\edef\texcast@pl@id{tc-plugin-\texcast@idnum}\fi
+  \edef\texcast@tmpa{\noexpand\tcPut[\unexpanded\expandafter{\texcast@m@put},id=\texcast@pl@id]}%
+  \texcast@tmpa{\ifx\texcast@e@link\@empty#3\else\texcast@embedlink{#3}\fi}%
+  \texcast@iffirststep{%
+    \def\texcast@pl@json{}\let\texcast@pl@each\@gobble
+    \edef\texcast@tmpa{\noexpand\pgfkeys{/texcast/pluginoptions/.cd,\unexpanded\expandafter{\texcast@pl@options}}}\texcast@tmpa
+    \let\texcast@pl@o\texcast@pl@json
+    \expandafter\texcast@notejson\expandafter{\texcast@pl@title}\edef\texcast@pl@title{\texcast@notestr}%
+    \texcast@nodebox{\texcast@pl@id}%
+    \texcast@writenow{{"pluginview":"\texcast@str\texcast@pl@id","plugin":"#2","slide":"\texcast@str\tcSlideName",%
+      "view":"\texcast@str\texcast@pl@view","session":"\texcast@str\texcast@pl@session","keep":"\texcast@pl@keep",%
+      "start":"\texcast@pl@start","title":"\texcast@pl@title","options":{\texcast@pl@o},%
+      "from":\texcast@pl@from,"until":\ifx\texcast@pl@until\@empty null\else\texcast@pl@until\fi,\texcast@boxjson}}}%
+  \endgroup}
+% the box of a node on the canvas, for the manifest
+\newcommand\texcast@nodebox[1]{%
+  \pgfpointanchor{#1}{south west}\texcast@mmof\texcast@ex{\pgf@x}\texcast@mmof\texcast@ey{\pgf@y}%
+  \pgfpointanchor{#1}{north east}%
+  \texcast@mmof\texcast@ew{\dimexpr\pgf@x-\texcast@ex mm\relax}\texcast@mmof\texcast@eh{\dimexpr\pgf@y-\texcast@ey mm\relax}%
+  \edef\texcast@boxjson{"x":\texcast@jx{\texcast@ex},"y":\texcast@jy{\texcast@ey},"w":\texcast@ew,"h":\texcast@eh,"canvas":\texcast@jcanvas}}
+\texcast@addshort\UsePlugin\tcUsePlugin
+\texcast@addshort\Plugin\tcPlugin
+%
+% ---------------------------------------------------------------- content that dark mode leaves alone
+% \tcPut[dark=keep, ..]{content}: in the HTML player's dark mode, which draws a slide inverted,
+% this piece keeps its colours: a QR code, which many phones cannot read light on dark, or a
+% photo. Give it a background of its own. Not for a piece that moves (at=, morph=). PDFs are unchanged.
+\pgfkeys{/texcast/put/.cd,dark/.store in=\texcast@p@dark}
+\texcast@idcounter{texcastkeep}
+\newcommand\texcast@keepdark{\def\texcast@tmpa{keep}\ifx\texcast@p@dark\texcast@tmpa
+  \ifx\texcast@p@id\@empty\texcast@nextid{texcastkeep}\edef\texcast@p@id{tc-keep-\texcast@idnum}\fi\fi}
+\newcommand\texcast@keepdone{\def\texcast@tmpa{keep}\ifx\texcast@p@dark\texcast@tmpa\texcast@iffirststep{%
+  \texcast@nodebox{\texcast@p@id}%
+  \texcast@writenow{{"keep":"\texcast@str\texcast@p@id","slide":"\texcast@str\tcSlideName",%
+    "from":\ifx\texcast@p@from\@empty1\else\texcast@p@from\fi,"until":\ifx\texcast@p@until\@empty null\else\texcast@p@until\fi,\texcast@boxjson}}}\fi}
+\endinput

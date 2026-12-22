@@ -1,0 +1,95 @@
+%% texcast-plugin-chsh-game.sty
+%% The CHSH Game (https://github.com/TonyXTYan/CHSH-Game) in a TeXCast talk: a QR code that the
+%% audience joins with, and the game's live results on the slides.
+%% Copyright (C) 2026 TonyXTYan and the TeXCast contributors
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   https://www.latex-project.org/lppl.txt
+%% and version 1.3c or later is part of all distributions of LaTeX
+%% version 2008 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is TonyXTYan.
+%%
+%% This work consists of the files listed in MANIFEST.md.
+\NeedsTeXFormat{LaTeX2e}[2022-11-01]
+\ProvidesPackage{texcast-plugin-chsh-game}[2026-12-22 v0.1.0 The CHSH Game for TeXCast]
+% Loaded by \tcUsePlugin[server=<address>, join=<address>]{chsh-game}; see README.md beside this file.
+\RequirePackage{qrcode}
+%
+% the address players open: join=, else server=
+\edef\tcChshJoinURL{\tcPluginOption{chsh-game}{join}}
+\ifx\tcChshJoinURL\@empty\edef\tcChshJoinURL{\tcPluginOption{chsh-game}{server}}\fi
+\ifx\tcChshJoinURL\@empty\PackageError{texcast-plugin-chsh-game}{No address for players to join at}
+  {Give the game's address: \string\tcUsePlugin[server=https://..]{chsh-game}, or join= for a simulated game.}\fi
+% the same without https:// and a last slash, as people type it
+\def\texcast@chsh@strip#1://#2\@nil{\def\texcast@tmpa{#2}\ifx\texcast@tmpa\@empty\def\tcChshAddress{#1}\else\texcast@chsh@tail#2\fi}
+\def\texcast@chsh@tail#1://{\texcast@chsh@slash#1/\@nil/\@nil\@nnil}
+\def\texcast@chsh@slash#1/\@nil#2\@nnil{\texcast@chsh@first#1//\@nnil{#1}}
+\def\texcast@chsh@first#1//#2\@nnil#3{\def\tcChshAddress{#1}}
+\expandafter\texcast@chsh@strip\tcChshJoinURL://\@nil
+\let\texcast@chsh@rule\rule
+\def\texcast@chsh@square#1#2{\ifdim\dimexpr#1\relax=\z@\texcast@chsh@rule{#1}{#2}\else\ifdim\dimexpr#2\relax=\z@\texcast@chsh@rule{#1}{#2}\else
+  \setbox\z@\hbox to\dimexpr#1\relax{\vrule width\dimexpr#1*53/50\relax height\dimexpr#2\relax depth\dimexpr#2*3/50\relax\hss}\dp\z@\z@\box\z@\fi\fi}
+%
+% \tcChshQR[<size in mm>]: the QR code of the join address, made here by LaTeX (nothing is fetched),
+% dark on white with the quiet border that phones need, which the size includes. It is also a link.
+% Each dark square is drawn a little larger than its cell, to the right and down: squares that only touch
+% show fine light lines between them on a screen, and some readers then fail.
+\newcommand\tcChshQR[1][50]{\begingroup\fboxsep=0pt\let\rule\texcast@chsh@square
+  \edef\texcast@tmpa{\noexpand\qrcode[height=30mm,padding,level=M]{\tcChshJoinURL}}%
+  \resizebox{#1mm}{!}{\colorbox{white}{\color{black}\texcast@tmpa}}\endgroup}
+%
+% \tcChshJoin[size=<mm>, any \tcPut key]: the QR code with the address under it, on a white card that
+% dark mode leaves as it is
+\pgfkeys{/texcast/chshjoin/.is family,/texcast/chshjoin/.cd,size/.store in=\texcast@chsh@size,
+  .unknown/.code={\texcast@passputkey{#1}}}
+\NewDocumentCommand\tcChshJoin{O{}}{\begingroup\def\texcast@chsh@size{50}\def\texcast@m@put{}%
+  \pgfkeys{/texcast/chshjoin/.cd,#1}%
+  \edef\texcast@tmpa{\noexpand\tcPut[\unexpanded\expandafter{\texcast@m@put},dark=keep]}%
+  \texcast@tmpa{\begin{tikzpicture}[x=1mm,y=1mm]
+    \node[fill=white,draw=black!18,line width=.3pt,rounded corners=1.5mm,inner sep=2mm,align=center,text=black]
+      {\tcChshQR[\texcast@chsh@size]\\[1.2mm]\bfseries\tcChshAddress};
+  \end{tikzpicture}}\endgroup}
+%
+% \tcChshGame[view=dashboard|counts, width=<mm>, height=<mm>, any \tcPlugin key]: the live game.
+% The still, for PDFs and until the talk connects, is the same frame with no numbers in it.
+\def\texcast@chsh@opts{}
+\pgfkeys{/texcast/chshgame/.is family,/texcast/chshgame/.cd,view/.store in=\texcast@chsh@view,
+  width/.store in=\texcast@chsh@w,height/.store in=\texcast@chsh@h,
+  .unknown/.code={\ifx\pgfkeysnovalue#1\edef\texcast@chsh@opts{\unexpanded\expandafter{\texcast@chsh@opts},\pgfkeyscurrentname}\else
+    \edef\texcast@chsh@opts{\unexpanded\expandafter{\texcast@chsh@opts},\pgfkeyscurrentname={\unexpanded{#1}}}\fi}}
+\NewDocumentCommand\tcChshGame{O{}}{\begingroup
+  \def\texcast@chsh@view{dashboard}\def\texcast@chsh@w{}\def\texcast@chsh@h{}\def\texcast@chsh@opts{}%
+  \pgfkeys{/texcast/chshgame/.cd,#1}%
+  \def\texcast@tmpa{counts}\ifx\texcast@chsh@view\texcast@tmpa
+    \ifx\texcast@chsh@w\@empty\def\texcast@chsh@w{46}\fi\ifx\texcast@chsh@h\@empty\def\texcast@chsh@h{20}\fi
+  \else
+    \ifx\texcast@chsh@w\@empty\def\texcast@chsh@w{142}\fi\ifx\texcast@chsh@h\@empty\def\texcast@chsh@h{56}\fi
+  \fi
+  \edef\texcast@tmpa{\noexpand\tcPlugin[view=\texcast@chsh@view,link=\tcChshJoinURL,title=CHSH Game
+    \unexpanded\expandafter{\texcast@chsh@opts}]{chsh-game}}%
+  \texcast@tmpa{\texcast@chsh@still}\endgroup}
+\newcommand\texcast@chsh@still{\begin{tikzpicture}[x=1mm,y=1mm]
+  \useasboundingbox (0,0) rectangle (\texcast@chsh@w,\texcast@chsh@h);
+  \pgfmathsetmacro\texcast@chsh@c{(\texcast@chsh@w-4)/3}%
+  \foreach\texcast@i/\texcast@chsh@t in {0/Teams,1/Players,2/Answers}{%
+    \begin{scope}[shift={(\texcast@i*\texcast@chsh@c+\texcast@i*2,\texcast@chsh@h)}]
+      \fill[tcPanel,rounded corners=1mm] (0,0) rectangle (\texcast@chsh@c,-13);
+      \node[anchor=west,text=tcMuted,font=\tcSmallFont] at (2,-3.4) {\texcast@chsh@t};
+      \node[anchor=west,text=tcMuted,font=\fontsize{13}{15}\selectfont\bfseries] at (2,-8.8) {--};
+    \end{scope}}
+  \def\texcast@tmpa{counts}\ifx\texcast@chsh@view\texcast@tmpa
+    \node[anchor=south west,text=tcMuted,font=\tcSmallFont] at (0,.6) {Live during the talk};
+  \else
+    \pgfmathsetmacro\texcast@chsh@y{\texcast@chsh@h-16}%
+    \draw[tcRule,line width=.4pt] (0,\texcast@chsh@y-6) -- (\texcast@chsh@w,\texcast@chsh@y-6);
+    \node[anchor=west,text=tcMuted,font=\tcSmallFont] at (0,\texcast@chsh@y-3) {Team};
+    \node[anchor=east,text=tcMuted,font=\tcSmallFont] at (\texcast@chsh@w,\texcast@chsh@y-3) {Success rate};
+    \node[anchor=center,text=tcMuted] at (\texcast@chsh@w/2,\texcast@chsh@y/2-3) {The results show here during the talk. Play at \textbf{\tcChshAddress}};
+  \fi
+  \end{tikzpicture}}
+\endinput

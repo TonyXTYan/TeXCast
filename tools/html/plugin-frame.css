@@ -1,0 +1,6 @@
+/* TeXCast plugin frame. LPPL 1.3c or later (see LICENSE). 1 mm of the slide is 6 px here (--mm); the
+   player scales the whole frame, so text keeps its size on the slide whatever the window. */
+:root{--mm:6px;font-size:calc(3.1*var(--mm));}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--canvas,#fff);color:var(--ink,#13232c);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.3;}
+*{box-sizing:border-box;}

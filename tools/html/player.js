@@ -110,6 +110,8 @@
     const anims=JSON.parse(slides[ns].dataset.anims||'[]');
     anims.forEach(a=>{if(a.script&&TeXCast.scripts[a.script])TeXCast.scripts[a.script](slides[ns],k+1,a);});
     slides[ns].querySelectorAll('.tc-link').forEach(a=>{a.hidden=!(' '+a.dataset.steps+' ').includes(' '+(k+1)+' ');});
+    // boxes that keep their colours in dark mode (\tcPut[dark=keep]), on their own steps
+    slides[ns].querySelectorAll('.tc-keep').forEach(b=>{b.hidden=k+1<+b.dataset.from||(b.dataset.until&&k+1>+b.dataset.until);});
     // the step's text, for screen readers and anything else that reads the page (steps2html.py)
     slides[ns].querySelectorAll('.tc-text>[data-step]').forEach(t=>{t.hidden=+t.dataset.step!==k+1;});
     // a page shown in a frame of its own (srcdoc, about:blank) has no address of its own to change

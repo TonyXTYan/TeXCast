@@ -1,0 +1,9 @@
+{
+  "name": "countdown",
+  "title": "Countdown",
+  "version": "1.0.0",
+  "api": 1,
+  "license": "LPPL-1.3c",
+  "scripts": ["countdown.js"],
+  "options": {"minutes": {"type": "number", "default": 5}}
+}
