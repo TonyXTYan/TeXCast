@@ -12,6 +12,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `texcast-slides.sty`: `tcslide`, deck parts, references, speaker notes, captions, links between decks
 - `texcast-media.sty`: image sequences (`\tcFrames`) and live embeds (`\tcEmbed`)
 - `texcast-tween.sty`: tweened values, moving content and components (`\tcComponent`)
+- `texcast-plugin.sty`: plugins (`\tcUsePlugin`, `\tcPlugin`) and `\tcPut[dark=keep]`
 - `texcast-style-default.tex`: default colours and fonts
 
 ## Tools (`tools/`)
@@ -26,6 +27,8 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `pages/gallery.py`: install the example gallery, render print views and format source downloads
 - `html/loop.js`: looping add-on for the HTML player (figures that play by themselves)
 - `html/guide.js`: guided mode for the HTML player (the deck plays itself, with a voiceover)
+- `html/plugins.py`, `html/plugins.js`, `html/plugins.css`, `html/plugin-frame.js`,
+  `html/plugin-frame.css`: plugins: putting them in the page, running them, and the inside of their frame
 - `web/edition.py`, `web/reader.css`, `web/kaobook.css`, `web/reader.js`: web editions of papers,
   theses and books (`texcast -W`) and their reader
 - `web/texcast.sty.ltxml`, `web/kaobook.cls.ltxml`: LaTeXML bindings for TeXCast and kaobook
@@ -33,10 +36,16 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
   `examples/` with their source files, and fetch kaobook for them
 - `pages/previews.sh`, `pages/previews_manifest.py`: the Pages site's branch previews, previews page and `previews.json`
 
+## Plugins (`plugins/`)
+
+- `chsh-game/`: the CHSH Game (`plugin.json`, `texcast-plugin-chsh-game.sty`, `socket.js`, `adapter.js`,
+  `simulated.js`, `view.js`, `style.css`, `README.md`)
+
 ## Tests
 
 - `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`, `tests/play.test.js`,
   `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/html.sh`, `tests/gallery_test.py`,
+  `tests/plugins.test.js`, `tests/plugins.sh`, `tests/plugins/live.mjs` (plugins),
   `tests/web.sh` (web editions), `tests/compat/` (class tests)
 
 ## Examples and documentation

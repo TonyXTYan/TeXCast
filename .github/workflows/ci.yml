@@ -24,11 +24,14 @@ jobs:
           node tests/tween.test.js
           node tests/motion.test.js
           node tests/player.test.js
+          node tests/plugins.test.js
           python3 -I tests/gallery_test.py --site
       - name: Example builds
         run: sh tests/examples.sh
       - name: HTML tests
         run: sh tests/html.sh
+      - name: Plugin builds
+        run: sh tests/plugins.sh
       - name: Web edition tests
         run: sh tests/web.sh
       - name: Upload failed test logs

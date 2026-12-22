@@ -125,6 +125,7 @@
 %   at={<step>}{x=.., y=.., rotate=.., scale=.., opacity=..}   move it (texcast-tween.sty)
 %   morph=<name>       one version of a morphing object: versions with the same name, shown
 %                      on neighbouring steps, glide into each other in HTML (texcast-tween.sty)
+%   dark=keep          keep its colours in the HTML player's dark mode (texcast-plugin.sty)
 %   node=<tikz options> anything else for the node
 % Content placed in a region (no below= and friends) is measured, and a "TeXCast fit:"
 % line is logged when it is wider or taller than the region or grid cell.
@@ -158,7 +159,7 @@
   \def\texcast@p@width{}\def\texcast@p@id{}\def\texcast@p@gap{2}\def\texcast@p@gutter{4}%
   \def\texcast@p@span{1}\def\texcast@p@node{}\def\texcast@p@col{}\def\texcast@p@rel{}%
   \def\texcast@p@anim{}\def\texcast@p@animkeys{}\def\texcast@p@from{}\def\texcast@p@until{}\def\texcast@p@keys{}%
-  \def\texcast@p@morph{}\def\texcast@p@morphtime{}}
+  \def\texcast@p@morph{}\def\texcast@p@morphtime{}\def\texcast@p@dark{}}
 \NewDocumentCommand\tcPut{O{} +m}{\begingroup\texcast@putdefaults\pgfkeys{/texcast/put/.cd,#1}%
   \texcast@anchorparts{\texcast@p@align}%
   % the target box: the region, or a grid cell in it
@@ -194,6 +195,7 @@
   \def\texcast@tmpa{east}\ifx\texcast@h\texcast@tmpa\def\texcast@talign{flush right}\fi
   \ifx\texcast@p@width\@empty\def\texcast@wopt{}\else
     \edef\texcast@wopt{text width=\texcast@p@width mm,align=\texcast@talign}\fi
+  \texcast@keepdark
   \ifx\texcast@p@id\@empty\def\texcast@name{}\else\edef\texcast@name{(\texcast@p@id)}\fi
   \ifx\texcast@p@anim\@empty\def\texcast@body{#2}\else
     \edef\texcast@tmpa{\noexpand\tcAnim[id=\texcast@p@id\texcast@p@animkeys]}%
@@ -211,7 +213,7 @@
   \ifx\texcast@p@morph\@empty
   \ifx\texcast@p@keys\@empty
     \edef\texcast@tmpb{\noexpand\node[\unexpanded\expandafter{\texcast@nodeopts}] \texcast@name at ($(\texcast@at)+(\texcast@shift)$)}%
-    \texcast@tmpb{\texcast@body};%
+    \texcast@tmpb{\texcast@body};\texcast@keepdone
   \else\texcast@moveput{#2}\fi
   \else\texcast@morphput{#2}\fi
   \else\texcast@playput{#2}\fi

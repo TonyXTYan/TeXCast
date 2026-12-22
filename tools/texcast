@@ -47,7 +47,10 @@ shift $((OPTIND - 1))
 src=$1; dir=$(dirname -- "$src"); base=$(basename -- "$src" .tex); name=$base
 [ -n "$out" ] || out="$dir/build"
 mkdir -p "$out"; out=$(CDPATH= cd -- "$out" && pwd)
-TEXINPUTS="$here/../tex//:${TEXINPUTS:-}"; export TEXINPUTS
+# the package, then the plugins' own packages: those beside the document, in TEXCAST_PLUGINS, and TeXCast's
+plug="$(CDPATH= cd -- "$dir" && pwd)/plugins"; [ -d "$plug" ] && plug="$plug//:" || plug=
+[ -z "${TEXCAST_PLUGINS:-}" ] || plug="$plug$(printf '%s' "$TEXCAST_PLUGINS" | sed 's|:|//:|g')//:"
+TEXINPUTS="$here/../tex//:$plug$here/../plugins//:${TEXINPUTS:-}"; export TEXINPUTS
 max_print_line=10000; export max_print_line   # keep each "TeXCast fit:" line whole in the log
 # beamer or not: the \documentclass line may run over several lines (options on their own lines)
 if sed -n '/^[^%]*\\documentclass/,/}/p' "$src" | tr -d '\n ' | grep -q '\\documentclass\(\[[^]]*\]\)\{0,1\}{beamer}'

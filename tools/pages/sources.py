@@ -48,6 +48,11 @@ if manifest.exists():
             p = (home / u.split('#')[0].split('?')[0]).resolve()
             if p.is_file() and home in p.parents and p not in scripts:
                 scripts.append(p)
+        # the files of a plugin that comes with the deck, in the plugins folder beside it
+        if 'plugin' in rec and 'colors' in rec:
+            for p in sorted((home / 'plugins' / rec['plugin']).glob('*')):
+                if p.is_file() and p not in files and p not in scripts:
+                    scripts.append(p.resolve())
         if rec.get('script'):
             p = (home / rec['script']).resolve()
             if p.is_file() and p not in scripts:
