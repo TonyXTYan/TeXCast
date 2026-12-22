@@ -35,3 +35,4 @@ td:nth-child(2),td:nth-child(3) { font-variant-numeric:tabular-nums; white-space
   .running .side { position:sticky; top:0; z-index:2; background:var(--bg); padding-bottom:.3rem } .running #stage { max-height:38vh; margin:auto }
 }
 .more { margin:2rem 0 0; color:var(--soft) } section + section { margin-top:1.6rem } .what { color:var(--soft); font-size:.95rem; margin:0 } .sum { margin:.4rem 0 0 } tr[data-word=smooth] td:last-child { color:var(--good) } tr[data-word=slow] td:last-child { color:var(--bad) }
+#pick { display:flex; flex-wrap:wrap; gap:.4rem; margin:.5rem 0 0 } #pick button { font-size:.95rem } #pick button[aria-pressed=true] { background:var(--faint); border-color:currentColor }

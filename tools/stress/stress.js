@@ -9,17 +9,17 @@
    sets how long each amount runs. A slow result is never an error. */
 (() => {
   'use strict';
-  const $ = s => document.querySelector(s), runB = $('#run'), holdB = $('#hold'), copyB = $('#copy'), now = $('#now'), held = $('#held'), stage = $('#stage');
+  const $ = s => document.querySelector(s), runB = $('#run'), holdB = $('#hold'), copyB = $('#copy'), pick = $('#pick'), now = $('#now'), held = $('#held'), stage = $('#stage');
   const SECONDS = Math.max(.1, +new URLSearchParams(location.search).get('seconds') || 1.1), FROM = -60, TO = 60, SPEED = 40;   // the figures' time, in M, and M a second
   const wide = h => 2 * Math.round(h * 8 / 9), size = h => `${wide(h)} \u00d7 ${h}`, count = n => n.toLocaleString('en');
   const LINES = [90, 128, 180, 256, 360, 512, 720, 1080, 1440, 2160, 2880, 4320], rays = {key: 'lines', say: size, rate: h => wide(h) * h, of: 'light rays'};
   // id: the slide, and the figure on it; figure: the component, for those whose picture is checked; steps: the loads are the slide's steps
   const SCENES = [
-    {id: 'merger', figure: 'merger', name: 'the merger', title: 'Two black holes merging, drawn by the graphics card', about: 'A heavy figure in WebGL, one light ray for each pixel', loads: LINES, ...rays},
-    {id: 'hole', figure: 'hole', name: 'the spinning black hole', title: 'A spinning black hole and its rings, drawn by the graphics card', about: 'A lighter one: a single hole, and a glowing disc around it', loads: LINES, ...rays},
-    {id: 'processor', name: 'the hole without the graphics card', title: 'The same hole, drawn by the processor', about: 'The same sums in plain JavaScript, on a canvas', loads: [18, 26, 36, 52, 72, 104, 144, 208, 288, 416, 576, 1080], ...rays},
-    {id: 'confetti', name: 'confetti', title: 'Confetti, moved by TeXCast alone', about: 'No figure of its own: pieces drawn in LaTeX, each falling by one of TeXCast\'s animations', steps: true, loads: [25, 50, 100, 200, 400, 800, 1600, 3200, 6400, 12800], say: n => count(n) + ' pieces'},
-    {id: 'dots', key: 'dots', name: 'the wave', title: 'A gravitational wave, in dots', about: 'A figure that redraws its shapes for every frame, as most figures do', loads: [250, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000], say: n => count(n) + ' dots', rate: n => n, of: 'dots'}
+    {id: 'merger', tab: 'Merger', figure: 'merger', name: 'the merger', title: 'Two black holes merging, drawn by the graphics card', about: 'A heavy figure in WebGL, one light ray for each pixel', loads: LINES, ...rays},
+    {id: 'hole', tab: 'Black hole', figure: 'hole', name: 'the spinning black hole', title: 'A spinning black hole and its rings, drawn by the graphics card', about: 'A lighter one: a single hole, and a glowing disc around it', loads: LINES, ...rays},
+    {id: 'processor', tab: 'Black hole, processor', name: 'the hole without the graphics card', title: 'The same hole, drawn by the processor', about: 'The same sums in plain JavaScript, on a canvas', loads: [18, 26, 36, 52, 72, 104, 144, 208, 288, 416, 576, 1080], ...rays},
+    {id: 'confetti', tab: 'Confetti', name: 'confetti', title: 'Confetti, moved by TeXCast alone', about: 'No figure of its own: pieces drawn in LaTeX, each falling by one of TeXCast\'s animations', steps: true, loads: [25, 50, 100, 200, 400, 800, 1600, 3200, 6400, 12800], say: n => count(n) + ' pieces'},
+    {id: 'dots', tab: 'Wave', key: 'dots', name: 'the wave', title: 'A gravitational wave, in dots', about: 'A figure that redraws its shapes for every frame, as most figures do', loads: [250, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000], say: n => count(n) + ' dots', rate: n => n, of: 'dots'}
   ];
   const API = window.TeXCastStress = {state: 'loading', scenes: [], display: 0, screen: 0, held: null, browser: navigator.userAgent, text};
   let W, D, stop = false, time = FROM;
@@ -80,7 +80,7 @@
     sum(s, out); }
   const big = n => n >= 1e9 ? round(n / 1e9) + ' billion' : n >= 1e6 ? round(n / 1e6) + ' million' : count(n >= 1e4 ? Math.round(n / 1e3) * 1e3 : n);
 
-  function busy(on, label) { document.body.classList.toggle('running', on); API.state = on ? 'running' : 'done'; stop = false; runB.disabled = false; runB.textContent = on ? 'Stop' : label || 'Test again'; runB.classList.toggle('again', true); copyB.hidden = on || !API.scenes.length; holdB.hidden = on || !best(); }
+  function busy(on, label) { document.body.classList.toggle('running', on); API.state = on ? 'running' : 'done'; stop = false; looking = 0; pickable(!on); runB.disabled = false; runB.textContent = on ? 'Stop' : label || 'Test again'; runB.classList.toggle('again', true); copyB.hidden = on || !API.scenes.length; holdB.hidden = on || !best(); }
   const best = () => API.scenes.find(s => s.id !== 'dots' && !s.wrong && s.usable);
   async function run() {
     if (API.state === 'running') { stop = true; runB.disabled = true; return; }
@@ -92,7 +92,20 @@
       for (const s of SCENES) { if (stop) break; await climb(s); }
       if (stop) ended = 'You stopped the test';
     } catch (e) { ended = e.message === 'hidden' ? 'The page was hidden, so the test stopped' : 'The test stopped: ' + e.message; API.problem = e.message; }
-    await rest(); now.textContent = '\u00a0'; busy(false); finish(ended); }
+    await rest(); busy(false); shown(); finish(ended); }
+  // ---------------------------------------------------------------- choosing what the preview shows, while no test runs
+  let looking = 0;   // which choice is playing; 0 when none is
+  const tabs = SCENES.map(s => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.tab; b.disabled = true; b.onclick = () => look(s); pick.append(b); return b; });
+  const pickable = on => tabs.forEach(b => { b.disabled = !on; });
+  function shown() { // the slide that is up, however it came there: a button, a test, or a click on the slide itself
+    const s = SCENES.find(x => x.id === D.slides[D.pos.slide].id); tabs.forEach((b, i) => b.setAttribute('aria-pressed', SCENES[i] === s)); if (API.state !== 'running') now.textContent = s.title + (s.steps ? `: ${s.say(s.loads[D.pos.step - 1])}` : ''); }
+  async function look(s) { // play one figure at the most that was smooth here, or as its slide has it; the slide's own slider still works
+    const me = looking = Math.random(), got = API.scenes.find(x => x.id === s.id), load = got && !got.wrong && (got.smooth || got.usable), i = D.find(s.id);
+    D.show(i, s.steps ? s.loads.indexOf(load || 400) + 1 : 1, true); if (s.steps) return;
+    const set = v => { const u = D.user(i); u[s.id] = {...u[s.id], ...v}; D.setUser(i, u); }; set({time: round(time, 3), ...(load ? {[s.key]: s.figure ? Math.min(1080, load) : load} : {})});
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (let last = performance.now();;) { await frame(); if (looking !== me || D.pos.slide !== i) return; const t = performance.now(); time += SPEED / 4 * Math.min(.1, (t - last) / 1000); last = t; if (time > TO) time = FROM; set({time: round(time, 3)}); } }
+
   async function rest() { // the hole with its rings, as a picture to end on
     const got = API.scenes.find(s => s.id === 'hole' && s.levels.length && !s.wrong), s = SCENES[got ? 1 : 2]; time = -5; try { await open(s); draw(s, got ? Math.min(1080, Math.max(270, got.smooth)) : 144); } catch (e) {} }
   function finish(ended) {
@@ -109,9 +122,9 @@
     const s = best(), sc = SCENES.find(x => x.id === s.id), load = s.smooth || s.usable, out = API.held = {id: s.id, load, parts: []}; busy(true); held.hidden = false; const n = 12, each = SECONDS < 1 ? SECONDS : 5;
     try { await open(sc); for (let i = 0; i < n && !stop; i++) { now.textContent = `${sc.title}: ${sc.say(load)}, ${Math.round(i * each)} of ${Math.round(n * each)} seconds`; const r = await pace(sc, load, each); if (r) out.parts.push(r); } } catch (e) { out.problem = e.message; }
     await rest();
-    const a = out.parts[0], z = out.parts[out.parts.length - 1], secs = Math.round(out.parts.length * each); now.textContent = '\u00a0';
+    const a = out.parts[0], z = out.parts[out.parts.length - 1], secs = Math.round(out.parts.length * each);
     if (a) { out.slower = round(z.ms / Math.max(.05, a.ms) - 1, 2); held.textContent = `Held at ${sc.say(load)} for ${secs} seconds: one frame took ${round(a.ms)} ms at the start and ${round(z.ms)} ms at the end, ${Math.round(a.fps)} and ${Math.round(z.fps)} frames a second. ` + (out.slower > .15 ? 'It slows down as it works, as a computer does when it heats up.' : 'It did not slow down.'); }
-    busy(false); }
+    busy(false); shown(); }
 
   function text() {
     const out = [`TeXCast stress test, ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`, $('#verdict').textContent + '.', API.browser, ...(API.scenes[0] && API.scenes[0].card ? ['Graphics: ' + API.scenes[0].card] : []), `The screen draws ${API.display} frames a second; a slide that fills it is ${size(API.screen)}`];
@@ -124,5 +137,5 @@
   const f = document.createElement('iframe'); f.title = 'What the test plays'; f.src = 'deck.html?motion=on&dark=off&controls=none'; stage.append(f);
   (async () => { for (let i = 0; i < 600; i++) { W = f.contentWindow; if (W && W.TeXCast && W.TeXCast.present && W.document.readyState === 'complete') break; await sleep(50); }
     D = W && W.TeXCast && W.TeXCast.deck; if (!D) { API.state = 'done'; API.problem = 'the deck did not start'; title(location.protocol === 'file:' ? 'Open this page from the web' : 'TeXCast does not start in this browser', 'bad'); runB.textContent = 'Reload the page'; runB.disabled = false; runB.onclick = () => location.reload(); return; }
-    API.state = 'ready'; runB.disabled = false; runB.textContent = 'Start the test'; })();
+    API.state = 'ready'; W.addEventListener('texcast:show', shown); shown(); pickable(true); runB.disabled = false; runB.textContent = 'Start the test'; })();
 })();

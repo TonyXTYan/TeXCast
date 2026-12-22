@@ -36,6 +36,8 @@ higher resolution, and more and more confetti falls, until each no longer moves 
 | Confetti, moved by TeXCast alone | TeXCast's own animations: up to 12800 pieces drawn in LaTeX, each falling by a [`\Play`](ANIMATIONS.md) |
 | A gravitational wave, in dots | a figure that redraws its shapes with `svg()` for every frame, as most figures do |
 
+The buttons under the slide choose which of them it shows, before a run and after it. After a run, each plays at the most that was smooth.
+
 "Smooth" is at least nine in ten of the frames that the screen shows, up to 60 a second. "Usable" is 27 a second or more, about a film's. The page also says
 which resolution fills this screen, so you can tell whether a heavy figure can. **Hold it for a minute** keeps the
 heaviest smooth size running, because a laptop that heats up slows down, and a talk is longer than a minute.

@@ -22,12 +22,18 @@ for (const n of engines) {
   const b = await PW[n].launch(MAC && n === 'chromium' ? {channel: 'chromium', args: ['--use-angle=metal', '--ignore-gpu-blocklist']} : {});
   try {
     const p = await b.newPage({viewport: {width: 1280, height: 800}}), wrong = [], state = s => p.waitForFunction(s => TeXCastStress.state === s, s, {timeout: 200000}); p.on('pageerror', e => wrong.push(String(e)));
-    await p.goto(URL0 + '?seconds=0.3'); await state('ready'); await p.getByRole('button', {name: 'Start the test'}).click(); await state('done');
+    await p.goto(URL0 + '?seconds=0.3'); await state('ready');
+    const seen = []; for (const what of ['Confetti', 'Wave', 'Merger', 'Black hole']) { await p.getByRole('button', {name: what, exact: true}).click();
+      const at = () => p.evaluate(() => { const D = document.querySelector('iframe').contentWindow.TeXCast.deck, s = D.slides[D.pos.slide]; return [s.id, document.querySelector('#pick [aria-pressed=true]').textContent, (D.user(D.pos.slide)[s.id] || {}).time]; });
+      await p.waitForTimeout(300); const a = await at(); await p.waitForTimeout(500); const b = await at(); seen.push([...a, a[0] === 'confetti' || b[2] !== a[2]]); }
+    say(`${n}: the buttons change what the preview shows, and it moves`, JSON.stringify(seen.map(x => [x[0], x[1], x[3]])) === JSON.stringify([['confetti', 'Confetti', true], ['dots', 'Wave', true], ['merger', 'Merger', true], ['hole', 'Black hole', true]]), seen);
+    await p.getByRole('button', {name: 'Start the test'}).click(); await state('done');
     const o = await p.evaluate(() => ({scenes: TeXCastStress.scenes, problem: TeXCastStress.problem, text: TeXCastStress.text() + '\nagree ' + TeXCastStress.scenes.map(s => s.agree)})); console.log(`\n== ${n} ${b.version()}\n${o.text}\n`);
     await p.screenshot({path: path.join(SHOTS, `${n}-stress.png`), fullPage: true}); const G = o.scenes.slice(0, 2), rest = o.scenes.slice(2);
     say(`${n}: all five parts ran`, o.scenes.length === 5 && !o.problem && rest.every(s => s.levels.length > 0 && !s.problem), [o.problem, o.scenes.map(s => [s.id, s.levels.length, s.problem])]);
     for (const g of G) if (g.problem && NO_CARD.includes(n)) say(`${n}: without WebGL the page says so (${g.id})`, /WebGL/.test(o.text), g.problem);
     else say(`${n}: the graphics card draws the picture that the sums in JavaScript give (${g.id})`, g.levels.length > 0 && g.agree > .95, [g.agree, g.problem]);
+    say(`${n}: after it the preview can be changed again`, await p.getByRole('button', {name: 'Confetti'}).isEnabled() && await p.locator('#pick [aria-pressed=true]').count() === 1);
     const hold = p.getByRole('button', {name: 'Hold it'});
     if (await hold.isVisible()) { await hold.click(); await state('running'); await state('done'); const h = await p.evaluate(() => [TeXCastStress.held.parts.length, document.querySelector('#held').textContent]); say(`${n}: the long run tells how it went`, h[0] === 12 && /^Held at /.test(h[1]), h); console.log('     ' + h[1]); }
     await p.getByRole('button', {name: 'Test again'}).click(); await p.getByRole('button', {name: 'Stop'}).click(); await state('done'); say(`${n}: it can be stopped`, /You stopped/.test(await p.locator('h1').textContent()));
