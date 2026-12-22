@@ -47,7 +47,7 @@ Everything that depends on the game's messages is in `adapter.js`: `dashboard_jo
 `set_teams_streaming`, `request_teams_update`, `keep_alive`, `start_game` and `pause_game` go out;
 `dashboard_update`, `team_status_changed_for_dashboard`, `new_answer_for_dashboard`,
 `game_started`, `game_state_changed`, `game_state_update`, `game_mode_changed`,
-`game_state_sync` and `game_reset_complete` come in. Tested with the game at commit `c544ae0`;
+`game_state_sync` and `game_reset_complete` come in. Tested with the game at commits `c544ae0` and `2e1d6f9`;
 `.github/workflows/plugins.yml` runs it against that commit and against the game's latest `master`.
 
 Some of the game's habits show here:
