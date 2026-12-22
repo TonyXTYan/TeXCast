@@ -30,11 +30,11 @@ function wireDevices(frame){
 }
 function viewer(d,mode){
  const deck=d.kind!=='Documents';
- const tabs={html:'HTML',pdf:'PDF',compare:'Compare',...(d.kind==='Slides'?{handout:'Handout'}:{}),source:'Source'};
+ const tabs={html:'HTML',...(d.latexml?{latexml:'HTML by LaTeXML'}:{}),pdf:'PDF',compare:'Compare',...(d.kind==='Slides'?{handout:'Handout'}:{}),source:'Source'};
  if(!Object.hasOwn(tabs,mode)) mode='html';
- const live=mode==='html'||mode==='compare';
- const url=d.path+(mode==='handout'?'-handout.pdf':mode==='pdf'?'.pdf':'.html');
- const fig=data.find(x=>x.id===d.id+'-figures')||(d.id==='thesis'?data.find(x=>x.id==='journal-figures'):null);
+ const live=mode==='html'||mode==='compare'||mode==='latexml';
+ const url=d.path+(mode==='handout'?'-handout.pdf':mode==='pdf'?'.pdf':mode==='latexml'?'-latexml.html':'.html');
+ const fig=data.find(x=>x.id===d.id+'-figures')||(/^thesis\b/.test(d.id)?data.find(x=>x.id==='journal-figures'):null);
  const tabsHtml=Object.entries(tabs).map(([k,v])=>k===mode?'<b>'+v+'</b>':'<a href="#example/'+d.id+'/'+k+'">'+v+'</a>').join(' ');
  app.innerHTML='<div class="work"><div class="tools">'+home+' / <b>'+d.title+'</b> <span class="tabs">'+tabsHtml+
    (fig?' <a href="#example/'+fig.id+'">Figures</a>':'')+'</span>'+

@@ -10,7 +10,8 @@
     "slides": 0,
     "steps": 2,
     "plots": 2,
-    "math": 12
+    "math": 12,
+    "latexml": true
   },
   {
     "id": "relativity",
@@ -36,7 +37,8 @@
     "slides": 0,
     "steps": 1,
     "plots": 1,
-    "math": 11
+    "math": 11,
+    "latexml": true
   },
   {
     "id": "thesis",
@@ -49,7 +51,8 @@
     "slides": 0,
     "steps": 1,
     "plots": 1,
-    "math": 10
+    "math": 10,
+    "latexml": true
   },
   {
     "id": "manual",
@@ -75,7 +78,47 @@
     "slides": 0,
     "steps": 1,
     "plots": 1,
-    "math": 1
+    "math": 1,
+    "latexml": true
+  },
+  {
+    "id": "thesis-koma",
+    "title": "KOMA-Script thesis",
+    "kind": "Documents",
+    "info": "scrbook",
+    "hint": "The two chapters of Thesis chapters in KOMA-Script. Compare the page with its print.",
+    "path": "examples/thesis-koma",
+    "pages": 3,
+    "slides": 0,
+    "steps": 1,
+    "plots": 1,
+    "math": 10
+  },
+  {
+    "id": "thesis-memoir",
+    "title": "Memoir thesis",
+    "kind": "Documents",
+    "info": "memoir",
+    "hint": "The two chapters of Thesis chapters in memoir, with its veelo chapter style in print.",
+    "path": "examples/thesis-memoir",
+    "pages": 4,
+    "slides": 0,
+    "steps": 1,
+    "plots": 1,
+    "math": 10
+  },
+  {
+    "id": "thesis-classicthesis",
+    "title": "classicthesis",
+    "kind": "Documents",
+    "info": "scrreprt and classicthesis",
+    "hint": "The two chapters of Thesis chapters in classicthesis, which keeps its small capitals on the page.",
+    "path": "examples/thesis-classicthesis",
+    "pages": 3,
+    "slides": 0,
+    "steps": 1,
+    "plots": 1,
+    "math": 10
   },
   {
     "id": "deck",

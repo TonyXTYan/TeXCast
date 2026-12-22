@@ -24,12 +24,12 @@ minor and patch releases never break existing documents.
 
 ## v0.4: HTML
 
-- HTML through latexml-oxide, with a binding that reads the same shared configuration.
+- Built (decision 64): HTML through latexml-oxide, for papers, theses and books.
 - Tests that build every sample both ways (PDF and HTML).
 - Alt text for figures and slides (slides: each step's text, read from the PDF, is in the page).
 - Built (decision 47): web editions of papers, theses and books (`tools/texcast -W`), with the
-  styles and reader preferences below; kaobook's margin layout. Next: more classes (memoir,
-  KOMA-Script, classicthesis) and the kaobook manual and textbook readers built here too.
+  styles and reader preferences below; kaobook's margin layout; memoir, KOMA-Script and
+  classicthesis too. Next: the kaobook manual and textbook readers built here too.
 - Planned, now built as web editions: HTML styles and reader preferences for papers and theses.
   - A kaobook-style layout: a content column with a margin column beside it.
   - Reader preferences in the page: dark mode, which side the margin goes on, and figures

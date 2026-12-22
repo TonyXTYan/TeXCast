@@ -19,6 +19,7 @@ for (const a of samples) {
   };
   a.nextElementSibling.append(' · ',save);
 }
+for (const a of library.querySelectorAll('[data-converter]')) a.href = '#example/' + a.dataset.converter + '/latexml';
 function filter() {
   const only = location.hash === '#saved', q = find.value.trim().toLowerCase();
   let count = 0;
