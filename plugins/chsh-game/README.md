@@ -5,8 +5,10 @@ on their phones, and watches the results in the talk. [`examples/plugins`](../..
 is a whole deck. How plugins work: [`docs/PLUGINS.md`](../../docs/PLUGINS.md).
 
 ```latex
+\documentclass[aspectratio=169]{beamer}
+\usepackage{texcast}
 \tcUsePlugin[server=https://your-game.example]{chsh-game}
-...
+\begin{document}
 \begin{tcslide}{Play it yourselves}
   \tcChshJoin[in=figure,align=center]                     % QR code and address
   \tcChshGame[view=counts,in=column,align=south west]     % teams, players, answers
@@ -14,6 +16,7 @@ is a whole deck. How plugins work: [`docs/PLUGINS.md`](../../docs/PLUGINS.md).
 \begin{tcslide}[layout=full]{How well can you do?}
   \tcChshGame[in=body,align=north west]                   % the dashboard
 \end{tcslide}
+\end{document}
 ```
 
 | Option | |

@@ -13,10 +13,15 @@ presenter.
 ## Using one
 
 ```latex
+\documentclass[aspectratio=169]{beamer}
 \usepackage{texcast}
 \tcUsePlugin[server=https://game.example.org]{chsh-game}   % in the preamble
-...
-\tcPlugin[in=body,align=center,view=dashboard]{chsh-game}{a still}
+\begin{document}
+\begin{tcslide}[layout=full]{The results so far}
+  \tcPlugin[in=body,align=center,view=dashboard]{chsh-game}{%
+    \tikz\draw[tcRule] (0,0) rectangle (140mm,56mm);}       % a still, for PDFs
+\end{tcslide}
+\end{document}
 ```
 
 `\tcUsePlugin[options]{name}` loads a plugin and sets its options for the deck. A plugin may

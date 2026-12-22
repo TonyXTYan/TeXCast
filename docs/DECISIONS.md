@@ -814,3 +814,19 @@ and ends at the step before. Morphs and tweened values already glide back, so an
 that jumped would look like a fault; but a speaker who goes back wants to point at something, and should
 not wait for a four-second path to be walked again. A press while something plays finishes it at once and plays the next. Coming
 to a slide from the one after it, jumping, and reduced motion show the end of the step at once.
+
+## 63. The documentation is the guides, built into pages
+
+The guides in `docs/` read well on GitHub and stay the only source. `tools/pages/docs.py` turns them into pages at
+`/doc/` each time the site is built, checks every link, and adds only what GitHub cannot do: search, a theme, copy buttons, and
+examples that run. A documentation framework (Sphinx, MkDocs) would bring its own configuration, theme and updates to follow,
+for a dozen pages. pandoc is the one new tool, at build time only: it is stable, packaged by every system, and
+known to people who write LaTeX. Search is a list of the sections that a small script reads in the browser, so no service is involved.
+
+An example that no longer works is worse than none. So the LaTeX in the guides is compiled at every build, and a broken one stops it.
+What the page shows under an example is that build. The list of commands is written by hand, because the comments in the code
+are for people who change it, but a test reads the code and fails when a command, an option or a short name is missing from the list or
+gone from the code.
+
+The reader's choice of theme is kept under the same name as in the HTML player (decision 48), so the
+decks in the pages follow it.

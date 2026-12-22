@@ -4,10 +4,11 @@
 those of [Manim Community](https://www.manim.community/) 0.22, so what you know from there
 carries over; the drawing is LaTeX's, and the whole slide stays in its `.tex` file.
 
+<!-- live -->
 ```latex
 \begin{tcslide}[steps=auto,layout=full]{Completing the square}
-  \Put[id=a,in=body,align=center]{$x^2+6x+9=16$}
-  \Put[id=b,in=body,align=center]{$(x+3)^2=16$}
+  \Put[id=a,in=body,align=center]{\Large $x^2+6x+9=16$}
+  \Put[id=b,in=body,align=center]{\Large $(x+3)^2=16$}
   \Play[step=1]{Write}{a}
   \Play[to=b]{TransformMatchingTex}{a}
   \Play{Circumscribe}{b}
@@ -54,9 +55,10 @@ takes them away on their steps.
 
 Give versions of a formula one `morph=` name, and `morph by=symbols`:
 
+<!-- live -->
 ```latex
-\Put[morph=eq,morph by=symbols,until=1]{$x^2+6x=7$}
-\Put[morph=eq,morph by=symbols,from=2]{$x^2+6x+9=7+9$}
+\Put[in=body,align=center,morph=eq,morph by=symbols,until=1]{\Large $x^2+6x=7$}
+\Put[in=body,align=center,morph=eq,morph by=symbols,from=2]{\Large $x^2+6x+9=7+9$}
 ```
 
 Each symbol glides to the same symbol of the next version, and what has no partner fades.
