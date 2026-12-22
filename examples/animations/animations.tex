@@ -74,12 +74,13 @@
   \Put[in=stage,col=3/4,align=south]{\lab{Write}}
   \Put[in=stage,col=4/4,align=south]{\lab{SpiralIn}}
   \Caption{\cmd{Play}\{Create\}\{ring\} and three more like it, a click each}
-  \Caption[step=6]{\cmd{Play}[lag=0.3]\{Uncreate\}\{ring,star,words,dots\}}
+  \Caption[step=6]{\cmd{Play}\{Uncreate\}\{ring\} \cmd{Play}[with]\{Unwrite\}\{words\}}
   \Play{Create}{ring}
   \Play{DrawBorderThenFill}{star}
   \Play{Write}{words}
   \Play[time=1.8]{SpiralIn}{dots}
-  \Play[lag=.3]{Uncreate}{ring,star,words,dots}
+  \Play{Uncreate}{ring}
+  \Play[with]{Unwrite}{words}
 \end{tcslide}
 
 % ---------------------------------------------------------------- 5
@@ -110,13 +111,13 @@
   \Put[in=stage,col=4/5,align=south]{\lab{GrowArrow}}
   \Put[in=stage,col=5/5,align=south]{\lab{SpinInFromNothing}}
   \Caption[step=2]{\cmd{Play}[shift=up]\{FadeIn\}\{f1\} \cmd{Play}[then,scale=2]\{FadeIn\}\{f2\} ..}
-  \Caption{\cmd{Play}[shift=down,lag=0.15]\{FadeOut\}\{f1,f2,g1,g2,g3\}}
+  \Caption{\cmd{Play}[shift=down,lag=0.3]\{FadeOut\}\{f1,f2\}}
   \Play[shift=up]{FadeIn}{f1}
   \Play[then,time=.7,scale=2]{FadeIn}{f2}
   \Play[then,time=.7,edge=down]{GrowFromEdge}{g1}
   \Play[then,time=.7]{GrowArrow}{g2}
   \Play[then,time=.7]{SpinInFromNothing}{g3}
-  \Play[shift=down,lag=.15]{FadeOut}{f1,f2,g1,g2,g3}
+  \Play[shift=down,lag=.3]{FadeOut}{f1,f2}
 \end{tcslide}
 
 % ---------------------------------------------------------------- 7
