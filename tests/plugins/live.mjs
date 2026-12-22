@@ -6,6 +6,7 @@
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import vm from 'node:vm';
 import {pathToFileURL} from 'node:url';
@@ -23,9 +24,11 @@ let game = null;
 async function startGame() {
   game = spawn(PYTHON, ['-m', 'gunicorn', 'wsgi:app', '--worker-class', 'eventlet', '--bind', `127.0.0.1:${PORT}`],
     {cwd: GAME, env: {...process.env, DATABASE_URL: `sqlite:///${path.resolve(SHOTS, 'game.db')}`}, stdio: ['ignore', 'ignore', fs.openSync(path.join(SHOTS, 'game.log'), 'a')]});
-  return until(async () => (await fetch(`http://${HOST}/api/server/id`)).ok, 20000);
+  return until(() => new Promise(ok => http.get({host: '127.0.0.1', port: PORT, path: '/api/server/id', agent: false}, r => { r.resume(); r.on('end', () => ok(r.statusCode === 200)); }).on('error', () => ok(false))), 20000);
 }
 const stopGame = () => new Promise(r => { game.on('exit', r); game.kill('SIGTERM'); setTimeout(() => game.kill('SIGKILL'), 4000).unref(); });
+// how many connections the game holds, counted on its side: the driver can miss a socket that a new frame opens at once
+const conns = () => fs.readFileSync('/proc/net/tcp', 'utf8').split('\n').filter(l => { const [, a, , st] = l.trim().split(/\s+/); return st === '01' && parseInt((a || '').split(':')[1], 16) === +PORT; }).length;
 // players: the plugin's own socket client, playing the game's own messages
 const ctx = vm.createContext({WebSocket, setTimeout, clearTimeout, JSON, Math});
 vm.runInContext(fs.readFileSync(new URL('../../plugins/chsh-game/socket.js', import.meta.url), 'utf8'), ctx);
@@ -56,7 +59,7 @@ check('the game runs here', await startGame());
 const v = await open(PUBLIC);
 for (let i = 0; i < 5; i++) { await go(v.page, i); await sleep(250); }
 await go(v.page, 0, 2); await sleep(500);
-check('visiting every slide connects to nothing', v.net.length === 0 && v.sockets.length === 0, [v.net, v.sockets.length]);
+check('visiting every slide connects to nothing', v.net.length === 0 && v.sockets.length === 0 && conns() === 0, [v.net, v.sockets.length, conns()]);
 check('the plugin does not run before it is started', !(await session(v.page)).on);
 await v.page.mouse.move(600, 300); await v.page.mouse.move(620, 320);
 const start = v.page.locator('.tc-plugstart');
@@ -64,7 +67,7 @@ check('the still has a Connect button that names the server', await start.count(
 await shot(v.page, 'join-before');
 await start.click();
 check('one press connects', !!(await until(async () => (await session(v.page)).state === 'live')), await session(v.page));
-check('it opened one socket, to the game', v.sockets.length === 1 && v.sockets[0].url().startsWith(`ws://${HOST}/`), v.sockets.map(w => w.url()));
+check('it opened one connection, to the game', !!(await until(() => conns() === 1, 3000)) && v.net.length === 0 && v.sockets.every(w => w.url().startsWith(`ws://${HOST}/`)), [conns(), v.net, v.sockets.map(w => w.url())]);
 check('pressing it did not step the deck', (await v.page.evaluate(() => TeXCast.deck.pos)).slide === 0);
 
 // 2. what a plugin can reach
@@ -94,28 +97,28 @@ const ps = [0, 1, 2, 3, 4].map(player); await until(() => ps.every(p => p.up));
 ps[0].s.send('create_team', {team_name: 'Alpha'}); ps[2].s.send('create_team', {team_name: '<b>Beta'}); await sleep(400);
 ps[2].s.send('create_team', {team_name: 'Beta'}); ps[4].s.send('create_team', {team_name: 'Solo'}); await sleep(400);
 ps[1].s.send('join_team', {team_name: 'Alpha'}); ps[3].s.send('join_team', {team_name: 'Beta'});
-const sf = frame(s.page);
+const sf = frame(s.page), held = 1 + 1 + 5;   // the visitor's copy, this one, and the players
 check('the slide counts teams and players', !!(await until(async () => (await text(sf, '.tile .v')).join() === '3,5,0' || (await text(sf, '.tile .v')).join() === '3,4,0')), await text(sf, '.tile .v'));
 await shot(s.page, 'join-live');
 await s.page.keyboard.press('PageDown'); await sleep(900);
-check('the next slide shows the same copy, not a new one', s.sockets.length === 1 && frame(s.page) === sf, s.sockets.length);
+check('the next slide shows the same copy, not a new one', conns() === held && frame(s.page) === sf, conns());
 check('the dashboard lists the teams', !!(await until(async () => (await text(sf, '.row .name')).sort().join() === 'Alpha,Beta,Solo')), await text(sf, '.row .name'));
 await plug.getByRole('button', {name: 'Start the game'}).click();
 check('Start in the presenter window starts the game', !!(await until(() => ps[0].started && ps[3].started)));
 await until(() => answers > 60, 15000);
 check('results arrive on the slide', !!(await until(async () => (await text(sf, '.row .value b')).some(t => /^\d+%$/.test(t)))), await text(sf, '.row .value'));
-await shot(s.page, 'dashboard-live');
+await sleep(700); await shot(s.page, 'dashboard-live');
 const mirror = () => pw.frames().find(x => x.url().includes('mirror') && !x.url().includes('static'));
 const mf = await until(() => mirror() && mirror().childFrames()[0]);
 check('the presenter window shows the live results', !!mf && !!(await until(async () => (await text(mf, '.row .name')).length === 3)));
-check('and opens no connection of its own', s.sockets.length === 1, s.sockets.length);
+check('and opens no connection of its own', conns() === held, conns());
 await shot(pw, 'presenter');
 await plug.getByRole('button', {name: 'Pause', exact: true}).click();
 check('Pause pauses the game', !!(await until(() => ps[0].paused === true)));
 await plug.getByRole('button', {name: 'Go on', exact: true}).click();
 check('Go on resumes it', !!(await until(() => ps[0].paused === false)));
 await go(s.page, 2); await sleep(1500);
-check('it keeps running on a slide without it', (await session(s.page)).state === 'live' && s.sockets.length === 1 && !s.sockets[0].isClosed());
+check('it keeps running on a slide without it', (await session(s.page)).state === 'live' && conns() === held, conns());
 check('hidden there', await s.page.evaluate(() => getComputedStyle(document.querySelector('.tc-plugin')).visibility === 'hidden'));
 await go(s.page, 3); await sleep(900);
 check('and is back, smaller, on the next', (await text(sf, '.row .name')).length === 3 && await s.page.evaluate(() => { const a = document.querySelector('.tc-plugin.on').getBoundingClientRect(), b = document.querySelector('.tc-pluglayer').getBoundingClientRect();
@@ -128,14 +131,14 @@ await sf.locator('main').click({position: {x: 5, y: 5}}); await s.page.keyboard.
 check('a clicker works after a click in the plugin', (await s.page.evaluate(() => TeXCast.deck.pos)).slide === 2, await s.page.evaluate(() => TeXCast.deck.pos));
 
 // 5. the game goes away and comes back
-await go(s.page, 1); ps.forEach(p => { p.over = true; p.s.end(); });
+await go(s.page, 1); await sleep(700); ps.forEach(p => { p.over = true; p.s.end(); });
 await stopGame();
 check('a lost game shows as lost', !!(await until(async () => (await session(s.page)).state === 'lost', 20000)), await session(s.page));
 check('the slide says so', (await text(sf, '.chip')).join().includes('Reconnecting'));
 await startGame();
 check('it reconnects by itself', !!(await until(async () => (await session(s.page)).state === 'live', 25000)), await session(s.page));
 await plug.getByRole('button', {name: 'Disconnect'}).click();
-check('Disconnect ends the connection', !!(await until(() => s.sockets.every(w => w.isClosed()))) && !(await session(s.page)).on);
+check('Disconnect ends the connection', !!(await until(() => conns() === 1)) && !(await session(s.page)).on, conns());   // the visitor's is left
 
 // 6. host controls are not in the copy for others
 await v.page.keyboard.press('c');

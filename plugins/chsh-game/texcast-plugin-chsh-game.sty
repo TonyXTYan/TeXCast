@@ -31,10 +31,15 @@
 \def\texcast@chsh@slash#1/\@nil#2\@nnil{\texcast@chsh@first#1//\@nnil{#1}}
 \def\texcast@chsh@first#1//#2\@nnil#3{\def\tcChshAddress{#1}}
 \expandafter\texcast@chsh@strip\tcChshJoinURL://\@nil
+\let\texcast@chsh@rule\rule
+\def\texcast@chsh@square#1#2{\ifdim\dimexpr#1\relax=\z@\texcast@chsh@rule{#1}{#2}\else\ifdim\dimexpr#2\relax=\z@\texcast@chsh@rule{#1}{#2}\else
+  \setbox\z@\hbox to\dimexpr#1\relax{\vrule width\dimexpr#1*53/50\relax height\dimexpr#2\relax depth\dimexpr#2*3/50\relax\hss}\dp\z@\z@\box\z@\fi\fi}
 %
 % \tcChshQR[<size in mm>]: the QR code of the join address, made here by LaTeX (nothing is fetched),
 % dark on white with the quiet border that phones need, which the size includes. It is also a link.
-\newcommand\tcChshQR[1][50]{\begingroup\fboxsep=0pt
+% Each dark square is drawn a little larger than its cell, to the right and down: squares that only touch
+% show fine light lines between them on a screen, and some readers then fail.
+\newcommand\tcChshQR[1][50]{\begingroup\fboxsep=0pt\let\rule\texcast@chsh@square
   \edef\texcast@tmpa{\noexpand\qrcode[height=30mm,padding,level=M]{\tcChshJoinURL}}%
   \resizebox{#1mm}{!}{\colorbox{white}{\color{black}\texcast@tmpa}}\endgroup}
 %
