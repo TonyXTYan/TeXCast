@@ -120,11 +120,11 @@
 %                      keeping the vertical or horizontal part of align; gap=<mm> (default 2)
 %   id=<name>          name it (a TikZ node), for below= and friends and for the manifest
 %   from=, until=, preset=, script=   animate it (texcast-anim.sty)
+%   hidden             keep it unseen until a \tcPlay shows it (texcast-play.sty); an object that
+%                      a \tcPlay names by its id is played symbol by symbol in HTML
 %   at={<step>}{x=.., y=.., rotate=.., scale=.., opacity=..}   move it (texcast-tween.sty)
 %   morph=<name>       one version of a morphing object: versions with the same name, shown
 %                      on neighbouring steps, glide into each other in HTML (texcast-tween.sty)
-%   hidden             keep it unseen until a \tcPlay shows it (texcast-play.sty); an object that
-%                      a \tcPlay names by its id is played symbol by symbol in HTML
 %   node=<tikz options> anything else for the node
 % Content placed in a region (no below= and friends) is measured, and a "TeXCast fit:"
 % line is logged when it is wider or taller than the region or grid cell.

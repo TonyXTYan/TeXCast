@@ -7,11 +7,11 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `texcast.sty`: main package, options, release dates
 - `texcast-core.sty`: modes, roles, manifest, fit checks
 - `texcast-layout.sty`: canvas, regions, `\tcPut`, `\tcColumn`
+- `texcast-play.sty`: played animations (`\tcPlay`), named symbols (`\tcSym`), numbers (`\tcDecimal`), symbol morphs
 - `texcast-anim.sty`: steps and animation presets
 - `texcast-slides.sty`: `tcslide`, deck parts, references, speaker notes, captions, links between decks
 - `texcast-media.sty`: image sequences (`\tcFrames`) and live embeds (`\tcEmbed`)
 - `texcast-tween.sty`: tweened values, moving content and components (`\tcComponent`)
-- `texcast-play.sty`: played animations (`\tcPlay`), named symbols (`\tcSym`), numbers (`\tcDecimal`), symbol morphs
 - `texcast-style-default.tex`: default colours and fonts
 
 ## Tools (`tools/`)
@@ -35,8 +35,8 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 
 ## Tests
 
-- `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`,
-  `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/play.test.js`, `tests/html.sh`, `tests/gallery_test.py`,
+- `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`, `tests/play.test.js`,
+  `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/html.sh`, `tests/gallery_test.py`,
   `tests/web.sh` (web editions), `tests/compat/` (class tests)
 
 ## Examples and documentation

@@ -20,10 +20,10 @@ jobs:
       - name: Unit tests
         run: |
           l3build check
+          node tests/play.test.js
           node tests/tween.test.js
           node tests/motion.test.js
           node tests/player.test.js
-          node tests/play.test.js
           python3 -I tests/gallery_test.py --site
       - name: Example builds
         run: sh tests/examples.sh

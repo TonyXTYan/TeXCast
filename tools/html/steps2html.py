@@ -46,6 +46,42 @@ import argparse, base64, html, json, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def read_plays(path, parts):
+    """The played animations of each slide (\\tcPlay), as the JSON play.js reads, and the parts of
+    each slide's symbol morphs: ({slide: scene}, {slide: {version: layer}})."""
+    layers = {}
+    if parts:
+        with open(parts, encoding='utf-8') as f:
+            layers = json.load(f)['layers']
+    scenes, glides, steps = {}, {}, {}
+    with open(path, encoding='utf-8') as f:
+        recs = [json.loads(line) for line in f if line.strip()]
+    for r in recs:
+        if 'slide' in r and 'number' in r and 'layout' in r:
+            steps[r['slide']] = r['steps']
+        elif 'morph' in r and r.get('by') == 'symbols':
+            layer = layers.get(f"{r['slide']}/{r['version']}")
+            if layer:
+                glides.setdefault(r['slide'], {})[r['version']] = dict(layer, box=[r['x'], r['y'], r['w'], r['h']], canvas=r['canvas'])
+        elif 'obj' in r or 'play' in r:
+            s = scenes.setdefault(r['slide'], {'steps': steps.get(r['slide'], 1), 'objects': [], 'plays': []})
+            if 'obj' in r:
+                layer = layers.get(f"{r['slide']}/{r['obj']}")
+                if not layer:
+                    sys.exit(f"steps2html: no parts for the object {r['obj']} on slide {r['slide']} (--parts, from svgparts.py)")
+                s.update(canvas=r['canvas'], w=layer['w'], h=layer['h'], accent=r.get('accent'))
+                s['objects'].append({'id': r['obj'], 'hidden': bool(r.get('hidden')), 'box': [r['x'], r['y'], r['w'], r['h']],
+                                     'layer': {k: layer[k] for k in ('glyphs', 'parts', 'syms')}})
+            else:
+                s['plays'].append({k: r[k] for k in ('step', 'when', 'effect', 'targets', 'opts')})
+    return {k: v for k, v in scenes.items() if v['objects']}, glides
+
+
+def data_script(cls, value):
+    return (f'<script type="application/json" class="{cls}">'
+            + json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/').replace('<!--', '<\\u0021--') + '</script>')
+
+
 def read_manifest(path):
     pages, slides, anims, embeds, tweens, layers, morphs, controls, captions = {}, [], {}, {}, {}, {}, {}, {}, {}
     with open(path, encoding='utf-8') as f:
@@ -84,42 +120,6 @@ def read_bar(path):
             if line.startswith('{"bar"'):
                 bar = json.loads(line)['bar']
     return bar
-
-
-def read_plays(path, parts):
-    """The played animations of each slide (\\tcPlay), as the JSON play.js reads, and the parts of
-    each slide's symbol morphs: ({slide: scene}, {slide: {version: layer}})."""
-    layers = {}
-    if parts:
-        with open(parts, encoding='utf-8') as f:
-            layers = json.load(f)['layers']
-    scenes, glides, steps = {}, {}, {}
-    with open(path, encoding='utf-8') as f:
-        recs = [json.loads(line) for line in f if line.strip()]
-    for r in recs:
-        if 'slide' in r and 'number' in r and 'layout' in r:
-            steps[r['slide']] = r['steps']
-        elif 'morph' in r and r.get('by') == 'symbols':
-            layer = layers.get(f"{r['slide']}/{r['version']}")
-            if layer:
-                glides.setdefault(r['slide'], {})[r['version']] = dict(layer, box=[r['x'], r['y'], r['w'], r['h']], canvas=r['canvas'])
-        elif 'obj' in r or 'play' in r:
-            s = scenes.setdefault(r['slide'], {'steps': steps.get(r['slide'], 1), 'objects': [], 'plays': []})
-            if 'obj' in r:
-                layer = layers.get(f"{r['slide']}/{r['obj']}")
-                if not layer:
-                    sys.exit(f"steps2html: no parts for the object {r['obj']} on slide {r['slide']} (--parts, from svgparts.py)")
-                s.update(canvas=r['canvas'], w=layer['w'], h=layer['h'], accent=r.get('accent'))
-                s['objects'].append({'id': r['obj'], 'hidden': bool(r.get('hidden')), 'box': [r['x'], r['y'], r['w'], r['h']],
-                                     'layer': {k: layer[k] for k in ('glyphs', 'parts', 'syms')}})
-            else:
-                s['plays'].append({k: r[k] for k in ('step', 'when', 'effect', 'targets', 'opts')})
-    return {k: v for k, v in scenes.items() if v['objects']}, glides
-
-
-def data_script(cls, value):
-    return (f'<script type="application/json" class="{cls}">'
-            + json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/').replace('<!--', '<\\u0021--') + '</script>')
 
 
 def read_decklinks(path):
@@ -456,6 +456,8 @@ def main():
         imgs = ''.join(f'<img class="step" alt="" src="data:image/svg+xml;base64,{b}">' for b in steps[name])
         imgs += ''.join(f'<img class="layer" alt="" data-layer="{html.escape(r["layer"])}" src="data:image/svg+xml;base64,{svgs[p]}">'
                         for p, r in sorted(layers.items()) if r['slide'] == name)
+        imgs += data_script('tc-plays', plays[name]) if name in plays else ''
+        imgs += data_script('tc-morphparts', glides[name]) if name in glides else ''
         # a component drawn behind (a backdrop) makes the slide's pages see-through
         back = [t for t in tweens.get(name, []) if t.get('behind')]
         clear = (f' class="slide tc-clear" style="background:#{html.escape(str(back[0].get("background", "FFFFFF")))}"'
@@ -472,9 +474,7 @@ def main():
                      + (f' data-captions="{html.escape(json.dumps(guided[name], ensure_ascii=False))}"' if guided.get(name) else '')
                      + (f' data-thumb="{thumbs[name]}"' if name in thumbs else '')
                      + f' role="group" aria-roledescription="slide" aria-label="Slide {html.escape(str(meta.get("number", "") or name))}"'
-                     + f'>{imgs}{text_html(texts, name, len(steps[name]))}{links_html(links.get(name, []))}'
-                     + (data_script('tc-plays', plays[name]) if name in plays else '')
-                     + (data_script('tc-morphparts', glides[name]) if name in glides else '') + '</section>')
+                     + f'>{imgs}{text_html(texts, name, len(steps[name]))}{links_html(links.get(name, []))}</section>')
     with open(os.path.join(HERE, 'player.css'), encoding='utf-8') as f:
         css = f.read()
     with open(os.path.join(HERE, 'player.js'), encoding='utf-8') as f:
