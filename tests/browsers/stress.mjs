@@ -30,7 +30,7 @@ for (const n of engines) {
     const hold = p.getByRole('button', {name: 'Hold it'});
     if (await hold.isVisible()) { await hold.click(); await state('running'); await state('done'); const h = await p.evaluate(() => [TeXCastStress.held.parts.length, document.querySelector('#held').textContent]); say(`${n}: the long run tells how it went`, h[0] === 12 && /^Held at /.test(h[1]), h); console.log('     ' + h[1]); }
     await p.getByRole('button', {name: 'Test again'}).click(); await p.getByRole('button', {name: 'Stop'}).click(); await state('done'); say(`${n}: it can be stopped`, /You stopped/.test(await p.locator('h1').textContent()));
-    await p.goto(URL0 + `deck.html?motion=off#${g.levels.length ? 'graphics' : 'processor'}.1`); await p.waitForTimeout(3000); await p.screenshot({path: path.join(SHOTS, `${n}-merger.png`)});
+    await p.goto(URL0 + `deck.html?motion=off#graphics.1`); await p.waitForTimeout(3000); await p.screenshot({path: path.join(SHOTS, `${n}-merger.png`)});
     say(`${n}: nothing else went wrong`, !wrong.length, wrong);
   } catch (e) { say(`${n} ran the page`, false, String(e).slice(0, 400)); }
   finally { await b.close(); }

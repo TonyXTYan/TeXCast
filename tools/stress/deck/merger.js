@@ -119,8 +119,8 @@ void main() {
     svg(p, b) { const h = min(270, round(+p.lines)), w = wide(h); return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${b.width} ${b.height}" width="${b.width}mm" height="${b.height}mm"><image width="${b.width}" height="${b.height}" preserveAspectRatio="none" xlink:href="data:image/png;base64,${png(pixels(+p.time, w, h), w, h)}"/></svg>`; },
     mount(el, p) {
       const c = document.createElement('canvas'); c.style.cssText = 'display:block;width:100%;height:100%;background:#000'; el.append(c); let draw, was = '';
-      if (p.by === 'graphics') { draw = shader(c); if (!draw) { c.dataset.problem = 'WebGL 2 is off or missing'; draw = () => {}; } }
-      else { const g = c.getContext('2d'); draw = t => g.putImageData(new ImageData(pixels(t, c.width, c.height), c.width, c.height), 0, 0); }
+      let most = Infinity; if (p.by === 'graphics' && !(draw = shader(c))) { c.dataset.problem = 'WebGL 2 is off or missing'; most = 36; }   // then the processor draws a small one
+      if (!draw) { const g = c.getContext('2d'); draw = t => g.putImageData(new ImageData(pixels(t, c.width, c.height), c.width, c.height), 0, 0); }
       const update = q => { const h = max(9, round(+q.lines)), w = wide(h), now = q.time + ' ' + h; if (now === was) return; was = now;
         if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } draw(+q.time); };
       update(p);
