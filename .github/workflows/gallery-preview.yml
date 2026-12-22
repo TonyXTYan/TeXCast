@@ -28,6 +28,10 @@ jobs:
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin \
             python3-pypdf texlive-publishers texlive-plain-generic texlive-fonts-extra texlive-science tex-gyre latexml pandoc
+      - name: latexml-oxide, for the web editions (see VERSIONS.md)
+        run: |
+          sh tools/pages/latexml-oxide.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
       - name: Install the gallery
         run: |
           mkdir -p preview
@@ -35,6 +39,9 @@ jobs:
           sed 's|href="dev/"|href="../"|' docs/site-index.html >preview/index.html
           grep -q 'href="../"' preview/index.html
           python3 -I tools/pages/gallery.py preview
+          # a paper or thesis in each class as a web edition (tests/compat), at classes/
+          sh tools/pages/kaobook.sh "$RUNNER_TEMP/kaobook"
+          TEXCAST_KAOBOOK="$RUNNER_TEMP/kaobook" sh tests/compat/readers.sh preview/classes
           find preview -name '*.html' -exec sed -i '0,/<head>\|<meta charset="utf-8">/s//&<meta name="robots" content="noindex">/' {} +
           python3 -I tests/gallery_test.py
       - uses: actions/upload-artifact@v4

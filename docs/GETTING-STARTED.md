@@ -50,7 +50,7 @@ You need:
 | Slides, handouts, print | TeX Live 2023 or newer (or MacTeX), with `latexmk` |
 | HTML | Python 3 and Poppler (`pdftocairo`, `pdftotext`); the Python package `pypdf` keeps links clickable |
 | Figures drawn by a script, and `\tcPlay` | Node.js and `rsvg-convert` (librsvg) |
-| Web editions of papers and books (`-W`) | LaTeXML |
+| Web editions of papers and books (`-W`) | [latexml-oxide](https://github.com/dginev/latexml-oxide) (best for thesis classes), or LaTeXML |
 
 On Debian or Ubuntu:
 

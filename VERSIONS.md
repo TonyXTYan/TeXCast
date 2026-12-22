@@ -12,7 +12,8 @@ TeXCast is tested with these versions. CI installs the same ones.
 | Python | 3.12 or newer (standard library only) | Ubuntu 24.04 |
 | Node.js | 20 or newer (tweening: component stills, tests) | GitHub runner image |
 | rsvg-convert | Ubuntu 24.04 (component stills) | `librsvg2-bin` |
-| LaTeXML | 0.8.8 (web editions, `-W`) | Ubuntu 24.04 `latexml` |
+| latexml-oxide | 0.8.0 (web editions, `-W`) | its GitHub release, by `tools/pages/latexml-oxide.sh`; on a Mac `brew install dginev/tap/latexml-oxide` |
+| LaTeXML | 0.8.8 (web editions, when latexml-oxide is not installed) | Ubuntu 24.04 `latexml` |
 | pandoc | 3.1.3 (the documentation pages only) | Ubuntu 24.04 `pandoc` |
 | qrcode (the CHSH Game plugin) | 1.51 | `texlive-latex-extra` |
 | CHSH Game (plugin test only) | commit c544ae0, and the latest `master` | GitHub |
@@ -20,6 +21,5 @@ TeXCast is tested with these versions. CI installs the same ones.
 | playwright-core, Chrome (plugin test only) | 1.56.1, the runner's Chrome | npm, GitHub runner image |
 | kaobook | commit 22225a1 (gallery and tests only; not in Ubuntu's TeX Live) | `tools/pages/kaobook.sh` |
 | REVTeX 4.2, newpx (kaobook) | TeX Live 2023 (gallery and tests) | `texlive-publishers`, `texlive-fonts-extra`, `texlive-science`, `texlive-plain-generic`, `tex-gyre` |
-| latexml-oxide | 0.8.0 (`cargo +nightly install latexml --version 0.8.0 --locked`) | crates.io |
 
 The package itself needs LaTeX 2022-11-01 or newer (for `\DeclareKeys`).

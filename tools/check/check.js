@@ -1,5 +1,5 @@
 /* The browser check: plays a small TeXCast deck and a small web edition in this browser and measures what it shows.
-   Part of TeXCast. LPPL 1.3c or later (see LICENSE). docs/BROWSER-CHECK.md says what it covers; decision 64 why it is so.
+   Part of TeXCast. LPPL 1.3c or later (see LICENSE). docs/BROWSER-CHECK.md says what it covers; decision 65 why it is so.
    deck.html, page.html and page-figures.html are ordinary TeXCast builds (build.sh), not changed for this. The check drives
    them as a speaker does, by keys, presses and TeXCast.deck, and reads places, sizes, colours and pictures back from the page.
    A result is one of

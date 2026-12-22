@@ -69,6 +69,7 @@ theme, text size, figure size and layout, and each `\tcSlide` figure live in its
 steps and enlarges on a click. Journal classes read as an article, in two columns where the paper prints in two. `book`,
 `report` and kaobook read as a book, kaobook with its margin notes and margin figures.
 
-Web editions need LaTeXML. A class or package that LaTeXML does not know may come out plain; memoir, KOMA-Script and
-classicthesis are not there yet ([roadmap](../ROADMAP.md)). Four examples, built from the sources in this repository, are
+Web editions need [latexml-oxide](https://github.com/dginev/latexml-oxide) or LaTeXML. With latexml-oxide, REVTeX, `book`,
+memoir, KOMA-Script, classicthesis and kaobook all work; LaTeXML does not manage memoir, KOMA-Script or classicthesis.
+A class or package that the converter does not know may come out plain. Four examples, built from the sources in this repository, are
 under [Examples](https://tonyxtyan.github.io/TeXCast/#documents).

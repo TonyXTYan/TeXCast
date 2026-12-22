@@ -753,7 +753,7 @@ one piece: the player lays a box over it with a copy of what the slide shows the
 turns the copy back before the slide's own filter turns it over. The slide's image is not touched, so nothing changes in
 light mode or in PDFs. The first version used `backdrop-filter`, which needs no copy, but Firefox and WebKit
 draw nothing for one inside an element that has a filter, though both say they support it; the browser check's
-screenshots (decision 64) showed the piece inverted there. Black and white come back exactly; strong colours come
+screenshots (decision 65) showed the piece inverted there. Black and white come back exactly; strong colours come
 back a little duller, because the slide's filter has already cut them off.
 
 The CHSH Game plugin draws its QR code in LaTeX, with the `qrcode` package, for the same reason that
@@ -831,7 +831,21 @@ gone from the code.
 The reader's choice of theme is kept under the same name as in the HTML player (decision 48), so the
 decks in the pages follow it.
 
-## 64. The browser check plays real builds and measures them
+## 64. Web editions prefer latexml-oxide, and LaTeXML still works
+
+latexml-oxide is LaTeXML rewritten in Rust by one of its authors, and arXiv makes its HTML papers with it. On TeXCast's
+examples it gives the same page as LaTeXML 0.8.8, apart from small changes such as the full stop after a REVTeX section number,
+and takes about 0.3 s where LaTeXML takes 2 to 3 s. The PDFs and the figure deck still take most of a build.
+
+Speed is not the reason for the change. The reason is thesis classes: LaTeXML does not finish `scrbook` or classicthesis,
+and leaves out memoir's figures and headings. latexml-oxide reads all three. `tests/compat/readers.sh` makes a reader from
+each class and fails when headings or figures are missing.
+
+It calls itself beta and its binding language may still change, so its version is pinned, with a checksum, and LaTeXML stays
+supported: `tests/web.sh` runs with both. Its bindings (`.rhai`) are small translations of LaTeXML's (`.ltxml`), side by side
+in `tools/web`. If keeping two of each becomes a burden, LaTeXML's go.
+
+## 65. The browser check plays real builds and measures them
 
 A page that lists what a browser supports is easy to write and often wrong: it says that a feature is there, not that it
 works. So the check at `/check/` opens a deck and a web edition made by `tools/texcast`, unchanged, drives them as a speaker

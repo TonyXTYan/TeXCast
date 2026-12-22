@@ -5,7 +5,7 @@ name: Browsers
 on:
   push:
     branches: [main, 'claude/dev/**']
-    paths: ['tools/check/**', 'tools/html/**', 'tools/web/**', 'tools/texcast', 'tex/**', 'tests/browsers/**', '.github/workflows/browsers.yml']
+    paths: ['tools/check/**', 'tools/html/**', 'tools/web/**', 'tools/texcast', 'tools/pages/latexml-oxide.sh', 'tex/**', 'tests/browsers/**', '.github/workflows/browsers.yml']
   workflow_dispatch:
 concurrency:
   group: browsers-${{ github.ref }}
@@ -23,6 +23,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin python3-pypdf latexml
+      - name: latexml-oxide, for the web edition, as on the site
+        run: |
+          sh tools/pages/latexml-oxide.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
       - name: Build the check
         run: sh tools/check/build.sh build/check
       - uses: actions/upload-artifact@v4
