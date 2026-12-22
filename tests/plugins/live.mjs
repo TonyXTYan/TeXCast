@@ -115,6 +115,24 @@ check('and opens no connection of its own', conns() === held, conns());
 await shot(pw, 'presenter');
 await plug.getByRole('button', {name: 'Pause', exact: true}).click();
 check('Pause pauses the game', !!(await until(() => ps[0].paused === true)));
+// the rows stand in their places from the first picture on, also while the frame glides there from its smaller place.
+// The game is paused, so that nothing else moves them: a row that starts anywhere else shows in some frame.
+async function arrive(from, key, name, media = {}, dark = false) {
+  await s.page.emulateMedia({reducedMotion: 'no-preference', ...media}); await s.page.evaluate(d => TeXCast.dark.set(d ? 'on' : 'off'), dark);
+  await go(s.page, ...from); await sleep(900);
+  const seen = sf.evaluate(() => new Promise(done => { const out = [], t0 = performance.now();
+    (function look() {
+      if (document.body.dataset.view === 'dashboard') out.push([...document.querySelectorAll('.row')].map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height)]; }).sort((a, b) => a[0] - b[0]));
+      if (performance.now() - t0 < 1800) requestAnimationFrame(look); else done(out); })(); }));
+  await s.page.keyboard.press(key); await sleep(150); await shot(s.page, 'arrive-' + name);
+  const all = (await seen).filter(f => f.length), last = JSON.stringify(all[all.length - 1]), off = all.filter(f => JSON.stringify(f) !== last);
+  check('rows are in place at once: ' + name, all.length > 5 && all[0].length === 3 && all[all.length - 1].every(([t, h], i, a) => h > 20 && (!i || t >= a[i - 1][0] + a[i - 1][1] - 1)) && !off.length, [all.length, off.length, off[0], last]);
+}
+await arrive([0, 2], 'PageDown', 'first');
+await arrive([2, 1], 'PageUp', 'back');
+await arrive([0, 2], 'PageDown', 'dark', {}, true);
+await arrive([0, 2], 'PageDown', 'reduced-motion', {reducedMotion: 'reduce'});
+await s.page.emulateMedia({reducedMotion: 'no-preference'}); await s.page.evaluate(() => TeXCast.dark.set('off'));
 await plug.getByRole('button', {name: 'Go on', exact: true}).click();
 check('Go on resumes it', !!(await until(() => ps[0].paused === false)));
 await go(s.page, 2); await sleep(1500);
