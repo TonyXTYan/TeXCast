@@ -61,6 +61,7 @@ done <<'L'
 deck      examples/sample-deck/deck.tex
 tween     examples/tween/tween.tex
 morph     examples/morph/morph.tex
+animations  examples/animations/animations.tex
 media     examples/media/media.tex  live.html
 backdrop  examples/backdrop/backdrop.tex
 demo      examples/demo/demo.tex

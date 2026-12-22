@@ -117,6 +117,19 @@
     "math": 0
   },
   {
+    "id": "animations",
+    "title": "Animations written in LaTeX",
+    "kind": "Slides",
+    "info": "Animations",
+    "hint": "Step through slide 2 to see a formula rearrange itself symbol by symbol. The line under each slide is the command that plays.",
+    "path": "examples/animations",
+    "pages": 56,
+    "slides": 13,
+    "steps": 56,
+    "plots": 0,
+    "math": 0
+  },
+  {
     "id": "media",
     "title": "Embedded media",
     "kind": "Slides",

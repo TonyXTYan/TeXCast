@@ -756,3 +756,58 @@ in PDFs, or in a browser without backdrop filters, where the piece is inverted a
 The CHSH Game plugin draws its QR code in LaTeX, with the `qrcode` package, for the same reason that
 its scripts are in the page: the code is then in the PDF and the handout, and no other site is asked
 for it during a talk.
+
+## 59. Animations by Manim's names, played on what LaTeX drew
+
+People who animate mathematics know Manim: `Write`, `FadeIn`, `TransformMatchingTex`. `\tcPlay`
+takes those names, with Manim's defaults and speed curves, instead of a vocabulary of our own, so
+a slide reads like a scene and there is nothing new to learn. The presets and the
+key steps of decision 12 stay: `\tcAnim` for text that appears, `at=` for values that move
+between steps, `\tcPlay` for a thing that happens on a step.
+
+One command with the animation as an argument, not a command each, keeps the package's names few
+and lets it say "no animation called .." for a typing mistake. The list lives twice, in
+`tools/html/play.js` with the drawing and in `texcast-play.sty` with only the kind of each (brings in,
+takes away, ..), so that a document built without `tools/texcast` still shows and hides the right things.
+A test compares the two, and another checks that `docs/ANIMATIONS.md` names every one with its options.
+
+The objects are LaTeX's own drawing: the layers build puts each on a page of its own, as it does for
+moving content, and `tools/html/svgparts.py` takes that page apart into glyphs and lines. Manim's
+animations are then changes to those parts. No second typesetter is involved, so an animated formula
+is the same formula to the pixel. Shadings, clipped drawings and pictures stay one part.
+
+The code is our own. Manim is MIT licensed, and its names, default values and curves are followed and credited.
+
+## 60. A symbol morph pairs names, then shapes, in runs
+
+Manim's `TransformMatchingTex` pairs the pieces of the TeX source that the author split apart. A slide has no
+such pieces, but its page has every glyph, so symbols are paired by what they look like.
+Shape alone is ambiguous: `x+x=2x` has three. So the longest run of equal symbols in the same order is paired
+first, then the longest in what is left, and so on, as one compares two texts.
+A symbol moved across the equals sign is in a later run; those pass on arcs, so that nothing runs through
+something else. Then come the same letters at another size, then in another font. What is left fades.
+
+Names go before all of it: `\tcSym{k}{..}` is for when the author knows better (a term that becomes
+another term). It has to change nothing that is printed. On the layer pages alone it draws two marks of a
+hundredth of a point, in colours no deck uses, before and after its content; the order of drawing
+then says which glyphs are inside.
+
+`morph by=symbols` is a choice, not the new default, so existing decks play as before, and because a
+picture or a plot morphs better whole.
+
+## 61. PDFs show each step after its animations, from the same code
+
+A PDF page is one step, so it shows the state at the end of that step. LaTeX draws whatever ends as it was
+set, which is nearly everything: that text stays selectable and sharp. Only an object that ends moved, turned,
+recoloured or rewritten needs a drawing. `tools/html/plays.js` works out which those are, runs the player's
+own `play.js` under Node to draw them, and LaTeX puts that one picture on the page. HTML and PDF can then
+not disagree. A figure reused in print shows its objects unmoved, because a printed figure is
+about the things and not about where an animation left them.
+
+## 62. Stepping back plays the step backwards, quickly
+
+Going back a step undoes that step's animations, at most 1.2 s for all of them however long they took,
+and ends at the step before. Morphs and tweened values already glide back, so an object
+that jumped would look like a fault; but a speaker who goes back wants to point at something, and should
+not wait for a four-second path to be walked again. A press while something plays finishes it at once and plays the next. Coming
+to a slide from the one after it, jumping, and reduced motion show the end of the step at once.

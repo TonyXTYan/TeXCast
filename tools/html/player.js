@@ -12,7 +12,8 @@
    Each step's text (.tc-text, from the PDF) is read out on its own step; other slides are aria-hidden.
    Morphs (data-morphs): each name has versions, each a layer image shown on its own steps;
    stepping by one glides the old step's version into the new one's place and size while
-   the two cross-fade, and fades in or out a version with no partner.
+   the two cross-fade, and fades in or out a version with no partner. With morph by=symbols the
+   glide goes symbol by symbol (play.js, which also plays \tcPlay's animations, on its own).
    Slide changes: the new slide moves in by its transition (data-transition: fade, the
    default, push, zoom, morph or none; going back plays the left slide's, reversed). morph
    cross-fades the pages and glides each morph version on the old slide into the version of
@@ -269,7 +270,7 @@
   function morphs(el,step,from){
     if(!el.dataset.morphs)return;
     const m=el._tcm||(el._tcm={list:JSON.parse(el.dataset.morphs),raf:0});
-    cancelAnimationFrame(m.raf);m.raf=0;
+    cancelAnimationFrame(m.raf);m.raf=0;if(m.end)m.end();
     const img=v=>v&&el.querySelector('img.layer[data-layer="'+CSS.escape(v.version)+'"]');
     const set=(i,t,o)=>{if(!i)return;i.style.transformOrigin=t?t.o:'';i.style.transform=t?t.t:'';i.style.opacity=o;};
     const now=morphAt(m.list,step);
@@ -281,13 +282,17 @@
       // the glide into the later version sets the time, both ways
       const later=step>from?b:a,d=+((later||a||b).duration)||0.6;moves.push({a,b,d});});
     if(!moves.length)return;
-    const t0=performance.now(),D=Math.max(...moves.map(x=>x.d));
-    const frame=now=>{const T=(now-t0)/1000;
-      moves.forEach(({a,b,d})=>{const e=ease(Math.min(1,T/d));
-        if(a&&b){set(img(b),toward(b,a,1-e),Math.min(1,2*e));set(img(a),toward(a,b,e),Math.min(1,2-2*e));}
+    // morph by=symbols (play.js, decision 60): the glide is drawn symbol by symbol over the slide
+    if(TeXCast.play)moves.forEach(x=>{if(x.a&&x.b)x.g=TeXCast.play.morph(el,x.a,el,x.b,el);});
+    m.end=()=>moves.forEach(x=>{if(x.g)x.g.end();x.g=null;});
+    let t0=null;const D=Math.max(...moves.map(x=>x.d)); // time runs from the first frame: a frame's clock can lag the page's
+    const frame=now=>{if(t0==null)t0=now;const T=now==null?0:(now-t0)/1000;
+      moves.forEach(({a,b,d,g})=>{const e=ease(Math.min(1,T/d));
+        if(g){set(img(a),null,0);set(img(b),null,0);g.frame(e);}
+        else if(a&&b){set(img(b),toward(b,a,1-e),Math.min(1,2*e));set(img(a),toward(a,b,e),Math.min(1,2-2*e));}
         else if(b)set(img(b),null,e);else set(img(a),null,1-e);});
-      if(T<D)m.raf=requestAnimationFrame(frame);else{m.raf=0;rest();}};
-    frame(t0);
+      if(T<D)m.raf=requestAnimationFrame(frame);else{m.raf=0;rest();m.end();}};
+    frame();
   }
   // the morph transition (transition=morph, decision 51): objects with the same morph= name on the
   // slide being left and the slide coming in glide from one to the other, in front of both while the
@@ -306,17 +311,18 @@
     const set=(i,t,o)=>{if(!i)return;i.style.transformOrigin=t?t.o:'';i.style.transform=t?t.t:'';i.style.opacity=o;};
     const list=pairs.map(({a,b})=>{const ia=img(out,a),ib=img(inn,b);if(!ia||!ib)return null;
       const ga=ia.cloneNode(),gb=ib.cloneNode();ov.appendChild(ga);ov.appendChild(gb);
-      ia.style.opacity=0;ib.style.opacity=0;return {a,b,ga,gb,ib,d:+(b.duration)||0.6};}).filter(Boolean);
+      const g=TeXCast.play&&TeXCast.play.morph(out,a,inn,b,ov);if(g){ga.style.opacity=0;gb.style.opacity=0;}
+      ia.style.opacity=0;ib.style.opacity=0;return {a,b,ga,gb,ib,g,d:+(b.duration)||0.6};}).filter(Boolean);
     if(!list.length)return;
     document.getElementById('deck').appendChild(ov);
-    const t0=performance.now();
+    let t0=null;
     const done=()=>{ov.remove();list.forEach(x=>set(x.ib,null,1));};
     cross={raf:0,done};
-    const frame=now=>{if(!cross)return;const T=(now-t0)/1000;
-      list.forEach(({a,b,ga,gb,d})=>{const e=ease(Math.min(1,T/d));
+    const frame=now=>{if(!cross)return;if(t0==null)t0=now;const T=now==null?0:(now-t0)/1000;
+      list.forEach(({a,b,ga,gb,g,d})=>{const e=ease(Math.min(1,T/d));if(g){g.frame(e);return;}
         set(gb,toward(b,a,1-e),Math.min(1,2*e));set(ga,toward(a,b,e),Math.min(1,2-2*e));});
       if(T<Math.max(...list.map(x=>x.d)))cross.raf=requestAnimationFrame(frame);else endCross();};
-    frame(t0);
+    frame();
   }
   // what the layers of slide i look like at a step, for still pictures (overview, presenter window):
   // [{src, transform, origin, opacity}] for moving objects and morph versions shown there

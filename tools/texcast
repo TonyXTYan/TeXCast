@@ -30,7 +30,7 @@ usage: texcast [options] FILE.tex
   -T N      N sampled pages between build steps in the slides PDF, for anything tweened
   -h        this help
 Needs latexmk and a TeX distribution; -H and -W also need Python 3 and pdftocairo (Poppler).
-Decks with components (\tcComponent) also need Node.js and rsvg-convert (librsvg) for
+Decks with components (\tcComponent) or played animations (\tcPlay) also need Node.js and rsvg-convert (librsvg) for
 their PDF stills, and Chrome for components that draw only in a browser.
 U
 }
@@ -89,6 +89,28 @@ withstills() { # job pretex
   made=$(node "$here/html/stills.js" "$out/aux/$1/$1.texcast.jsonl" "$dir" "$stills") || { echo "$made"; return 1; }
   case $made in *" 0 made"*) ;; *) latex "$1" "$2" -g || { failed "$1"; return 1; };; esac
 }
+# played animations (\tcPlay, tex/texcast-play.sty): from a layers build, where each played object is alone
+# on a page, work out each step (tools/html/plays.js), then build again so the PDF shows them
+layered() { # job: its layers build, in $ljob (moving objects, morphs and played objects on pages of their own)
+  ljob=$1-layers; _l="\\def\\TeXCastLayers{}"; [ -n "$only" ] && _l="$_l\\def\\TeXCastOnly{$only}"
+  latex "$ljob" "$_l" || { failed "$ljob"; return 1; }
+  partsfile="$out/aux/$ljob/$ljob.parts.json"
+  if grep -q '^{"\(play\|obj\)"\|"by":"symbols"' "$out/aux/$ljob/$ljob.texcast.jsonl"; then
+    # taking a page apart is slow, so only when the layers build changed
+    if [ ! -f "$partsfile" ] || [ "$out/aux/$ljob/$ljob.pdf" -nt "$partsfile" ] || [ "$here/html/svgparts.py" -nt "$partsfile" ]; then
+      python3 -I "$here/html/svgparts.py" "$out/aux/$ljob/$ljob.pdf" "$out/aux/$ljob/$ljob.texcast.jsonl" "$partsfile" || return 1
+    fi
+  else partsfile=; fi
+}
+withplays() { # job pretex
+  grep -q '^{"play"' "$out/aux/$1/$1.texcast.jsonl" 2>/dev/null || return 0
+  if [ -z "$beamer" ]; then echo "note    $base: a figure's tcPlay shows its objects as they were set, moved by nothing, in print"; return 0; fi
+  command -v node >/dev/null && command -v rsvg-convert >/dev/null || {
+    echo "FAILED  $1: tcPlay needs Node.js and rsvg-convert for the PDF"; return 1; }
+  layered "$base${only:+-part}" || return 1
+  made=$(node "$here/html/plays.js" "$out/aux/$ljob/$ljob.texcast.jsonl" "$partsfile" "$stills" "$samples") || { echo "FAILED  $1: tcPlay"; return 1; }
+  case $made in *changed*) latex "$1" "$2" -g || { failed "$1"; return 1; };; esac
+}
 one() { # mode
   pre=; job=$base
   case $1 in handout) pre='\PassOptionsToClass{handout}{beamer}'; job=$base-handout;; esac
@@ -97,9 +119,10 @@ one() { # mode
   aux="$out/aux/$job"
   latex "$job" "$pre" || { failed "$job"; return 1; }
   withstills "$job" "$pre" || return 1
+  withplays "$job" "$pre" || return 1
   cp "$aux/$job.pdf" "$aux/$job.texcast.jsonl" "$out/"
   echo "ok      $out/$job.pdf"
-  grep -h '^TeXCast \(fit\|ref\|component\):' "$aux/$job.log" | sort -u | sed 's/^TeXCast /  /' || true
+  grep -h '^TeXCast \(fit\|ref\|component\|play\):' "$aux/$job.log" | sort -u | sed 's/^TeXCast /  /' || true
   if [ -n "$strict" ] && grep -q '^TeXCast fit:' "$aux/$job.log"; then
     echo "FAILED  $job: content does not fit (strict mode, -S)"; return 1
   fi
@@ -107,16 +130,16 @@ one() { # mode
     echo "FAILED  $job: a component still is missing (strict mode, -S)"; return 1
   fi
   if [ -n "$html" ] && [ "$1" = slides ]; then
-    hjob=$job; hpre=$pre
-    # anything tweened or morphed: the HTML is built from a layers build, where moving objects and
+    hjob=$job; partsfile=
+    # anything tweened, morphed or played: the HTML is built from a layers build, where moving objects and
     # components are left off the pages (the player draws them) and in-between pages are off
-    if grep -q '^{"\(tween\|morph\)"' "$aux/$job.texcast.jsonl"; then
-      hjob=$job-layers; hpre="\\def\\TeXCastLayers{}"; [ -n "$only" ] && hpre="$hpre\\def\\TeXCastOnly{$only}"
-      latex "$hjob" "$hpre" || { failed "$hjob"; return 1; }
+    if grep -q '^{"\(tween\|morph\|play\|obj\)"' "$aux/$job.texcast.jsonl"; then
+      layered "$job" || return 1; hjob=$ljob
     fi
     set -- "$out/aux/$hjob/$hjob.pdf" "$out/$job.html" \
       --manifest "$out/aux/$hjob/$hjob.texcast.jsonl" --srcdir "$dir"
     [ "$hjob" != "$job" ] && set -- "$@" --text "$aux/$job.pdf"
+    [ -n "$partsfile" ] && set -- "$@" --parts "$partsfile"
     [ -n "$present" ] && set -- "$@" --present
     [ -n "$present" ] && [ "$hjob" != "$job" ] && set -- "$@" --thumbs "$aux/$job.pdf"
     [ -n "$notes" ] && set -- "$@" --notes "$aux/$job.texcast-notes.jsonl"
@@ -134,7 +157,7 @@ if [ -n "${figdeck:-}" ] && [ "$status" = 0 ]; then
   n=$(grep -c '^% left out' "$deck" 2>/dev/null || true)
   [ "${n:-0}" -gt 0 ] && echo "note    $n figure(s) of $base are written inline, so its figure deck leaves them out: put each in a file of its own and \\tcSlide it"
   if [ -f "$deck" ] && grep -q '^\\tcSlide{' "$deck"; then
-    texfile=$deck base=$base-figures html=1 loop=1 present=$figpresent
+    texfile=$deck base=$base-figures html=1 loop=1 present=$figpresent beamer=1
     one slides || status=1
   else
     echo "note    no figure deck for $base: it takes no figure with \\tcSlide"
@@ -147,7 +170,7 @@ if [ -n "$web" ] && [ "$status" = 0 ]; then
   deck="$out/aux/$name/$name.texcast-deck.tex"
   set --
   if [ -f "$deck" ] && grep -q '^\\tcSlide{' "$deck"; then
-    ( out=$wdir texfile=$deck base=$name-figures html=1 loop= present= notes= guide= strict=; one slides ) >"$wdir/deck.txt" 2>&1 ||
+    ( out=$wdir texfile=$deck base=$name-figures html=1 loop= present= notes= guide= strict= beamer=1; one slides ) >"$wdir/deck.txt" 2>&1 ||
       { cat "$wdir/deck.txt"; echo "FAILED  $name: its figure deck, for the web edition"; exit 1; }
     set -- --deck "$wdir/$name-figures.html" --deck-pdf "$wdir/$name-figures.pdf" \
       --deck-manifest "$wdir/aux/$name-figures/$name-figures.texcast.jsonl"

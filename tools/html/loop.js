@@ -21,7 +21,7 @@
   function label(){btn.textContent=on?'❚❚ Pause':'▶ Play';btn.setAttribute('aria-pressed',String(on));
     btn.title=on?'Stop the figures looping (L)':'Loop the figures (L)';}
   function tick(){
-    if(!on)return;const p=d.pos;if(p.slide===held)return;
+    if(!on||(T.play&&T.play.busy&&T.play.busy()))return;const p=d.pos;if(p.slide===held)return;
     const n=d.steps(p.slide);if(n<2)return;
     mine=true;try{d.show(p.slide,p.step<n?p.step+1:1);}finally{mine=false;}}
   function set(v,keep){on=v;held=-1;label();clearInterval(timer);timer=setInterval(tick,every);
