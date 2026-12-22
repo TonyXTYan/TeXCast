@@ -14,8 +14,8 @@
       const t = make('div', 'tile', top); make('div', 'k', t, name); tiles[k] = make('div', 'v', t, '\u2013'); }
     chip = make('div', 'chip', box);
     const board = make('section', 'board', box);
-    plot = {head: make('div', 'head', board), name: null, value: null, lines: make('div', 'lines', board), rows: make('div', 'rows', board)};
-    make('span', '', plot.head, 'Team'); plot.value = make('span', 'r', plot.head);
+    plot = {head: make('div', 'head', board), value: null, lines: make('div', 'lines', board), rows: make('div', 'rows', board)};
+    plot.value = make('span', 'r', plot.head);
     empty = make('p', 'empty', board);
   }
   const fmt = (v, m) => v == null ? '\u2013' : m.kind === 'rate' ? Math.round(100 * v) + '%' : v.toFixed(2);
@@ -39,7 +39,8 @@
     empty.textContent = s.link !== 'live' ? 'Connecting to the game' : s.teams ? 'Getting the teams' : 'Waiting for the first team. Scan the code to join.';
     const left = 34, right = 22, scale = v => left + (100 - left - right) * Math.max(0, Math.min(1, v / (m.max || 1)));   // % of the width
     plot.lines.textContent = '';
-    ROW = Math.min(46, (box.clientHeight - plot.rows.offsetTop - (more > 0 ? 20 : 0)) / Math.max(shown.length, 3));
+    const board = plot.rows.parentNode; board.classList.toggle('limits', m.classical != null || m.quantum != null);   // room for the limits' names
+    ROW = Math.min(46, (board.clientHeight - plot.rows.offsetTop - (more > 0 ? 20 : 0)) / Math.max(shown.length, 3));
     if (shown.length) [['classical', 'Classical limit'], ['quantum', 'Quantum limit']].forEach(([k, name], i) => { if (m[k] == null) return;
       const l = make('div', 'line ' + k, plot.lines); l.style.left = scale(m[k]) + '%'; l.style.height = ROW * shown.length + 'px';
       make('span', i ? 'after' : 'before', l, name + ' ' + (m.kind === 'rate' ? (100 * m[k]).toFixed(k === 'quantum' ? 1 : 0) + '%' : m[k].toFixed(k === 'quantum' ? 2 : 0))); });

@@ -73,7 +73,8 @@ const reach = await f.evaluate(async () => { const r = {origin: self.origin};
   try { r.deck = !!parent.document; } catch (e) { r.deck = false; }
   try { localStorage.length; r.storage = true; } catch (e) { r.storage = false; }
   try { await fetch('https://example.org/'); r.web = true; } catch (e) { r.web = false; }
-  try { r.eval = !!(0, eval)('1'); } catch (e) { r.eval = false; }
+  // (in a timer of its own: the browser lets a debugger's own call, which this is, use eval)
+  r.eval = await new Promise(done => setTimeout(() => { try { done(!!(0, eval)('1')); } catch (e) { done(false); } }, 0));
   const s = document.createElement('script'); s.textContent = 'window.injected = 1'; document.body.appendChild(s); r.injected = !!window.injected;
   try { r.top = (top.location.href = 'about:blank', true); } catch (e) { r.top = false; }
   r.popup = !!window.open('about:blank'); return r; });
@@ -140,7 +141,7 @@ check('Disconnect ends the connection', !!(await until(() => s.sockets.every(w =
 await v.page.keyboard.press('c');
 const panel = v.page.locator('#tc-plugpanel');
 check('C opens the panel', await panel.isVisible());
-check('the public copy offers no host controls', (await panel.getByRole('button').allTextContents()).join() === 'Disconnect', await panel.getByRole('button').allTextContents());
+check('the public copy offers no host controls', (await panel.getByRole('button').allTextContents()).join() === 'Disconnect,Stop', await panel.getByRole('button').allTextContents());
 check('nor does it take one from a message', await v.page.evaluate(() => { dispatchEvent(new CustomEvent('texcast:addon', {detail: {k: 'do', key: 'chsh-game', what: 'action', id: 'start'}})); return TeXCast.plugins.sessions()[0].actions.length === 0; }));
 await v.c.close(); await s.c.close(); await stopGame();
 
@@ -149,6 +150,14 @@ const d = await open(DEMO);
 await go(d.page, 1); await sleep(7000);
 check('the demo runs a simulated game', (await text(frame(d.page), '.chip')).join().startsWith('Simulated game') && (await text(frame(d.page), '.row .name')).length > 1);
 await shot(d.page, 'demo-dashboard');
+// nothing on the dashboard runs into anything else or out of its place, with every team in
+await sleep(9000); await shot(d.page, 'demo-full');
+const clash = await frame(d.page).evaluate(() => {
+  const all = [...document.querySelectorAll('.tile,.chip,.head .r,.line span,.name,.value')].filter(e => e.textContent && e.offsetParent).map(e => [e.className || e.textContent, e.getBoundingClientRect()]);
+  const bad = all.filter(([, r]) => r.bottom > innerHeight + 1 || r.right > innerWidth + 1).map(([n]) => n + ' runs out');
+  all.forEach(([n, a], i) => all.slice(i + 1).forEach(([m, b]) => { if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) bad.push(n + ' over ' + m); }));
+  return bad; });
+check('the dashboard fits its place', clash.length === 0, clash);
 await go(d.page, 4); await sleep(1500);
 check('the countdown runs, a plugin from the deck\'s own folder', /^1:5\d$/.test((await text(d.page.frames().find(x => x !== d.page.mainFrame() && x.parentFrame() && x !== frame(d.page)) || frame(d.page), 'body > div')).join()), (await session(d.page, 'countdown')));
 await go(d.page, 0, 2); await sleep(600); await shot(d.page, 'qr-light');

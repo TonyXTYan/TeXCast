@@ -8,14 +8,15 @@ main{position:absolute;inset:0;font-variant-numeric:tabular-nums;}
 .chip{position:absolute;color:var(--muted);font-size:calc(2.6*var(--mm));}
 [data-view="counts"] .chip{left:0;top:calc(14.4*var(--mm));}
 [data-view="counts"] .board{display:none;}
-[data-view="dashboard"] .chip{right:calc(2*var(--mm));top:calc(1.4*var(--mm));}
+[data-view="dashboard"] .chip{left:0;top:calc(16*var(--mm));line-height:calc(6*var(--mm));}
 .chip::before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.45em;background:var(--muted);}
 .chip[data-phase="running"]::before{background:#1a8f4c;}
 .chip[data-phase="lost"]::before{background:#c2410c;}
 .board{position:absolute;left:0;right:0;top:calc(16*var(--mm));bottom:0;}
-.head{display:flex;justify-content:space-between;color:var(--muted);font-size:calc(2.6*var(--mm));height:calc(6*var(--mm));align-items:center;border-bottom:1px solid var(--rule);}
+.head{display:flex;justify-content:flex-end;color:var(--muted);font-size:calc(2.6*var(--mm));height:calc(6*var(--mm));align-items:center;border-bottom:1px solid var(--rule);}
 .head[hidden],.lines[hidden],.empty[hidden]{display:none;}
 .lines,.rows{position:absolute;left:0;right:0;top:calc(7.5*var(--mm));}
+.limits .lines,.limits .rows{top:calc(11*var(--mm));}
 .line{position:absolute;top:0;width:0;border-left:2px dashed var(--muted);}
 .line.quantum{border-left-style:solid;}
 .line span{position:absolute;bottom:calc(100% + 3px);white-space:nowrap;color:var(--ink);font-size:calc(2.4*var(--mm));background:var(--canvas);padding:0 3px;}
@@ -30,7 +31,7 @@ main{position:absolute;inset:0;font-variant-numeric:tabular-nums;}
 .err[hidden]{display:none;}
 .value{position:absolute;right:0;top:50%;transform:translateY(-50%);width:21%;text-align:right;}
 .value b{font-weight:650;} .value small{color:var(--muted);font-size:calc(2.6*var(--mm));}
-.value.words b{font-weight:400;color:var(--muted);font-size:calc(2.6*var(--mm));}
+.value.words{width:auto;white-space:nowrap;} .value.words b{font-weight:400;color:var(--muted);font-size:calc(2.6*var(--mm));}
 .rows::after{content:attr(data-more);position:absolute;left:0;top:100%;color:var(--muted);font-size:calc(2.6*var(--mm));}
 .empty{position:absolute;left:0;right:0;top:40%;margin:0;text-align:center;color:var(--muted);}
 @media (prefers-reduced-motion:reduce){.row,.bar,.err{transition:none;}}
