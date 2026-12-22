@@ -49,7 +49,8 @@
 %
 % ---------------------------------------------------------------- one slide
 % \begin{tcslide}[keys]{Title} .. \end{tcslide}
-%   steps=<n>          number of build steps (default 1)
+%   steps=<n>|auto     number of build steps (default 1). auto: as many as the slide's \tcPlay,
+%                      \tcAnim, \tcCaption and at= use (counted in one run, used in the next)
 %   layout=split|full|plain   split: figure left, column right (default); full: no column;
 %                      plain: no title, footer or top strip (a cover, a full-bleed image)
 %   credit={..}        the source line in the footer
@@ -102,12 +103,19 @@
   \iftexcast@beamer\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
   {\edef\texcast@tmpa{\noexpand\begin{frame}<1-\texcast@ov\texcast@s@steps|handout:1>[plain,label=\tcSlideName]}%
    \texcast@tmpa\begin{tccanvas}#3\end{tccanvas}\end{frame}}%
-  {\begin{tccanvas}#3\end{tccanvas}}\texcast@ids@done}{}
+  {\begin{tccanvas}#3\end{tccanvas}}\texcast@ids@done
+  \ifx\texcast@s@auto\@empty\else\immediate\write\@auxout{\string\texcast@autosteps{\tcSlideName}{\texcast@maxstep}}\fi}{}
+% steps=auto: the highest step anything on the slide starts on (\texcast@stepseen), kept in the .aux
+\gdef\texcast@maxstep{1}
+\newcommand\texcast@autosteps[2]{\expandafter\gdef\csname texcast@as@#1\endcsname{#2}}
 \newcommand\texcast@slidestart{%
   \stepcounter{texcastslide}%
   \xdef\tcSlideNumber{\texcast@prefix\thetexcastslide}%
   \ifx\texcast@s@name\@empty\xdef\tcSlideName{slide-\tcSlideNumber}\else\xdef\tcSlideName{\texcast@s@name}\fi
   \immediate\write\@auxout{\string\texcast@slideis{\tcSlideName}{\tcSlideNumber}}%
+  \gdef\texcast@maxstep{1}\def\texcast@tmpa{auto}\def\texcast@s@auto{}%
+  \ifx\texcast@s@steps\texcast@tmpa\def\texcast@s@auto{1}%
+    \edef\texcast@s@steps{\@ifundefined{texcast@as@\tcSlideName}{1}{\csname texcast@as@\tcSlideName\endcsname}}\fi
   \def\texcast@tmpa{keep}\ifx\texcast@s@dark\texcast@tmpa\def\texcast@jdark{"dark":"keep",}\else\let\texcast@jdark\@empty\fi
   \texcast@writenow{{"slide":"\texcast@str\tcSlideName","number":"\tcSlideNumber","steps":\texcast@s@steps,%
     "layout":"\texcast@s@layout","status":"\texcast@s@status","transition":"\texcast@str\texcast@s@transition",\texcast@jdark%
@@ -259,7 +267,7 @@
   \ifnum\texcast@c@step>\texcast@caplast\relax\else
     \PackageError{texcast}{\string\tcCaption\space on step \texcast@c@step\space comes after one on step \texcast@caplast}
       {A slide's captions go in the order of their steps; each starts on a later step than the one before.}\fi
-  \xdef\texcast@caplast{\number\texcast@c@step}%
+  \xdef\texcast@caplast{\number\texcast@c@step}\texcast@stepseen{\texcast@caplast}%
   \global\advance\texcast@capn 1
   \expandafter\xdef\csname texcast@capstep@\the\texcast@capn\endcsname{\number\texcast@c@step}%
   \expandafter\gdef\csname texcast@captext@\the\texcast@capn\endcsname{#2}%

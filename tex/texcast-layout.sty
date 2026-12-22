@@ -123,6 +123,8 @@
 %   at={<step>}{x=.., y=.., rotate=.., scale=.., opacity=..}   move it (texcast-tween.sty)
 %   morph=<name>       one version of a morphing object: versions with the same name, shown
 %                      on neighbouring steps, glide into each other in HTML (texcast-tween.sty)
+%   hidden             keep it unseen until a \tcPlay shows it (texcast-play.sty); an object that
+%                      a \tcPlay names by its id is played symbol by symbol in HTML
 %   node=<tikz options> anything else for the node
 % Content placed in a region (no below= and friends) is measured, and a "TeXCast fit:"
 % line is logged when it is wider or taller than the region or grid cell.
@@ -205,12 +207,14 @@
     \texcast@fit{\texcast@tmpb\space width}{\wd\texcast@measurebox}{\dimexpr\texcast@xb mm-\texcast@xa mm+.1mm\relax}%
     \texcast@fit{\texcast@tmpb\space height}{\dimexpr\ht\texcast@measurebox+\dp\texcast@measurebox\relax}{\dimexpr\texcast@yb mm-\texcast@ya mm+.1mm\relax}%
   \fi\fi
+  \texcast@playlook\ifx\texcast@p@played\@empty
   \ifx\texcast@p@morph\@empty
   \ifx\texcast@p@keys\@empty
     \edef\texcast@tmpb{\noexpand\node[\unexpanded\expandafter{\texcast@nodeopts}] \texcast@name at ($(\texcast@at)+(\texcast@shift)$)}%
     \texcast@tmpb{\texcast@body};%
   \else\texcast@moveput{#2}\fi
   \else\texcast@morphput{#2}\fi
+  \else\texcast@playput{#2}\fi
   \endgroup}
 \newcommand\texcast@measurenode[2]{\texcast@measure{\tikz\node[#1]{#2};}}
 \def\texcast@getregion#1#2#3#4{\def\texcast@xa{#1}\def\texcast@ya{#2}\def\texcast@xb{#3}\def\texcast@yb{#4}}

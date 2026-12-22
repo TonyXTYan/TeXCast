@@ -1,0 +1,293 @@
+%% texcast-play.sty
+%% TeXCast played animations: \tcPlay{Write}{formula}, \tcPlay[to=b]{Transform}{a} and the rest
+%% of Manim's animations, written in the slide's .tex file; named symbols (\tcSym) and numbers
+%% that count (\tcDecimal). The HTML player plays them, symbol by symbol; PDFs show each step
+%% as it is once its animations are over.
+%% Copyright (C) 2026 TonyXTYan and the TeXCast contributors
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   https://www.latex-project.org/lppl.txt
+%% and version 1.3c or later is part of all distributions of LaTeX
+%% version 2008 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is TonyXTYan.
+%%
+%% This work consists of the files listed in MANIFEST.md.
+\NeedsTeXFormat{LaTeX2e}[2022-11-01]
+\ProvidesPackage{texcast-play}[2026-12-22 v0.2.0-dev TeXCast played animations]
+%
+% \tcPlay[keys]{<animation>}{<objects>}
+%   <objects>     ids of \tcPut items on this slide (a comma list plays the same animation on
+%                 each); <id>.<name> is a symbol named with \tcSym inside one, <id>.<n> or
+%                 <id>.<n>-<m> its n-th part (glyph or line) by the order it is drawn in
+%   <animation>   Create, Write, FadeIn, GrowFromCenter, Transform, TransformMatchingTex, Indicate,
+%                 Circumscribe, MoveAlongPath, .. : Manim's names, listed with their options in
+%                 docs/ANIMATIONS.md
+%   step=<n>      the step it plays on (default: the step after the \tcPlay before it, 2 for the
+%                 first, so the slide opens before anything moves; step=1 plays on arriving)
+%   with, then    on the same step as the \tcPlay before it: at the same time, or after all of
+%                 that step's animations so far
+%   time=<s>      how long it takes (Manim's run_time); delay=<s> before it starts
+%   ease=<curve>  its speed curve (Manim's rate_func): smooth, linear, there_and_back, ..
+%   lag=<f>       with several objects, each starts this fraction of time= after the one before
+%   lag ratio=<f> the same between the symbols of one object
+%   speed={0:1,0.5:0.2,1:1}   change its speed on the way (Manim's ChangeSpeed)
+%   loop          play it over and over, until the slide is left or until=<step>
+%   any option of the animation: to=<id>, shift={x,y} (mm), color=<colour>, angle=<degrees>, ..
+% An object that an animation brings in (Create, FadeIn, .. or as to=) waits unseen until then;
+% \tcPut[hidden] keeps one unseen until some animation shows it (a path to move along, say).
+% PDFs, handouts and print show objects as LaTeX sets them wherever they look the same after a
+% step, and a picture of the rest (tools/texcast makes it with the player's own code). Without
+% tools/texcast, objects still come and go on their steps, unmoved.
+%
+% The kind of each animation, for a document built without tools/texcast (the same as in
+% tools/html/play.js; tests/play.test.js compares them): i brings in, o takes away, c changes,
+% t turns into to= and keeps its name, r is replaced by to=, f leaves a copy as to=, v draws over,
+% w waits
+\def\texcast@playkind#1#2{\@for\texcast@tmpa:=#2\do{\expandafter\def\csname texcast@pk@\texcast@tmpa\endcsname{#1}}}
+\texcast@playkind i{Create,DrawBorderThenFill,Write,SpiralIn,ShowIncreasingSubsets,ShowSubmobjectsOneByOne,%
+  AddTextLetterByLetter,AddTextWordByWord,TypeWithCursor,FadeIn,GrowFromCenter,GrowFromPoint,GrowFromEdge,GrowArrow,%
+  SpinInFromNothing,Add}
+\texcast@playkind o{Uncreate,Unwrite,RemoveTextLetterByLetter,UntypeWithCursor,FadeOut,ShrinkToCenter,Remove}
+\texcast@playkind t{Transform,ClockwiseTransform,CounterclockwiseTransform}
+\texcast@playkind r{ReplacementTransform,FadeTransform,FadeTransformPieces,TransformMatchingShapes,TransformMatchingTex}
+\texcast@playkind f{TransformFromCopy}
+\texcast@playkind c{Animate,ApplyMethod,MoveToTarget,ApplyFunction,FadeToColor,ScaleInPlace,Rotate,Rotating,ApplyMatrix,%
+  ApplyPointwiseFunction,ApplyPointwiseFunctionToCenter,ApplyComplexFunction,SaveState,Restore,CyclicReplace,Swap,Homotopy,%
+  SmoothedVectorizedHomotopy,ComplexHomotopy,PhaseFlow,MoveAlongPath,MaintainPositionRelativeTo,UpdateFromAlphaFunc,%
+  Indicate,Wiggle,ApplyWave,Blink,ChangeDecimalToValue,ChangingDecimal,AlwaysRotate,AlwaysShift,UpdateFromFunc,%
+  always_rotate,always_shift,always,f_always}
+\texcast@playkind v{FocusOn,Flash,ShowPassingFlash,ShowPassingFlashWithThinningStrokeWidth,Circumscribe,Broadcast,%
+  AnimatedBoundary,TracedPath}
+\texcast@playkind w{Wait}
+% what Indicate, Flash, Circumscribe and the like draw with when color= is not given; a style or
+% a deck may define it otherwise
+\definecolor{tcPlay}{HTML}{D9480F}
+%
+% ---------------------------------------------------------------- \tcPlay
+\newcommand\texcast@playopt[2]{% name value: one option as JSON (a value is kept as typed)
+  \texcast@notejson{#2}%
+  \edef\texcast@pl@opts{\unexpanded\expandafter{\texcast@pl@opts}\ifx\texcast@pl@opts\@empty\else,\fi
+    "\detokenize{#1}":"\texcast@notestr"}}
+\newcommand\texcast@playcolour[2]{\texcast@hexof{#2}\edef\texcast@tmpa{\noexpand\texcast@playopt{#1}{\texcast@chex}}\texcast@tmpa}
+\newcommand\texcast@playcolours[2]{\def\texcast@pl@list{}\@for\texcast@pl@one:=#2\do{\texcast@hexof{\texcast@pl@one}%
+    \edef\texcast@pl@list{\ifx\texcast@pl@list\@empty\else\texcast@pl@list,\fi\texcast@chex}}%
+  \edef\texcast@tmpa{\noexpand\texcast@playopt{#1}{\texcast@pl@list}}\texcast@tmpa}
+% an option that names another object: that object is played too (its drawing is needed)
+\newcommand\texcast@playref[2]{\edef\texcast@tmpa{#2}\edef\texcast@pl@refs{\texcast@pl@refs,\texcast@tmpa}%
+  \edef\texcast@tmpa{\noexpand\texcast@playopt{#1}{\texcast@tmpa}}\texcast@tmpa}
+\pgfkeys{/texcast/play/.is family,/texcast/play/.cd,
+  step/.store in=\texcast@pl@step,
+  with/.code={\def\texcast@pl@when{with}}, then/.code={\def\texcast@pl@when{then}},
+  loop/.code={\texcast@playopt{loop}{true}},
+  until/.code={\edef\texcast@tmpa{\noexpand\texcast@playopt{until}{\number\numexpr#1\relax}}\texcast@tmpa},
+  color/.code={\texcast@playcolour{color}{#1}}, colour/.code={\texcast@playcolour{color}{#1}},
+  fill/.code={\texcast@playcolour{fill}{#1}}, stroke/.code={\texcast@playcolour{stroke}{#1}},
+  point color/.code={\texcast@playcolour{point_color}{#1}}, point_color/.code={\texcast@playcolour{point_color}{#1}},
+  stroke color/.code={\texcast@playcolour{stroke_color}{#1}}, stroke_color/.code={\texcast@playcolour{stroke_color}{#1}},
+  colors/.code={\texcast@playcolours{colors}{#1}},
+  to/.code={\edef\texcast@pl@to{#1}\texcast@playref{to}{#1}}, path/.code={\texcast@playref{path}{#1}},
+  about/.code={\texcast@playpoint{about}{#1}}, scale about/.code={\texcast@playpoint{scale_about}{#1}},
+  point/.code={\texcast@playpoint{point}{#1}}, focal point/.code={\texcast@playpoint{focal_point}{#1}},
+  target position/.code={\texcast@playpoint{target_position}{#1}}, target_position/.code={\texcast@playpoint{target_position}{#1}},
+  move to/.code={\texcast@playpoint{move_to}{#1}}, move_to/.code={\texcast@playpoint{move_to}{#1}},
+  .unknown/.code={\ifx\pgfkeysnovalue#1\edef\texcast@tmpa{\noexpand\texcast@playopt{\pgfkeyscurrentname}{true}}%
+    \else\edef\texcast@tmpa{\noexpand\texcast@playopt{\pgfkeyscurrentname}{\unexpanded{#1}}}\fi\texcast@tmpa}}
+% a point: x,y in mm on the canvas, or an object (<id>, <id>.<symbol>, or <id>.north west)
+\newcommand\texcast@playpoint[2]{\in@{,}{#2}\ifin@\edef\texcast@tmpa{\noexpand\texcast@playopt{#1}{#2}}\texcast@tmpa
+  \else\texcast@playref{#1}{#2}\fi}
+\def\texcast@baseid#1{\expandafter\texcast@baseid@i#1.\@nil}\def\texcast@baseid@i#1.#2\@nil{#1}
+\gdef\texcast@playlast{1}\gdef\texcast@playdrawn{0}
+\g@addto@macro\texcast@ids@page{\gdef\texcast@playlast{1}\gdef\texcast@playdrawn{0}}
+\NewDocumentCommand\tcPlay{O{} m m}{\begingroup
+  \def\texcast@pl@step{}\def\texcast@pl@when{at}\def\texcast@pl@opts{}\def\texcast@pl@to{}\def\texcast@pl@refs{}%
+  \pgfkeys{/texcast/play/.cd,#1}%
+  \ifx\texcast@pl@step\@empty\def\texcast@tmpa{at}%
+    \ifx\texcast@pl@when\texcast@tmpa\edef\texcast@pl@step{\the\numexpr\texcast@playlast+1\relax}%
+    \else\let\texcast@pl@step\texcast@playlast\fi\fi
+  \edef\texcast@pl@step{\number\numexpr\texcast@pl@step\relax}%
+  \global\let\texcast@playlast\texcast@pl@step\texcast@stepseen{\texcast@pl@step}%
+  \edef\texcast@pl@name{\detokenize{#2}}%
+  \@ifundefined{texcast@pk@\texcast@pl@name}{\PackageError{texcast}{No animation called `\texcast@pl@name'}
+    {docs/ANIMATIONS.md lists them; their names are Manim's, such as Create, Write, FadeIn, Transform.}\def\texcast@pl@kind{w}}%
+    {\edef\texcast@pl@kind{\csname texcast@pk@\texcast@pl@name\endcsname}}%
+  \texcast@iffirststep{\iftexcast@measuring\else
+    \def\texcast@pl@list{}\def\texcast@pl@ids{}\edef\texcast@pl@objs{\zap@space#3 \@empty}%
+    \@for\texcast@n:=\texcast@pl@objs\do{\ifx\texcast@n\@empty\else
+      \edef\texcast@pl@list{\texcast@pl@list\ifx\texcast@pl@list\@empty\else,\fi"\texcast@str\texcast@n"}\fi}%
+    \texcast@writenow{{"play":"\texcast@pl@name","slide":"\texcast@str\tcSlideName","step":\texcast@pl@step,"when":"\texcast@pl@when",%
+      "effect":"\texcast@pl@name","targets":[\texcast@pl@list],"opts":{\texcast@pl@opts}}}%
+    \immediate\write\@auxout{\string\texcast@playev{\tcSlideName}{\texcast@pl@step}{\texcast@pl@kind}{\texcast@pl@objs}{\texcast@pl@to}{\texcast@pl@refs}}%
+  \fi}%
+  \iftexcast@layers\else\ifnum\texcast@playdrawn=0 \texcast@playpicture\fi\fi
+  \gdef\texcast@playdrawn{1}%
+  \endgroup\ignorespaces}
+\texcast@addshort\Play\tcPlay
+%
+% The plays of each slide, from the .aux file of the run before: an object is set before the
+% \tcPlay that names it is read. \texcast@playev{slide}{step}{kind}{objects}{to}{other objects named}
+\newcommand\texcast@playev[6]{%
+  \@ifundefined{texcast@pe@#1}{\expandafter\gdef\csname texcast@pe@#1\endcsname{}}{}%
+  \expandafter\g@addto@macro\csname texcast@pe@#1\endcsname{\texcast@pev{#2}{#3}{#4}{#5}}%
+  \begingroup\edef\texcast@tmpa{#4#6}\@for\texcast@n:=\texcast@tmpa\do{\ifx\texcast@n\@empty\else
+    \edef\texcast@tmpb{\texcast@baseid{\texcast@n}}%
+    \expandafter\gdef\csname texcast@po@#1@\texcast@tmpb\endcsname{1}\fi}\endgroup}
+% (at the end of the run the .aux file is read again: nothing to add then)
+\newcommand\texcast@playev@done[6]{}
+\AtEndDocument{\global\let\texcast@playev\texcast@playev@done}
+% what tools/html/plays.js worked out: which objects a page shows as they are, and its picture
+\newcommand\texcast@playstate[5]{\expandafter\gdef\csname texcast@ps@#1@#2@#3@#4\endcsname{#5}}
+\newcommand\texcast@playknown[3]{\expandafter\gdef\csname texcast@pn@#1@#2@#3\endcsname{1}}
+\newcommand\texcast@playstill[4]{\expandafter\gdef\csname texcast@pp@#1@#2@#3\endcsname{#4}}
+\AddToHook{begindocument/end}{\iftexcast@beamer\iftexcast@layers\else\begingroup\makeatletter\endlinechar=-1
+  \InputIfFileExists{\TeXCastComponentDir/plays.tex}{}{}\endgroup\fi\fi}
+% the step this page shows (the last one in handouts and print), in \texcast@s
+\newcommand\texcast@playstep{\edef\texcast@s{\tcThisStep}\ifnum\texcast@s=99 \edef\texcast@s{\ifdefined\texcast@s@steps\texcast@s@steps\else1\fi}\fi}
+% the picture of what is moved, turned or recoloured on this page, over the whole page
+\newcommand\texcast@playpicture{\texcast@playstep
+  \@ifundefined{texcast@pp@\tcSlideName @\texcast@s @\texcast@thissub}{}{%
+    \edef\texcast@tmpa{\TeXCastComponentDir/\csname texcast@pp@\tcSlideName @\texcast@s @\texcast@thissub\endcsname.pdf}%
+    \IfFileExists{\texcast@tmpa}{%
+      \iftexcast@figcanvas\edef\texcast@pl@w{\texcast@pagewf}\edef\texcast@pl@h{\texcast@pagehf}%
+      \else\edef\texcast@pl@w{\tcCanvasWidth}\edef\texcast@pl@h{\tcCanvasHeight}\fi
+      \edef\texcast@tmpb{\noexpand\node[anchor=south west,inner sep=0pt,outer sep=0pt] at (-\texcast@offx,-\texcast@offy)
+        {\noexpand\includegraphics[width=\texcast@pl@w mm,height=\texcast@pl@h mm]{\texcast@tmpa}};}\texcast@tmpb}%
+      {\texcast@log{play}{slide \tcSlideNumber\space(\tcSlideName): no picture \texcast@tmpa\space yet (tools/texcast makes it)}}}}
+%
+% ---------------------------------------------------------------- the objects
+% \tcPut looks here first: an object that a \tcPlay on its slide names is drawn by the player,
+% symbol by symbol, so it goes on a page of its own in the layers build, like a moving object.
+\pgfkeys{/texcast/put/.cd,hidden/.code={\def\texcast@p@hidden{1}}}
+\def\texcast@p@hidden{}
+\newcommand\texcast@playlook{\def\texcast@p@played{}%
+  \ifx\texcast@p@id\@empty\ifx\texcast@p@hidden\@empty\else\PackageError{texcast}{hidden needs id=}
+      {A hidden object waits for a \string\tcPlay, which names it by its id.}\fi
+  \else\@ifundefined{texcast@po@\tcSlideName @\texcast@p@id}{\ifx\texcast@p@hidden\@empty\else\def\texcast@p@played{1}\fi}%
+    {\def\texcast@p@played{1}}\fi}
+% called by \tcPut; #1 is the content
+\newcommand\texcast@playput[1]{%
+  \def\texcast@tmpa{}\ifx\texcast@p@keys\@empty\else\def\texcast@tmpa{at=}\fi
+  \ifx\texcast@p@morph\@empty\else\def\texcast@tmpa{morph=}\fi\ifx\texcast@p@anim\@empty\else\def\texcast@tmpa{from=, until= or preset=}\fi
+  \ifx\texcast@tmpa\@empty\else\PackageError{texcast}{`\texcast@p@id' is played by \string\tcPlay\space and also has \texcast@tmpa}
+    {Use \string\tcPlay\space for it all: {FadeIn}, {FadeOut} and {Animate} show, hide and move it.}\fi
+  \path ($(\texcast@at)+(\texcast@shift)$) coordinate (tcplay-base);
+  \pgfpointanchor{tcplay-base}{center}\texcast@mmof\texcast@bx{\pgf@x}\texcast@mmof\texcast@by{\pgf@y}%
+  \def\texcast@pl@now{0}\iftexcast@layers\else\texcast@playstep\texcast@playvisible\fi
+  \ifnum\texcast@pl@now=1
+    \edef\texcast@tmpb{\noexpand\node[\unexpanded\expandafter{\texcast@nodeopts}] \texcast@name at (\texcast@bx,\texcast@by)}%
+    \texcast@tmpb{#1};%
+  \else
+    % an empty node of the same size, for below= and friends
+    \edef\texcast@tmpb{\noexpand\texcast@measurenode{\unexpanded\expandafter{\texcast@nodeopts}}}%
+    \texcast@tmpb{#1}%
+    \edef\texcast@tmpb{\noexpand\node[anchor=\texcast@anchor,inner sep=0pt,minimum width=\the\wd\texcast@measurebox,
+      minimum height=\the\dimexpr\ht\texcast@measurebox+\dp\texcast@measurebox\relax] \texcast@name at (\texcast@bx,\texcast@by) {};}%
+    \texcast@tmpb
+    \iftexcast@layers\texcast@iffirststep{\xdef\texcast@layerqueue{\unexpanded\expandafter{\texcast@layerqueue}%
+      \noexpand\texcast@layerpage{\texcast@p@id}{\tcSlideName}{\unexpanded\expandafter{\texcast@nodeopts}}%
+      {\texcast@bx}{\texcast@by}{\unexpanded{#1}}}}\fi
+  \fi
+  \texcast@iffirststep{%
+    \pgfpointanchor{\texcast@p@id}{south west}\texcast@mmof\texcast@ex{\pgf@x}\texcast@mmof\texcast@ey{\pgf@y}%
+    \pgfpointanchor{\texcast@p@id}{north east}%
+    \texcast@mmof\texcast@ew{\dimexpr\pgf@x-\texcast@ex mm\relax}\texcast@mmof\texcast@eh{\dimexpr\pgf@y-\texcast@ey mm\relax}%
+    \texcast@hexof{tcPlay}%
+    \texcast@writenow{{"obj":"\texcast@str\texcast@p@id","slide":"\texcast@str\tcSlideName",\ifx\texcast@p@hidden\@empty\else"hidden":true,\fi
+      "x":\texcast@jx{\texcast@ex},"y":\texcast@jy{\texcast@ey},"w":\texcast@ew,"h":\texcast@eh,"canvas":\texcast@jcanvas,"accent":"\texcast@chex"}}}}
+% \texcast@pl@now: 1 when this page shows the object as LaTeX sets it. From plays.js when it has
+% been here (a picture then shows an object that looks different); else from the kinds alone.
+\newcommand\texcast@playvisible{%
+  \@ifundefined{texcast@pn@\tcSlideName @\texcast@s @\texcast@thissub}{\texcast@playguess}%
+    {\@ifundefined{texcast@ps@\tcSlideName @\texcast@s @\texcast@thissub @\texcast@p@id}{\def\texcast@pl@now{0}}{\def\texcast@pl@now{1}}}}
+% going through the plays: \texcast@v@<id> says whether an object shows, \texcast@f@<id> which
+% object it looks like (after a Transform, the one it was turned into)
+\newcommand\texcast@playguess{\begingroup
+  \def\texcast@pl@all{}\let\texcast@pev\texcast@pev@start\@nameuse{texcast@pe@\tcSlideName}%
+  \texcast@pknown{\texcast@p@id}{1}\ifx\texcast@p@hidden\@empty\else\@namedef{texcast@v@\texcast@p@id}{0}\fi
+  \let\texcast@pev\texcast@pev@play\@nameuse{texcast@pe@\tcSlideName}%
+  \gdef\texcast@pl@found{0}%
+  \@for\texcast@n:=\texcast@pl@all\do{\ifx\texcast@n\@empty\else\edef\texcast@tmpa{\csname texcast@f@\texcast@n\endcsname}%
+    \ifx\texcast@tmpa\texcast@p@id\ifnum\csname texcast@v@\texcast@n\endcsname=1 \gdef\texcast@pl@found{1}\fi\fi\fi}%
+  \endgroup\let\texcast@pl@now\texcast@pl@found}
+\newcommand\texcast@pknown[2]{\edef\texcast@tmpb{#1}\expandafter\ifx\csname texcast@v@\texcast@tmpb\endcsname\relax
+  \expandafter\edef\csname texcast@v@\texcast@tmpb\endcsname{#2}\expandafter\let\csname texcast@f@\texcast@tmpb\endcsname\texcast@tmpb
+  \edef\texcast@pl@all{\texcast@pl@all,\texcast@tmpb}\fi}
+% the first play that names an object says whether it was there before
+\newcommand\texcast@pev@start[4]{\@for\texcast@n:=#3\do{\ifx\texcast@n\@empty\else
+    \edef\texcast@tmpa{\texcast@baseid{\texcast@n}}%
+    \texcast@pknown{\texcast@tmpa}{\ifx i#2\ifx\texcast@tmpa\texcast@n0\else1\fi\else1\fi}\fi}%
+  \if\relax\detokenize{#4}\relax\else\edef\texcast@tmpa{\texcast@baseid{#4}}\texcast@pknown{\texcast@tmpa}{0}\fi}
+\newcommand\texcast@pev@play[4]{\ifnum#1>\texcast@s\else
+  \@for\texcast@n:=#3\do{\ifx\texcast@n\@empty\else\edef\texcast@tmpa{\texcast@baseid{\texcast@n}}%
+    \ifx\texcast@tmpa\texcast@n % a symbol of an object comes and goes only in the picture
+      \ifx i#2\@namedef{texcast@v@\texcast@n}{1}\fi\ifx o#2\@namedef{texcast@v@\texcast@n}{0}\fi
+      \ifx r#2\@namedef{texcast@v@\texcast@n}{0}\fi
+      \ifx t#2\@namedef{texcast@v@\texcast@n}{1}\expandafter\edef\csname texcast@f@\texcast@n\endcsname{#4}\fi\fi\fi}%
+  \ifx r#2\@namedef{texcast@v@\texcast@baseid{#4}}{1}\fi\ifx f#2\@namedef{texcast@v@\texcast@baseid{#4}}{1}\fi\fi}
+%
+% ---------------------------------------------------------------- named symbols
+% \tcSym{<name>}{<content>}: names part of a formula (or of any text or picture). A symbol morph
+% takes a named part to the part with the same name in the other formula, whatever each looks
+% like, and \tcPlay can play it by itself (<id>.<name>). It changes nothing that is printed, and
+% takes a script after it: \tcSym{x}{x}^2.
+% On the layer pages it draws two squares of a hundredth of a point in reserved colours, one
+% before the content and one after, so that svgparts.py sees which of the page's glyphs stand
+% between them. Everywhere else it leaves an empty instruction, so spacing is the same in both.
+\newif\iftexcast@onlayer
+\newcount\texcast@symcount
+\newcommand\texcast@symmark[2]{\iftexcast@onlayer
+    \edef\texcast@tmpb{q \fpeval{round(#1/255,5)} \fpeval{round(trunc(#2/256,0)/255,5)} \fpeval{round((#2-256*trunc(#2/256,0))/255,5)} rg 0 0 .01 .01 re f Q}%
+    \expandafter\pgfsys@invoke\expandafter{\texcast@tmpb}\else\pgfsys@invoke{}\fi}
+\newcommand\texcast@symbol[2]{\iftexcast@onlayer
+    \@ifundefined{texcast@sym@\detokenize{#1}}{\global\advance\texcast@symcount 1
+      \expandafter\xdef\csname texcast@sym@\detokenize{#1}\endcsname{\the\texcast@symcount}%
+      \texcast@notejson{#1}\immediate\write\texcast@manifest{{"sym":\the\texcast@symcount,"name":"\texcast@notestr"}}}{}%
+    \texcast@symmark{254}{\csname texcast@sym@\detokenize{#1}\endcsname}#2%
+    \texcast@symmark{253}{\csname texcast@sym@\detokenize{#1}\endcsname}%
+  \else\pgfsys@invoke{}#2\pgfsys@invoke{}\fi}
+\NewDocumentCommand\tcSym{m +m}{\texcast@symnext{\texcast@symbol{#1}{#2}}}
+% with ^, _ or ' to follow, the content is grouped so that the script goes on it, not beside it
+\newcommand\texcast@symnext[1]{\@ifnextchar^{{#1}}{\@ifnextchar_{{#1}}{\@ifnextchar'{{#1}}{#1}}}}
+\texcast@addshort\Sym\tcSym
+%
+% ---------------------------------------------------------------- numbers that count
+% \tcDecimal[digits=<n>,plus]{<value>}: a number for \tcPlay[value=..]{ChangeDecimalToValue} and
+% [f=..]{ChangingDecimal}: digits= places after the point (default 2), plus shows a + sign. On its
+% layer page it also sets the digits 0 to 9, point and signs once each, out of sight, for the
+% player to write other values with.
+\pgfkeys{/texcast/decimal/.is family,/texcast/decimal/.cd,digits/.store in=\texcast@d@digits,plus/.code={\def\texcast@d@plus{1}}}
+\NewDocumentCommand\tcDecimal{O{} m}{\begingroup\def\texcast@d@digits{2}\def\texcast@d@plus{0}%
+  \pgfkeys{/texcast/decimal/.cd,#1}\edef\texcast@d@v{\fpeval{#2}}%
+  \pgfkeys{/pgf/number format/.cd,fixed,precision=\texcast@d@digits,fixed zerofill=true,1000 sep={}}%
+  \pgfmathprintnumberto[assume math mode=true]{\texcast@d@v}{\texcast@d@s}%
+  \ifnum\texcast@d@plus=1 \ifnum\fpeval{\texcast@d@v<0}=1 \else\edef\texcast@d@s{+\texcast@d@s}\fi\fi
+  \iftexcast@onlayer
+    \edef\texcast@tmpa{\noexpand\texcast@symbol{@num:\texcast@d@v:\texcast@d@digits:\texcast@d@plus}}%
+    \ensuremath{\expandafter\texcast@tmpa\expandafter{\texcast@d@s}%
+      \rlap{$\mathsurround=0pt \@tfor\texcast@d@c:=0123456789.-+\do{\edef\texcast@tmpa{\noexpand\texcast@symbol{@\texcast@d@c}{{\texcast@d@c}}}\texcast@tmpa}$}}%
+  \else\ensuremath{\pgfsys@invoke{}\texcast@d@s\pgfsys@invoke{}}\fi\endgroup}
+\texcast@addshort\Decimal\tcDecimal
+%
+% ---------------------------------------------------------------- symbol morphs
+% \tcPut[morph=<name>, morph by=symbols]{$..$}: versions of a formula (texcast-tween.sty) glide
+% symbol by symbol instead of as one picture: each symbol moves to the same symbol of the next
+% version, named parts (\tcSym) to the part of that name, and the rest fades (decision 56).
+%   morph by=symbols|object   (default object, or what \tcSetMorph gave)
+%   morph arc=<degrees>       the symbols move on arcs of this angle, not straight lines
+% \tcSetMorph{symbols}       the default for the deck. Between slides too (transition=morph).
+\def\texcast@defmorphby{object}
+\newcommand\tcSetMorph[1]{\def\texcast@defmorphby{#1}\texcast@deckrecord{\string\tcSetMorph{#1}}}
+\pgfkeys{/texcast/put/.cd,morph by/.store in=\texcast@p@morphby,morph arc/.store in=\texcast@p@morpharc}
+\def\texcast@p@morphby{}\def\texcast@p@morpharc{}
+\def\texcast@t@symbols{symbols}\def\texcast@t@object{object}
+% called by \texcast@morphput before its manifest record, and in it
+\newcommand\texcast@morphhow{\ifx\texcast@p@morphby\@empty\let\texcast@p@morphby\texcast@defmorphby\fi
+  \ifx\texcast@p@morphby\texcast@t@symbols\else\ifx\texcast@p@morphby\texcast@t@object\else
+    \PackageError{texcast}{morph by=\texcast@p@morphby: use symbols or object}{}\fi\fi}
+\newcommand\texcast@morphjson{\ifx\texcast@p@morphby\texcast@t@symbols "by":"symbols",%
+  \ifx\texcast@p@morpharc\@empty\else"arc":\texcast@p@morpharc,\fi\fi}
+\endinput

@@ -37,7 +37,10 @@
   preset/.store in=\texcast@a@preset, id/.store in=\texcast@a@id, script/.store in=\texcast@a@script}
 \newcommand\texcast@animdefaults{\def\texcast@a@from{1}\def\texcast@a@until{}\def\texcast@a@preset{appear}%
   \def\texcast@a@id{}\def\texcast@a@script{}}
+% the highest step used on a slide so far, for steps=auto (texcast-slides.sty)
+\newcommand\texcast@stepseen[1]{\ifnum\numexpr#1\relax>\texcast@maxstep\relax\xdef\texcast@maxstep{\the\numexpr#1\relax}\fi}
 \NewDocumentCommand\tcAnim{O{} +m}{\begingroup\texcast@animdefaults\pgfkeys{/texcast/anim/.cd,#1}%
+  \texcast@stepseen{\texcast@a@from}\ifx\texcast@a@until\@empty\else\texcast@stepseen{\texcast@a@until+1}\fi
   \ifx\texcast@a@until\@empty\edef\texcast@spec{\texcast@ov\texcast@a@from-}\def\texcast@final{1}%
   \else\edef\texcast@spec{\texcast@ov\texcast@a@from-\texcast@ovend\texcast@a@until}\def\texcast@final{0}\fi
   \ifx\texcast@a@id\@empty\else\texcast@iffirststep{\texcast@writenow{{"anim":"\texcast@str\texcast@a@id",%
@@ -77,10 +80,12 @@
 % TikZ: drawings that come and go without moving anything.
 %   \draw[tc from=3] ..    shown from step 3 on (and in the final state)
 %   \draw[tc only=2-4] ..  shown on steps 2 to 4 only (not in the final state)
+\def\texcast@seenrange#1-#2-#3\@nil{\if\relax\detokenize{#1}\relax\else\texcast@stepseen{#1}\fi
+  \if\relax\detokenize{#2}\relax\else\texcast@stepseen{#2+1}\fi}
 \tikzset{
-  tc from/.code={\iftexcast@beamer\edef\texcast@tmpa{\noexpand\alt<\texcast@ov{#1}-|handout:1>}%
+  tc from/.code={\texcast@stepseen{#1}\iftexcast@beamer\edef\texcast@tmpa{\noexpand\alt<\texcast@ov{#1}-|handout:1>}%
     \texcast@tmpa{}{\pgfkeysalso{opacity=0,text opacity=0}}\fi},
-  tc only/.code={\iftexcast@beamer\texcast@mapspec{#1}\edef\texcast@tmpa{\noexpand\alt<\texcast@mapped|handout:0>}%
+  tc only/.code={\texcast@seenrange#1--\@nil\iftexcast@beamer\texcast@mapspec{#1}\edef\texcast@tmpa{\noexpand\alt<\texcast@mapped|handout:0>}%
     \texcast@tmpa{}{\pgfkeysalso{opacity=0,text opacity=0}}\else
     \pgfkeysalso{opacity=0,text opacity=0}\fi}}
 %
