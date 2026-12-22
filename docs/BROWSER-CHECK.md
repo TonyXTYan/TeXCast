@@ -33,7 +33,7 @@ higher resolution, and more and more confetti falls, until each no longer moves 
 | Two black holes merging, drawn by the graphics card | a heavy figure in WebGL: one light ray for each pixel |
 | A spinning black hole and its rings, drawn by the graphics card | a lighter one, several times cheaper |
 | The same hole, drawn by the processor | the same sums in plain JavaScript, on a canvas |
-| Confetti, moved by TeXCast alone | TeXCast's own animations: up to 3200 pieces drawn in LaTeX, each falling by a [`\Play`](ANIMATIONS.md) |
+| Confetti, moved by TeXCast alone | TeXCast's own animations: up to 12800 pieces drawn in LaTeX, each falling by a [`\Play`](ANIMATIONS.md) |
 | A gravitational wave, in dots | a figure that redraws its shapes with `svg()` for every frame, as most figures do |
 
 "Smooth" is at least nine in ten of the frames that the screen shows, up to 60 a second. "Usable" is 27 a second or more, about a film's. The page also says

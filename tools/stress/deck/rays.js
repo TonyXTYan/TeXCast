@@ -6,7 +6,7 @@ var StressRays = (() => {
   'use strict';
   const wide = lines => 2 * Math.round(lines * 8 / 9);
   function gpu(canvas, code) { // a function that draws one frame, or null without WebGL 2
-    const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, powerPreference: 'high-performance'}); if (!gl) return null;
+    const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'}); if (!gl) return null;
     let size, time;
     const make = () => {
       const p = gl.createProgram();
@@ -17,6 +17,8 @@ var StressRays = (() => {
     make(); let last = 0; const draw = t => { last = t; gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(size, canvas.width, canvas.height); gl.uniform1f(time, t); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     // a computer that sleeps or changes its graphics card may drop the picture: draw it again when the card is back
     canvas.addEventListener('webglcontextlost', e => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { make(); draw(last); });
+    // a browser may drop what was drawn while the slide was hidden and show black: draw it again when it comes into view
+    draw.seen = new IntersectionObserver(e => { if (e.some(q => q.isIntersecting)) draw(last); }); draw.seen.observe(canvas);
     return draw; }
   function figure(name, {pixels, shader, ...more}) {
     TeXCast.component(name, {pixels, wide, ...more,
@@ -28,7 +30,7 @@ var StressRays = (() => {
         const update = q => { const h = Math.min(most, Math.max(9, Math.round(+q.lines))), w = wide(h), now = q.time + ' ' + h; if (now === was) return; was = now;
           if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } draw(+q.time); };
         update(p);
-        return {update, destroy() { const gl = p.by === 'graphics' && c.getContext('webgl2'), x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }}; }
+        return {update, destroy() { if (draw.seen) draw.seen.disconnect(); const gl = p.by === 'graphics' && c.getContext('webgl2'), x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }}; }
     }); }
 
   // a PNG, not squeezed, in base64: for the still in the PDF, which is made without a browser

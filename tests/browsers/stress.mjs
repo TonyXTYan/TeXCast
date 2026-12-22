@@ -31,7 +31,9 @@ for (const n of engines) {
     const hold = p.getByRole('button', {name: 'Hold it'});
     if (await hold.isVisible()) { await hold.click(); await state('running'); await state('done'); const h = await p.evaluate(() => [TeXCastStress.held.parts.length, document.querySelector('#held').textContent]); say(`${n}: the long run tells how it went`, h[0] === 12 && /^Held at /.test(h[1]), h); console.log('     ' + h[1]); }
     await p.getByRole('button', {name: 'Test again'}).click(); await p.getByRole('button', {name: 'Stop'}).click(); await state('done'); say(`${n}: it can be stopped`, /You stopped/.test(await p.locator('h1').textContent()));
-    for (const [what, step] of [['merger', 1], ['hole', 1], ['confetti', 7]]) { await p.goto(URL0 + `deck.html?motion=${what === 'confetti' ? 'on' : 'off'}#${what}.${step}`); await p.reload(); await p.waitForTimeout(2500); await p.screenshot({path: path.join(SHOTS, `${n}-${what}.png`)}); }
+    for (const [what, step] of [['merger', 1], ['hole', 1], ['confetti', 7]]) { await p.goto(URL0 + `deck.html?motion=${what === 'confetti' ? 'on' : 'off'}#${what}.${step}`); await p.reload(); await p.waitForTimeout(2500); const shot = await p.screenshot({path: path.join(SHOTS, `${n}-${what}.png`)});
+      const lit = await p.evaluate(async b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 160; c.height = 90; g.drawImage(i, 0, 0, 160, 90); const d = g.getImageData(0, 10, 160, 60).data; let k = 0; for (let q = 0; q < d.length; q += 4) k += d[q] + d[q + 1] + d[q + 2] > 90; return k / 9600; }, shot.toString('base64'));
+      say(`${n}: the ${what} shows on its slide when nothing moves`, lit > .1, lit); }
     say(`${n}: nothing else went wrong`, !wrong.length, wrong);
   } catch (e) { say(`${n} ran the page`, false, String(e).slice(0, 400)); }
   finally { await b.close(); }

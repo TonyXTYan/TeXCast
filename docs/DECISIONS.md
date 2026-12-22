@@ -882,7 +882,7 @@ Two parts leave the figure out and measure TeXCast. Confetti is drawn in LaTeX a
 by `svg()` are there because most figures are made that way.
 
 The confetti needed something new. A `\Play` for each piece worked, but 400 of them took over a minute to build, since LaTeX reads every one on every step. With `each`, one
-`UpdateFromFunc` moves all the parts of an object, by formulas that know a part's number and place. Now 3200 pieces take eight lines.
+`UpdateFromFunc` moves all the parts of an object, by formulas that know a part's number and place. Now 12800 pieces take ten lines.
 
 The test plays an ordinary deck through the values that its sliders set. A frame counts as drawn when one pixel of it has been read back, since a browser may
 otherwise report a frame that the graphics card has only queued. That costs a little speed, so the numbers are slightly low.

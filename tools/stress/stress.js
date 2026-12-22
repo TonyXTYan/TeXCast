@@ -18,7 +18,7 @@
     {id: 'merger', figure: 'merger', name: 'the merger', title: 'Two black holes merging, drawn by the graphics card', about: 'A heavy figure in WebGL, one light ray for each pixel', loads: LINES, ...rays},
     {id: 'hole', figure: 'hole', name: 'the spinning black hole', title: 'A spinning black hole and its rings, drawn by the graphics card', about: 'A lighter one: a single hole, and a glowing disc around it', loads: LINES, ...rays},
     {id: 'processor', name: 'the hole without the graphics card', title: 'The same hole, drawn by the processor', about: 'The same sums in plain JavaScript, on a canvas', loads: [18, 26, 36, 52, 72, 104, 144, 208, 288, 416, 576, 1080], ...rays},
-    {id: 'confetti', name: 'confetti', title: 'Confetti, moved by TeXCast alone', about: 'No figure of its own: pieces drawn in LaTeX, each falling by one of TeXCast\'s animations', steps: true, loads: [25, 50, 100, 200, 400, 800, 1600, 3200], say: n => count(n) + ' pieces'},
+    {id: 'confetti', name: 'confetti', title: 'Confetti, moved by TeXCast alone', about: 'No figure of its own: pieces drawn in LaTeX, each falling by one of TeXCast\'s animations', steps: true, loads: [25, 50, 100, 200, 400, 800, 1600, 3200, 6400, 12800], say: n => count(n) + ' pieces'},
     {id: 'dots', key: 'dots', name: 'the wave', title: 'A gravitational wave, in dots', about: 'A figure that redraws its shapes for every frame, as most figures do', loads: [250, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000], say: n => count(n) + ' dots', rate: n => n, of: 'dots'}
   ];
   const API = window.TeXCastStress = {state: 'loading', scenes: [], display: 0, screen: 0, held: null, browser: navigator.userAgent, text};

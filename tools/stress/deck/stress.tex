@@ -15,11 +15,14 @@
   \AtBeginDocument{\global\expandafter\sbox\csname confetti#1\endcsname{\tikz[x=1mm,y=1mm]{\pgfmathsetseed{#1}\path(0,0)rectangle(160,90);
     \foreach\i in{1,...,#2}{\pgfmathtruncatemacro\k{mod(\i,5)}\edef\c{\ifcase\k tcA\or tcB\or tcC\or tcD\else tcE\fi}%
       \fill[\c,shift={(4+152*rnd,2+86*rnd)},rotate=360*rnd](-1,-.6)rectangle(1,.6);}}}}}
-\newcommand\throw[1]{%
-  \Put[id=c#1,in=page,align=south west]{\expandafter\usebox\csname confetti#1\endcsname}%
-  \Play[step=#1,time=0.2]{FadeIn}{c#1}
-  \Play[with,each,x={3*sin(t+k)},y={mod(y+3-(14+mod(k*0.618,1)*14)*t,96)-3-y},rotate={200*(mod(k*0.382,1)-0.5)*t}]{UpdateFromFunc}{c#1}}
+\newcommand\throw[2][]{%
+  \Put[id=c#2,in=page,align=south west]{\ifx\relax#1\relax\expandafter\usebox\csname confetti#2\endcsname\else#1\fi}%
+  \Play[step=#2,time=0.2]{FadeIn}{c#2}
+  \Play[with,each,x={3*sin(t+k)},y={mod(y+3-(14+mod(k*0.618,1)*14)*t,96)-3-y},rotate={200*(mod(k*0.382,1)-0.5)*t}]{UpdateFromFunc}{c#2}}
 \confetti{1}{25}\confetti{2}{25}\confetti{3}{50}\confetti{4}{100}\confetti{5}{200}\confetti{6}{400}\confetti{7}{800}\confetti{8}{1600}
+% more still, from the last box: turned over, so that no piece lies on another
+\newcommand\full{\expandafter\usebox\csname confetti8\endcsname}
+\newcommand\lay[1]{\rlap{\raisebox{\depth}{#1}}}
 \begin{document}
 
 \begin{tcslide}[steps=2,layout=plain,name=merger]{}
@@ -34,8 +37,10 @@
   \holes{processor}{hole}{72}{processor}\lines{processor}{9}{1080}
 \end{tcslide}
 
-\begin{tcslide}[steps=8,layout=plain,name=confetti]{}
-  \throw{1}\throw{2}\throw{3}\throw{4}\throw{5}\throw{6}\throw{7}\throw{8}
+\begin{tcslide}[steps=10,layout=plain,name=confetti]{}
+  \throw{1}\throw{2}\throw{3}\throw{4}\throw{5}\throw{6}\throw{7}\throw{8}%
+  \throw[\lay{\scalebox{-1}[1]{\full}}\raisebox{\depth}{\rotatebox{180}{\full}}]{9}%
+  \throw[\lay{\scalebox{1}[-1]{\full}}\lay{\scalebox{-1}[1]{\full}}\lay{\rotatebox{180}{\full}}\full]{10}
 \end{tcslide}
 
 \begin{tcslide}[steps=2,layout=plain,name=dots]{}
