@@ -5,7 +5,7 @@
   const make = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls;
     if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };   // text only: team names come from the audience
   const PHASE = {ready: 'Waiting to start', running: 'Playing', paused: 'Paused', unknown: 'In play'};
-  let tc, game = null, last = null, at = null, box, tiles = {}, chip, plot, empty, rows = new Map(), ROW = 40;
+  let tc, game = null, last = null, at = null, box, tiles = {}, chip, plot, empty, rows = new Map(), ROW = 40, came = 0;
 
   function build() {
     box = make('main', '', document.body);
@@ -44,6 +44,10 @@
     if (shown.length) [['classical', 'Classical limit'], ['quantum', 'Quantum limit']].forEach(([k, name], i) => { if (m[k] == null) return;
       const l = make('div', 'line ' + k, plot.lines); l.style.left = scale(m[k]) + '%'; l.style.height = ROW * shown.length + 'px';
       make('span', i ? 'after' : 'before', l, name + ' ' + (m.kind === 'rate' ? (100 * m[k]).toFixed(k === 'quantum' ? 1 : 0) + '%' : m[k].toFixed(k === 'quantum' ? 2 : 0))); });
+    // at a new place the rows start where they belong, also when the newest scores follow a moment later;
+    // from then on, a change of order glides
+    const still = performance.now() - came < 600;
+    plot.rows.classList.toggle('still', still);
     const seen = new Set();
     shown.forEach((t, i) => {
       let r = rows.get(t.id); seen.add(t.id);
@@ -60,7 +64,10 @@
     });
     rows.forEach((r, id) => { if (!seen.has(id)) { r.e.remove(); rows.delete(id); } });
     plot.rows.dataset.more = more > 0 ? 'and ' + more + ' more' : ''; plot.rows.style.height = ROW * shown.length + 'px';
+    if (still) { void plot.rows.offsetHeight; plot.rows.classList.remove('still'); }
   }
+  // the size that this place has. The frame itself may still be gliding there from the last one, so nothing is measured from it.
+  function place(a) { at = a; came = performance.now(); box.style.width = a.width + 'px'; box.style.height = a.height + 'px'; draw(); }
 
   // the host's buttons, in the presenter window
   function buttons(s) {
@@ -87,7 +94,7 @@
       if (tc.options.server) tc.status('connecting', 'Connecting');
     },
     shared(s) { hear(s); },
-    show(a) { at = a; if (game) game.watch(a.view !== 'counts'); draw(); },
+    show(a) { if (game) game.watch(a.view !== 'counts'); place(a); },
     step(a) { at = a; draw(); },
     hide() { at = null; if (game) game.watch(false); },   // it stays connected; the team list is not needed
     action(id) { if (game) game.act(id); },

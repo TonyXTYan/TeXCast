@@ -135,7 +135,9 @@ TeXCastPlugin({
 
 All of them are optional. `at` is `{view, options, slide, step, first, width, height}`: `first` is
 the place's first step, and the sizes are in CSS pixels, at 6 to the slide's millimetre. The player scales the frame with the
-slide, so lay it out once at that size; text then keeps its size on the slide.
+slide, so lay it out once at that size; text then keeps its size on the slide. Take the size from
+`at`, not from the window: when a plugin moves between two places on neighbouring slides, its frame glides and
+is for a moment still the old size.
 
 | `tc.` | |
 |---|---|

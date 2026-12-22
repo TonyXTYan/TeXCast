@@ -43,8 +43,10 @@ CHSH.game = function (address, tell) {
     // an empty list beside a count of teams is the server's cache, made for someone not watching
     if (watching && Array.isArray(d.teams) && (d.teams.length || !st.teams)) list = d.teams;
   }
-  const ask = () => { if (!watching) return; sock.send('request_teams_update'); clearTimeout(again);
-    again = setTimeout(() => { if (watching && st.link === 'live' && st.teams && !st.rows.length) ask(); }, 2500); };
+  // no teams in the answer: ask again as long as there should be some, and once even if not, because the server
+  // may have answered with what it knew a moment before the first ones joined
+  const ask = second => { if (!watching) return; sock.send('request_teams_update'); clearTimeout(again);
+    again = setTimeout(() => { if (watching && st.link === 'live' && !st.rows.length && (st.teams || !second)) ask(true); }, 2500); };
   const hear = {
     dashboard_update(d) { if (d.game_state) { if (d.game_state.mode) mode = d.game_state.mode; phase(d.game_state); }
       counts(d); if (num(d.total_answers_count) !== null) st.answers = d.total_answers_count; },
