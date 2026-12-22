@@ -30,6 +30,7 @@ The add-on is opt-in. Without `-P` or `-N` the HTML is exactly the plain player.
 | I | dark mode on or off (by default it follows the device) |
 | T · H | progress bar · slide and step number |
 | R | reset these views |
+| C | the plugin panel, in decks with plugins ([`PLUGINS.md`](PLUGINS.md)) |
 | ? | help; clicking a row does what its key does |
 
 Clicks: the right two thirds of the screen step on, the left third steps back. On touch
@@ -179,4 +180,6 @@ links. Other addresses (`javascript:`, `file:`, absolute paths) are dropped.
 instant)`, `next(instant)`, `prev(instant)`, `find(id)`, and `layersAt(i, step)`, the tweened and morphed layers
 to draw over a still of that step) and fires a `texcast:show` event
 on every move. An add-on listed in `window.TeXCast.addons` before `player.js` runs can
-take over keys and clicks; see `tools/html/present.js`.
+take over keys and clicks; see `tools/html/present.js`. With the presenting add-on,
+`TeXCast.present.tell(message)` sends a message from the slides window to the presenter window and its
+live view, or back, where it arrives as a `texcast:addon` event on `window` (`detail` is the message).

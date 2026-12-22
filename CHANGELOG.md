@@ -6,6 +6,19 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- Plugins: programs that run on a slide in the HTML player, over a still that PDFs show.
+  `\tcUsePlugin[options]{name}` loads one and `\tcPlugin[view=, session=, keep=, start=, ..]{name}{still}`
+  places it (short names `\UsePlugin`, `\Plugin`). A running copy keeps running from slide to slide.
+  Each is a folder with a `plugin.json`, found beside the deck, in `TEXCAST_PLUGINS` or in TeXCast's
+  `plugins/`, and runs in a sandboxed frame that reaches only the servers the deck names. One that connects
+  starts only on a press: on the still, in the panel that C opens, or in the presenter window,
+  which also shows it live and, in the speaker's copy (`-N`), has its host controls. New
+  `tex/texcast-plugin.sty`, `tools/html/plugins.js`, `docs/PLUGINS.md`. Decisions 54 to 57.
+- The CHSH Game plugin (`plugins/chsh-game`): `\tcChshJoin` puts the game's QR code and address on a
+  slide, `\tcChshGame` its live results. Example: `examples/plugins`, with a simulated game.
+- `\tcPut[dark=keep]` leaves one piece of a slide, such as a QR code, as drawn in dark mode. Decision 58.
+- For add-ons: `TeXCast.present.tell(message)` and the `texcast:addon` event pass messages between the
+  slides window and the presenter window.
 - On-screen buttons are chosen, none by default: `\tcSetControls{prev,next}` (or
   `tools/texcast -C`, `steps2html.py --controls`) picks the buttons the HTML player shows over the
   deck from prev, next (new: a step back and on), play, voice, dark, motion and explore; viewers

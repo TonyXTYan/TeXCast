@@ -13,6 +13,9 @@ TeXCast is tested with these versions. CI installs the same ones.
 | Node.js | 20 or newer (tweening: component stills, tests) | GitHub runner image |
 | rsvg-convert | Ubuntu 24.04 (component stills) | `librsvg2-bin` |
 | LaTeXML | 0.8.8 (web editions, `-W`) | Ubuntu 24.04 `latexml` |
+| qrcode (the CHSH Game plugin) | 1.51 | `texlive-latex-extra` |
+| CHSH Game (plugin test only) | commit c544ae0, and the latest `master` | GitHub |
+| playwright-core, Chrome (plugin test only) | 1.56.1, the runner's Chrome | npm, GitHub runner image |
 | kaobook | commit 22225a1 (gallery and tests only; not in Ubuntu's TeX Live) | `tools/pages/kaobook.sh` |
 | REVTeX 4.2, newpx (kaobook) | TeX Live 2023 (gallery and tests) | `texlive-publishers`, `texlive-fonts-extra`, `texlive-science`, `texlive-plain-generic`, `tex-gyre` |
 | latexml-oxide | 0.8.0 (`cargo +nightly install latexml --version 0.8.0 --locked`) | crates.io |

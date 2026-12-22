@@ -696,3 +696,63 @@ Motion and Explore stay on by default: they show only on touch screens and only 
 that needs them, and Motion is the only way a phone can turn on a figure that follows the
 device's tilt (iOS asks for permission on a tap). `\tcSetControls{}` turns them off too. The
 keys (I, K, V, E) work whatever shows.
+
+## 54. A plugin keeps one running copy, in a layer over the slides
+
+An embed (decision 9) is removed when its slide is left, which suits a figure and not a live game:
+it would drop its connection and its state each time. A plugin is a program that belongs to the
+talk, not to a slide. So a running copy, a *session*, is one frame in a layer above every slide,
+and slides have *places* where it shows. Between them it moves (and glides, as carried
+components do), and on a slide without a place it is hidden and goes on running. It has to be a layer
+because browsers reload a frame that is moved from one slide's element to another. One session shows
+at one place at a time; the build refuses two on a step and says to name a second session. The
+frame is laid out at a fixed 6 pixels to the slide's millimetre and scaled, so its text has a fixed
+size on the slide, like everything else. Embeds are unchanged.
+
+## 55. Plugins are sandboxed; what they reach is declared
+
+Component scripts run in the deck's own page, which is right for an author's own figures. A
+plugin is meant to be written by one person and used by another, in decks that carry speaker notes
+and are opened in a browser that is signed in to things. So its code runs in a frame with
+`sandbox="allow-scripts"` alone: an origin of its own, with no access to the deck, storage, popups
+or the page above. A content security policy in the frame allows the plugin's own scripts by their
+hashes, so nothing that a server sends can run, and allows connections only to the addresses that
+the deck gives in options which `plugin.json` lists under `connect`. It talks to the player over one
+message port, with a few plain messages, and what it sends is shown as text. The limits come from
+the browser rather than from trust in the plugin, and they can be read in `plugin.json`, in the
+build's output and in the player's panel. The one gap, a frame opening another address in itself, is
+closed as far as a page can (the player stops it) and written down in `PLUGINS.md`.
+
+## 56. Nothing connects until someone asks
+
+A deck is often a public page. If reaching a slide connected to its server, every reader would join
+the live game, wake its machine and count as a client. So a plugin that connects starts on a press: on
+the still, in the panel (C), or in the presenter window; once for the whole talk. The press is not
+remembered between visits. A plugin that connects to nothing starts with its slide. An
+author can choose `start=show`. The Connect button shows only while the pointer moves, as other
+buttons over the slide do (decision 53).
+
+## 57. Host controls belong to the speaker's copy, and the presenter window runs no second copy
+
+A plugin offers host actions as a list of names, and the player draws the buttons, so they look the same
+everywhere and never appear on the slide. They work only in a deck built with `-N`, which already is
+the copy that is not for others (decision 20). A server that takes orders from anyone needs its own
+lock; the docs say so.
+
+The presenter window shows the deck live in frames of its own (decision 40). A second running copy
+there would be a second client of the game. Instead its copy has no network at all and draws what
+the running one shares, and its buttons send their presses to the running one. The presenting add-on
+gained one general channel for this (`TeXCast.present.tell`, `texcast:addon`), which other add-ons
+can use.
+
+## 58. A box that dark mode leaves alone
+
+Dark mode inverts a slide, and many phones cannot read a QR code light on dark. `dark=keep`
+(decision 48) saves a whole slide, which is too much for one code on it. `\tcPut[dark=keep]` keeps
+one piece: the player lays an element over it whose `backdrop-filter` inverts it back before the
+slide's own filter turns it over. The slide's image is not touched, so nothing changes in light mode,
+in PDFs, or in a browser without backdrop filters, where the piece is inverted as before.
+
+The CHSH Game plugin draws its QR code in LaTeX, with the `qrcode` package, for the same reason that
+its scripts are in the page: the code is then in the PDF and the handout, and no other site is asked
+for it during a talk.
