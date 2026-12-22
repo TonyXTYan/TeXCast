@@ -251,9 +251,9 @@
       try { const a = d.pos.step, ok = await until(() => d.pos.step !== a, 4000); expect(ok, 'the figure did not move on'); f.contentWindow.document.querySelector('.tc-loop').click(); expect(!f.contentWindow.TeXCast.loop.on, 'the Pause button does not work'); } finally { f.remove(); } }}
   ]);
   group('All of it', [{id: 'errors', title: 'No errors while it ran', lost: 'Something went wrong inside TeXCast. Please report it with these results.', async run() { expect(!errors.length, [...new Set(errors)].slice(0, 3).join('; ')); }}]);
-  // those that need the press come first, while the browser still counts it; the window before full screen, because
-  // most browsers allow only one of the two for a press, and a talk needs the window more
-  const FIRST = ['presenter', 'fullscreen', 'recorded', 'voice'];
+  // those that need the press come first, while the browser still counts it. Most browsers allow a window or full screen
+  // for one press, not both, and a talk needs the window more; Firefox allows both when full screen is first
+  const FIRST = [...(/Firefox\//.test(navigator.userAgent) ? ['fullscreen', 'presenter'] : ['presenter', 'fullscreen']), 'recorded', 'voice'];
 
   function quietWav() { // a tenth of a second of silence, 8 kHz, 8 bit
     const n = 800, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), s = (o, t) => [...t].forEach((c, i) => { b[o + i] = c.charCodeAt(0); });
