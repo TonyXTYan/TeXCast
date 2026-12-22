@@ -7,6 +7,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `texcast.sty`: main package, options, release dates
 - `texcast-core.sty`: modes, roles, manifest, fit checks
 - `texcast-layout.sty`: canvas, regions, `\tcPut`, `\tcColumn`
+- `texcast-play.sty`: played animations (`\tcPlay`), named symbols (`\tcSym`), numbers (`\tcDecimal`), symbol morphs
 - `texcast-anim.sty`: steps and animation presets
 - `texcast-slides.sty`: `tcslide`, deck parts, references, speaker notes, captions, links between decks
 - `texcast-media.sty`: image sequences (`\tcFrames`) and live embeds (`\tcEmbed`)
@@ -20,6 +21,8 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `html/steps2html.py`, `html/player.css`, `html/player.js`, `html/motion.js`, `html/theme.js`: HTML player, its motion setting and dark mode
 - `html/tween.js`: how values move between key steps (player and stills)
 - `html/stills.js`: PDF stills of components
+- `html/play.js`: played animations and symbol morphs (player and PDFs); `html/plays.js`: their PDF pictures;
+  `html/svgparts.py`: takes an object's page apart into glyphs and lines
 - `html/present.js`, `html/present.css`: presenting add-on for the HTML player
 - `pages/gallery.py`: install the example gallery, render print views and format source downloads
 - `html/loop.js`: looping add-on for the HTML player (figures that play by themselves)
@@ -40,7 +43,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 
 ## Tests
 
-- `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`,
+- `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`, `tests/play.test.js`,
   `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/html.sh`, `tests/gallery_test.py`,
   `tests/plugins.test.js`, `tests/plugins.sh`, `tests/plugins/live.mjs` (plugins),
   `tests/web.sh` (web editions), `tests/compat/` (class tests)

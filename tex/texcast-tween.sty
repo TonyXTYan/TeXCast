@@ -73,7 +73,7 @@
 \def\texcast@keyloop#1#2{\ifx\texcast@end#1\expandafter\@gobble\else\expandafter\@firstofone\fi
   {\texcast@onekey{#1}{#2}\texcast@keyloop}}
 \def\texcast@end{\texcast@end}
-\newcommand\texcast@onekey[2]{%
+\newcommand\texcast@onekey[2]{\texcast@stepseen{#1}%
   \def\texcast@k@ease{ease-in-out}\def\texcast@k@duration{1}\def\texcast@k@names{}%
   \pgfkeys{/texcast/tweenkey/.cd,#2}%
   \@ifundefined{texcast@ease@\texcast@k@ease}{\PackageError{texcast}{Unknown ease `\texcast@k@ease'}
@@ -192,7 +192,7 @@
 % the layer pages, one per moving object, after the last slide (layers builds only)
 \let\texcast@layerqueue\@empty
 \newcommand\texcast@layerpage[6]{% id slide node-options x y content
-  {\setbeamercolor{background canvas}{bg=}\setbeamertemplate{background}{}%
+  {\setbeamercolor{background canvas}{bg=}\setbeamertemplate{background}{}\texcast@onlayertrue
   \begin{frame}[plain]\texcast@writeatshipout{{"layer":"#1","slide":"#2","page":\thepage}}%
   \begin{tikzpicture}[remember picture,overlay,texcast canvas,shift={(current page.south west)}]
     \@ifundefined{texcast@fig@#2}{\node[#3] at (#4,#5) {#6};}%
@@ -212,6 +212,7 @@
 % ("magic move"). A version with no partner on the step before or after fades in or out.
 %   morph=<name>       the object's name, the same for all its versions on a slide
 %   morph time=<s>     how long the glide into this version lasts (default 0.6 s)
+%   morph by=symbols   glide symbol by symbol, not as one picture (texcast-play.sty)
 % PDFs show each step as it is: the versions appear and disappear with their steps.
 \pgfkeys{/texcast/put/.cd,morph/.store in=\texcast@p@morph,morph time/.store in=\texcast@p@morphtime}
 \texcast@idcounter{texcastmorph}
@@ -242,6 +243,7 @@
     \edef\texcast@tmpb{\noexpand\node[\unexpanded\expandafter{\texcast@nodeopts}] \texcast@name at ($(\texcast@at)+(\texcast@shift)$)}%
     \expandafter\texcast@tmpb\expandafter{\texcast@body};%
   \fi
+  \texcast@morphhow
   \texcast@iffirststep{%
     \pgfpointanchor{\texcast@m@node}{south west}\texcast@mmof\texcast@ex{\pgf@x}\texcast@mmof\texcast@ey{\pgf@y}%
     \pgfpointanchor{\texcast@m@node}{north east}%
@@ -249,7 +251,7 @@
     \texcast@writenow{{"morph":"\texcast@str\texcast@p@morph","version":"\texcast@m@v","slide":"\texcast@str\tcSlideName",%
       "from":\ifx\texcast@p@from\@empty1\else\texcast@p@from\fi,"until":\ifx\texcast@p@until\@empty null\else\texcast@p@until\fi,%
       "x":\texcast@jx{\texcast@ex},"y":\texcast@jy{\texcast@ey},"w":\texcast@ew,"h":\texcast@eh,"canvas":\texcast@jcanvas,%
-      "duration":\ifx\texcast@p@morphtime\@empty0.6\else\texcast@p@morphtime\fi}}}}
+      \texcast@morphjson"duration":\ifx\texcast@p@morphtime\@empty0.6\else\texcast@p@morphtime\fi}}}}
 %
 % ---------------------------------------------------------------- components
 \providecommand\TeXCastComponentDir{texcast-stills}

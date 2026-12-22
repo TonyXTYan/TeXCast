@@ -29,7 +29,9 @@
     return c;
   }
   const words = t => String(t || '').trim().split(/\s+/).filter(Boolean).length;
-  const reading = c => c && c.wait != null ? +c.wait : c ? Math.max(MIN, 0.9 + words(c.say) / 2.9) : +(T.guideWait || 4);
+  // never less than the step's own animations take (\tcPlay), and a moment to look at the result
+  const plays = () => { const p = d.pos; return T.play && T.play.time ? T.play.time(p.slide, p.step) : 0; };
+  const reading = c => { const t = plays(); return Math.max(t ? t + 0.8 : 0, c && c.wait != null ? +c.wait : c ? Math.max(MIN, 0.9 + words(c.say) / 2.9) : t ? 0 : +(T.guideWait || 4)); };
   function hush() {
     clearTimeout(timer); timer = 0; token++;
     if (audio) { try { audio.pause(); } catch (e) {} audio = null; }

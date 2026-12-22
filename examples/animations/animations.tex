@@ -1,0 +1,229 @@
+% animations.tex: TeXCast example of played animations: Manim's animations and symbol morphs,
+% written in the slide's own .tex file. Made-up content.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+% Build: tools/texcast -m all -H examples/animations/animations.tex
+% \Play{<animation>}{<object>} plays on the next step; [with] and [then] keep it on the same
+% step. Every animation and its options: docs/ANIMATIONS.md
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta}
+\tcDefineRole{Sea}{2A78D6}
+\tcDefineRole{Rose}{D55181}
+\tcDefineRole{Leaf}{2E8B57}
+% the line under each slide: the command that the step plays
+\tcDefineRegion{caption}{9}{10.5}{151}{17.5}
+\tcDefineRegion{stage}{9}{20}{151}{75}
+\tcSetCaptions{align=west,font=\ttfamily\fontsize{7.6}{9}\selectfont\color{tcMuted}}
+\newcommand\cmd[1]{\textcolor{tcInk}{\textbackslash#1}}
+\newcommand\eqfont{\fontsize{17}{21}\selectfont}
+\newcommand\lab[1]{{\fontsize{6.6}{8}\selectfont\ttfamily\color{tcMuted}#1}}
+\begin{document}
+
+% ---------------------------------------------------------------- 1
+\begin{tcslide}[steps=auto,layout=plain,name=title]{Animations written in LaTeX}
+  \Put[id=name,in=page,align=center,node={yshift=9mm}]{\fontsize{27}{32}\selectfont\bfseries Animations, written in \LaTeX}
+  \Put[id=line,in=page,align=center]{\tikz\draw[tcSea,line width=1.2pt](0,0)--(92,0);}
+  \Put[id=wave,in=page,align=center,node={yshift=-14mm}]{\tikz\draw[tcSea,line width=1.2pt,smooth,samples=60,domain=0:92]plot(\x,{5*sin(\x*15.652)});}
+  \Put[id=sub,in=page,align=south,node={yshift=11mm}]{\color{tcMuted}Everything that moves here is a line of the slide's .tex file.}
+  \Play[step=1]{Write}{name}
+  \Play[then]{Create}{line}
+  \Play[then]{FadeIn}{sub}
+  \Play[to=wave,time=1.4]{Transform}{line}
+  \Play[ripples=2,amplitude=3]{ApplyWave}{name}
+\end{tcslide}
+
+% ---------------------------------------------------------------- 2
+\begin{tcslide}[steps=5,layout=full,name=square]{A formula that rearranges itself}
+  \Put[morph=eq,morph by=symbols,in=stage,align=center,until=1]{\eqfont$\displaystyle x^2+6x=7$}
+  \Put[morph=eq,morph by=symbols,in=stage,align=center,from=2,until=2,morph time=1.2]{\eqfont$\displaystyle x^2+6x+9=7+9$}
+  \Put[morph=eq,morph by=symbols,in=stage,align=center,from=3,until=3,morph time=1.2]{\eqfont$\displaystyle (x+3)^2=16$}
+  \Put[morph=eq,morph by=symbols,in=stage,align=center,from=4,until=4,morph time=1.2]{\eqfont$\displaystyle x+3=\pm\sqrt{16}$}
+  \Put[morph=eq,morph by=symbols,in=stage,align=center,from=5,morph time=1.2]{\eqfont$\displaystyle x=-3\pm 4$}
+  \Caption{\cmd{Put}[morph=eq, morph by=symbols, until=1]\{\$x\^{}2+6x=7\$\}}
+  \Caption{each symbol moves to the same symbol of the next version}
+  \Caption{what has no partner fades}
+  \Caption{symbols that change places pass on arcs}
+  \Caption{the PDF shows each version on its own page}
+\end{tcslide}
+
+% ---------------------------------------------------------------- 3
+\begin{tcslide}[steps=auto,layout=full,name=names]{Named parts go where you say}
+  \Put[id=one,in=stage,align=center]{\eqfont$\displaystyle \Sym{k}{\tfrac12mv^2}+\Sym{u}{mgh}=E$}
+  \Put[id=two,in=stage,align=center]{\eqfont$\displaystyle \Sym{k}{{\color{tcSea}T}}+\Sym{u}{{\color{tcRose}V}}=E$}
+  \Put[id=three,in=stage,align=center]{\eqfont$\displaystyle \Sym{k}{{\color{tcSea}T}}=E-\Sym{u}{{\color{tcRose}V}}$}
+  \Caption{\cmd{Sym}\{k\}\{\cmd{tfrac}12mv\^{}2\} names a part of a formula}
+  \Caption{\cmd{Play}[color=tcSea]\{FadeToColor\}\{one.k\}}
+  \Caption{\cmd{Play}[to=two]\{TransformMatchingTex\}\{one\}}
+  \Caption{\cmd{Play}[to=three]\{TransformMatchingTex\}\{two\}}
+  \Play[color=tcSea]{FadeToColor}{one.k}
+  \Play[with,color=tcRose]{FadeToColor}{one.u}
+  \Play[to=two,time=1.4]{TransformMatchingTex}{one}
+  \Play[to=three,time=1.4]{TransformMatchingTex}{two}
+\end{tcslide}
+
+% ---------------------------------------------------------------- 4
+\begin{tcslide}[steps=auto,layout=full,name=creation]{Drawing things in}
+  \Put[id=ring,in=stage,col=1/4,align=center]{\tikz\draw[tcSea,line width=1.4pt,fill=tcSeaFill](0,0)circle(11);}
+  \Put[id=star,in=stage,col=2/4,align=center]{\tikz\draw[tcRose,line width=1.4pt,fill=tcRoseFill,line join=round](90:12)
+    \foreach\i in{1,...,4}{--(90+144*\i:12)}--cycle;}
+  \Put[id=words,in=stage,col=3/4,align=center]{\eqfont\bfseries Aa$\int$}
+  \Put[id=dots,in=stage,col=4/4,align=center]{\begin{tikzpicture}\foreach\i in{0,...,8}\fill[tcLeaf](40*\i:10)circle(1.7);\end{tikzpicture}}
+  \Put[in=stage,col=1/4,align=south]{\lab{Create}}
+  \Put[in=stage,col=2/4,align=south]{\lab{DrawBorderThenFill}}
+  \Put[in=stage,col=3/4,align=south]{\lab{Write}}
+  \Put[in=stage,col=4/4,align=south]{\lab{SpiralIn}}
+  \Caption{\cmd{Play}\{Create\}\{ring\} and three more like it, a click each}
+  \Caption[step=6]{\cmd{Play}\{Uncreate\}\{ring\} \cmd{Play}[with]\{Unwrite\}\{words\}}
+  \Play{Create}{ring}
+  \Play{DrawBorderThenFill}{star}
+  \Play{Write}{words}
+  \Play[time=1.8]{SpiralIn}{dots}
+  \Play{Uncreate}{ring}
+  \Play[with]{Unwrite}{words}
+\end{tcslide}
+
+% ---------------------------------------------------------------- 5
+\begin{tcslide}[steps=auto,layout=full,name=text]{Text by letters, by words, typed}
+  \Put[id=letters,in=stage,align=north west,node={yshift=-6mm}]{\Large One letter after another.}
+  \Put[id=byword,in=stage,align=west,node={yshift=2mm}]{\Large Whole words, one at a time.}
+  \Put[id=typed,in=stage,align=south west,node={yshift=11mm}]{\Large\ttfamily \$ tools/texcast -H talk.tex}
+  \Caption[step=2]{\cmd{Play}\{AddTextLetterByLetter\}\{letters\}}
+  \Caption{\cmd{Play}[time per char=0.08]\{AddTextWordByWord\}\{byword\}}
+  \Caption{\cmd{Play}\{TypeWithCursor\}\{typed\}}
+  \Caption{\cmd{Play}\{UntypeWithCursor\}\{typed\}}
+  \Play[time per char=.06]{AddTextLetterByLetter}{letters}
+  \Play[time per char=.08]{AddTextWordByWord}{byword}
+  \Play[time per char=.06]{TypeWithCursor}{typed}
+  \Play[time per char=.03]{UntypeWithCursor}{typed}
+\end{tcslide}
+
+% ---------------------------------------------------------------- 6
+\begin{tcslide}[steps=auto,layout=full,name=grow]{Fading in, growing in}
+  \Put[id=f1,in=stage,col=1/5,align=center]{\tikz\fill[tcSea,rounded corners=2mm](0,0)rectangle(17,17);}
+  \Put[id=f2,in=stage,col=2/5,align=center]{\tikz\fill[tcRose,rounded corners=2mm](0,0)rectangle(17,17);}
+  \Put[id=g1,in=stage,col=3/5,align=center]{\tikz\fill[tcLeaf,rounded corners=2mm](0,0)rectangle(17,17);}
+  \Put[id=g2,in=stage,col=4/5,align=center]{\tikz\draw[-{Latex[length=4mm]},tcSea,line width=1.6pt](0,0)--(17,17);}
+  \Put[id=g3,in=stage,col=5/5,align=center]{\tikz\draw[tcRose,line width=1.6pt,fill=tcRoseFill](0,0)rectangle(15,15);}
+  \Put[in=stage,col=1/5,align=south]{\lab{FadeIn, shift=up}}
+  \Put[in=stage,col=2/5,align=south]{\lab{FadeIn, scale=2}}
+  \Put[in=stage,col=3/5,align=south]{\lab{GrowFromEdge}}
+  \Put[in=stage,col=4/5,align=south]{\lab{GrowArrow}}
+  \Put[in=stage,col=5/5,align=south]{\lab{SpinInFromNothing}}
+  \Caption[step=2]{\cmd{Play}[shift=up]\{FadeIn\}\{f1\} \cmd{Play}[then,scale=2]\{FadeIn\}\{f2\} ..}
+  \Caption{\cmd{Play}[shift=down,lag=0.3]\{FadeOut\}\{f1,f2\}}
+  \Play[shift=up]{FadeIn}{f1}
+  \Play[then,time=.7,scale=2]{FadeIn}{f2}
+  \Play[then,time=.7,edge=down]{GrowFromEdge}{g1}
+  \Play[then,time=.7]{GrowArrow}{g2}
+  \Play[then,time=.7]{SpinInFromNothing}{g3}
+  \Play[shift=down,lag=.3]{FadeOut}{f1,f2}
+\end{tcslide}
+
+% ---------------------------------------------------------------- 7
+\begin{tcslide}[steps=auto,layout=full,name=transform]{One thing into another}
+  \Put[id=disc,in=stage,col=1/3,align=center]{\tikz\draw[tcSea,line width=1.6pt,fill=tcSeaFill](0,0)circle(12);}
+  \Put[id=box,in=stage,col=2/3,align=center]{\tikz\draw[tcRose,line width=1.6pt,fill=tcRoseFill](0,0)rectangle(24,24);}
+  \Put[id=pent,in=stage,col=3/3,align=center]{\tikz\draw[tcLeaf,line width=1.6pt,fill=tcLeafFill](90:14)--(162:14)--(234:14)--(306:14)--(18:14)--cycle;}
+  \Put[id=word,in=stage,col=2/3,align=center]{\fontsize{30}{34}\selectfont\bfseries\color{tcSeaInk}disc}
+  \Caption[step=2]{\cmd{Play}[to=box]\{TransformFromCopy\}\{disc\}}
+  \Caption{\cmd{Play}[to=pent,path arc=90]\{TransformFromCopy\}\{box\}}
+  \Caption{\cmd{Play}\{CyclicReplace\}\{disc,box,pent\}}
+  \Caption{\cmd{Play}[to=word]\{ReplacementTransform\}\{disc\}}
+  \Play[to=box]{TransformFromCopy}{disc}
+  \Play[to=pent,path arc=90]{TransformFromCopy}{box}
+  \Play[time=1.4]{CyclicReplace}{disc,box,pent}
+  \Play[to=word,time=1.4]{ReplacementTransform}{disc}
+\end{tcslide}
+
+% ---------------------------------------------------------------- 8
+\begin{tcslide}[steps=auto,layout=full,name=indicate]{Look here}
+  \Put[id=max,in=stage,align=center]{\eqfont$\displaystyle \Sym{curl}{\nabla\times\mathbf B}=\Sym{j}{\mu_0\mathbf J}+\Sym{d}{\mu_0\varepsilon_0\frac{\partial\mathbf E}{\partial t}}$}
+  \Caption[step=2]{\cmd{Play}\{Indicate\}\{max.curl\}}
+  \Caption{\cmd{Play}\{Circumscribe\}\{max.j\}}
+  \Caption{\cmd{Play}[time=1.4]\{Flash\}\{max.d\}}
+  \Caption{\cmd{Play}\{Wiggle\}\{max.d\}}
+  \Caption{\cmd{Play}\{FocusOn\}\{max.curl\}}
+  \Caption{\cmd{Play}\{ApplyWave\}\{max\}}
+  \Caption{\cmd{Play}[time width=0.4]\{ShowPassingFlash\}\{max\}}
+  \Play{Indicate}{max.curl}
+  \Play[fade out,time=1.6]{Circumscribe}{max.j}
+  \Play[time=1.4,line length=4]{Flash}{max.d}
+  \Play{Wiggle}{max.d}
+  \Play{FocusOn}{max.curl}
+  \Play{ApplyWave}{max}
+  \Play[time width=.4,time=1.6,color=tcPlay,stroke width=.4]{ShowPassingFlash}{max}
+\end{tcslide}
+
+% ---------------------------------------------------------------- 9
+\begin{tcslide}[steps=auto,layout=full,name=path]{Along a path, leaving a trace}
+  \Put[id=track,in=stage,align=center]{\tikz\draw[tcRule,line width=1pt,dashed,smooth,samples=80,domain=0:360,variable=\t]
+    plot({50*sin(\t)},{20*sin(2*\t)});}
+  \Put[id=ball,in=stage,align=center]{\tikz\shade[ball color=tcSea](0,0)circle(2.6);}
+  \Caption[step=2]{\cmd{Play}[path=track,time=4]\{MoveAlongPath\}\{ball\} \cmd{Play}[with]\{TracedPath\}\{ball\}}
+  \Caption{\cmd{Play}\{FadeOut\}\{track\}}
+  \Play[path=track,time=4,ease=linear]{MoveAlongPath}{ball}
+  \Play[with,color=tcRose,stroke width=.6]{TracedPath}{ball}
+  \Play{FadeOut}{track}
+\end{tcslide}
+
+% ---------------------------------------------------------------- 10
+\begin{tcslide}[steps=auto,layout=full,name=maps]{Bending the plane}
+  \Put[id=grid,in=stage,align=center]{\begin{tikzpicture}[line width=.6pt]
+    \foreach\x in{-18,-15,...,18}\draw[tcSea](\x,-18)--(\x,18);
+    \foreach\y in{-18,-15,...,18}\draw[tcRose](-18,\y)--(18,\y);\end{tikzpicture}}
+  \Caption[step=2]{\cmd{Play}[matrix=\{1,1,0,1\}]\{ApplyMatrix\}\{grid\}}
+  \Caption{\cmd{Play}\{Restore\}\{grid\}}
+  \Caption{\cmd{Play}[f=\{z+z\^{}3/16\}]\{ApplyComplexFunction\}\{grid\}}
+  \Caption{\cmd{Play}\{Restore\}\{grid\}}
+  \Caption{\cmd{Play}[x=\{x+0.3*sin(2*y+2*pi*t)-0.3*sin(2*y)\},y=\{y\}]\{Homotopy\}\{grid\}}
+  \Play[matrix={1,1,0,1},time=1.6]{ApplyMatrix}{grid}
+  \Play{Restore}{grid}
+  \Play[f={z+z^3/16},time=2]{ApplyComplexFunction}{grid}
+  \Play{Restore}{grid}
+  \Play[x={x+0.3*sin(2*y+2*pi*t)-0.3*sin(2*y)},y={y},ease=linear]{Homotopy}{grid}
+\end{tcslide}
+
+% ---------------------------------------------------------------- 11
+\begin{tcslide}[steps=auto,layout=full,name=numbers]{Numbers that count}
+  \Put[id=clock,in=stage,align=center,node={yshift=6mm}]{\fontsize{26}{30}\selectfont$t=\Decimal[digits=1]{0}\,\mathrm{s}$}
+  \Put[id=bar,in=stage,align=south west,node={xshift=21mm,yshift=9mm}]{\tikz\fill[tcSea](0,0)rectangle(10,4);}
+  \Caption[step=2]{\cmd{Play}[value=12.5,time=2.5]\{ChangeDecimalToValue\}\{clock\}}
+  \Caption{\cmd{Play}[f=\{12.5*cos(2*pi*t)\}]\{ChangingDecimal\}\{clock\}}
+  \Play[value=12.5,time=2.5]{ChangeDecimalToValue}{clock}
+  \Play[with,time=2.5,stretch={10,1},about=bar.west]{Animate}{bar}
+  \Play[f={12.5*cos(2*pi*t)},time=4,ease=linear]{ChangingDecimal}{clock}
+\end{tcslide}
+
+% ---------------------------------------------------------------- 12
+\begin{tcslide}[steps=auto,layout=full,name=timing]{Speed curves and lags}
+  \foreach\n/\e/\y in{1/linear/50,2/smooth/42,3/there\_and\_back/34,4/ease\_out\_bounce/26,5/ease\_out\_elastic/18}{%
+    \Put[in=stage,align=south west,node={yshift=\y mm-14mm}]{\lab{\e}}
+    \Put[id=d\n,in=stage,align=south west,node={xshift=34mm,yshift=\y mm-14mm}]{\tikz\fill[tcSea](0,0)circle(2.1);}}
+  \Caption[step=2]{\cmd{Play}[shift=\{95,0\},ease=ease\_out\_bounce,time=2.4]\{Animate\}\{d4\}}
+  \Caption{\cmd{Play}[shift=\{-95,0\},lag=0.25]\{Animate\}\{d1,d2,d4,d5\}}
+  \Caption{\cmd{Play}[shift=\{95,0\},speed=\{0:1,0.4:0.15,0.6:0.15,1:1\}]\{Animate\}\{d3\}}
+  \Play[shift={95,0},time=2.4,ease=linear]{Animate}{d1}
+  \Play[with,shift={95,0},time=2.4]{Animate}{d2}
+  \Play[with,shift={95,0},time=2.4,ease=there_and_back]{Animate}{d3}
+  \Play[with,shift={95,0},time=2.4,ease=ease_out_bounce]{Animate}{d4}
+  \Play[with,shift={95,0},time=2.4,ease=ease_out_elastic]{Animate}{d5}
+  \Play[shift={-95,0},lag=.25]{Animate}{d1,d2,d4,d5}
+  \Play[shift={95,0},ease=linear,speed={0:1,0.4:0.15,0.6:0.15,1:1}]{Animate}{d3}
+\end{tcslide}
+
+% ---------------------------------------------------------------- 13
+\begin{tcslide}[steps=auto,layout=full,name=always]{Things that keep going}
+  \Put[id=fan,in=stage,col=1/3,align=center]{\begin{tikzpicture}\foreach\i in{0,...,5}\fill[tcSea,rotate=60*\i,opacity=.8](0,0)ellipse[x radius=3.2,y radius=12];\end{tikzpicture}}
+  \Put[id=frame,in=stage,col=2/3,align=center]{\tikz\draw[tcRule,line width=.8pt,rounded corners=2mm](0,0)rectangle(32,22);}
+  \Put[id=bob,in=stage,col=3/3,align=center]{\tikz\fill[tcRose](0,0)circle(4);}
+  \Put[in=stage,col=1/3,align=south]{\lab{AlwaysRotate}}
+  \Put[in=stage,col=2/3,align=south]{\lab{AnimatedBoundary}}
+  \Put[in=stage,col=3/3,align=south]{\lab{UpdateFromFunc}}
+  \Caption[step=1]{\cmd{Play}[rate=40]\{AlwaysRotate\}\{fan\} \cmd{Play}[y=\{12*sin(3*t)\}]\{UpdateFromFunc\}\{bob\}}
+  \Play[step=1,rate=40]{AlwaysRotate}{fan}
+  \Play[with,colors={tcSea,tcRose,tcLeaf}]{AnimatedBoundary}{frame}
+  \Play[with,y={12*sin(3*t)}]{UpdateFromFunc}{bob}
+\end{tcslide}
+
+\end{document}

@@ -18,6 +18,7 @@ minor and patch releases never break existing documents.
 ## v0.3: animation and a real talk
 
 - Animation presets plus per-animation script overrides.
+- Built (decisions 59 to 62): Manim's animations as `\tcPlay`, and formula morphs symbol by symbol.
 - PDF through LuaLaTeX as the reference output.
 - First real talk deck built with TeXCast.
 

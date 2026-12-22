@@ -20,6 +20,8 @@ a layers build (tools/texcast does): there a moving object is left off the step 
 drawn alone on a page of its own (a "layer" record), which becomes an image the player
 moves; a component is drawn live by its script, which is copied into the HTML file
 (--srcdir: where the scripts' paths start). Sampled pages (-T) are skipped.
+Played animations (\\tcPlay) go on their slide as JSON (.tc-plays), with the parts of the objects they
+move, from --parts (svgparts.py); play.js draws them. So do the parts of symbol morphs (.tc-morphparts).
 Morph versions (\\tcPut[morph=..]) are layers too, listed on their slide (data-morphs); the
 player shows the version of each step and glides one into the next.
 --present adds the presenting add-on (present.js, present.css): remote and keyboard keys, an
@@ -45,6 +47,42 @@ Needs: Python 3.8+, pdftocairo and pdftotext (Poppler); pypdf (optional) for lin
 import argparse, base64, html, json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def read_plays(path, parts):
+    """The played animations of each slide (\\tcPlay), as the JSON play.js reads, and the parts of
+    each slide's symbol morphs: ({slide: scene}, {slide: {version: layer}})."""
+    layers = {}
+    if parts:
+        with open(parts, encoding='utf-8') as f:
+            layers = json.load(f)['layers']
+    scenes, glides, steps = {}, {}, {}
+    with open(path, encoding='utf-8') as f:
+        recs = [json.loads(line) for line in f if line.strip()]
+    for r in recs:
+        if 'slide' in r and 'number' in r and 'layout' in r:
+            steps[r['slide']] = r['steps']
+        elif 'morph' in r and r.get('by') == 'symbols':
+            layer = layers.get(f"{r['slide']}/{r['version']}")
+            if layer:
+                glides.setdefault(r['slide'], {})[r['version']] = dict(layer, box=[r['x'], r['y'], r['w'], r['h']], canvas=r['canvas'])
+        elif 'obj' in r or 'play' in r:
+            s = scenes.setdefault(r['slide'], {'steps': steps.get(r['slide'], 1), 'objects': [], 'plays': []})
+            if 'obj' in r:
+                layer = layers.get(f"{r['slide']}/{r['obj']}")
+                if not layer:
+                    sys.exit(f"steps2html: no parts for the object {r['obj']} on slide {r['slide']} (--parts, from svgparts.py)")
+                s.update(canvas=r['canvas'], w=layer['w'], h=layer['h'], accent=r.get('accent'))
+                s['objects'].append({'id': r['obj'], 'hidden': bool(r.get('hidden')), 'box': [r['x'], r['y'], r['w'], r['h']],
+                                     'layer': {k: layer[k] for k in ('glyphs', 'parts', 'syms')}})
+            else:
+                s['plays'].append({k: r[k] for k in ('step', 'when', 'effect', 'targets', 'opts')})
+    return {k: v for k, v in scenes.items() if v['objects']}, glides
+
+
+def data_script(cls, value):
+    return (f'<script type="application/json" class="{cls}">'
+            + json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/').replace('<!--', '<\\u0021--') + '</script>')
 
 
 def read_manifest(path):
@@ -393,6 +431,7 @@ def main():
     ap.add_argument('--text', metavar='PDF', help='the full slides PDF (its manifest beside it) to read each step\'s '
                     'text from, when the PDF given first comes from a layers build; default: that PDF')
     ap.add_argument('--srcdir', default='.')
+    ap.add_argument('--parts', metavar='FILE', help='the parts of played objects and symbol morphs (svgparts.py)')
     ap.add_argument('--present', action='store_true', help='add the presenting add-on (keys, grid, presenter window, links)')
     ap.add_argument('--thumbs', metavar='PDF', help='with --present: the full slides PDF (and its manifest beside it), '
                     'for thumbnails of slides whose components or moving objects the player draws')
@@ -414,10 +453,13 @@ def main():
         sys.exit('steps2html: the manifest lists no pages; build in slides mode first')
     n = len(pages)
     thumbs = {}
+    plays, glides = read_plays(manifest, a.parts)
+    layers = {p: r for p, r in layers.items()   # played objects are drawn from their parts, not as images
+              if not any(o['id'] == r['layer'] for o in plays.get(r['slide'], {}).get('objects', []))}
     with tempfile.TemporaryDirectory() as tmp:
         svgs = page_svgs(a.pdf, list(pages) + list(layers), tmp)
         if a.present and a.thumbs:
-            thumbs = thumbs_of(a.thumbs, os.path.splitext(a.thumbs)[0] + '.texcast.jsonl', {n for n, ts in tweens.items() if any(t.get('kind') == 'component' for t in ts)}, tmp)
+            thumbs = thumbs_of(a.thumbs, os.path.splitext(a.thumbs)[0] + '.texcast.jsonl', {n for n, ts in tweens.items() if any(t.get('kind') == 'component' for t in ts)} | set(plays), tmp)
     order, steps = [], {}
     for p in sorted(pages):
         name = pages[p]['slide']
@@ -449,6 +491,8 @@ def main():
         imgs = ''.join(f'<img class="step" alt="" src="data:image/svg+xml;base64,{b}">' for b in steps[name])
         imgs += ''.join(f'<img class="layer" alt="" data-layer="{html.escape(r["layer"])}" src="data:image/svg+xml;base64,{svgs[p]}">'
                         for p, r in sorted(layers.items()) if r['slide'] == name)
+        imgs += data_script('tc-plays', plays[name]) if name in plays else ''
+        imgs += data_script('tc-morphparts', glides[name]) if name in glides else ''
         # a component drawn behind (a backdrop) makes the slide's pages see-through
         back = [t for t in tweens.get(name, []) if t.get('behind')]
         clear = (f' class="slide tc-clear" style="background:#{html.escape(str(back[0].get("background", "FFFFFF")))}"'
@@ -484,7 +528,7 @@ def main():
                 f = f.strip()
                 if f and f not in files:
                     files.append(f)
-    if files or tweens:
+    if files or tweens or plays or glides:
         with open(os.path.join(HERE, 'tween.js'), encoding='utf-8') as f:
             pre += script(f.read())
         pre += script('window.TeXCast=window.TeXCast||{};TeXCast.components=TeXCast.components||{};'
@@ -492,6 +536,9 @@ def main():
         for f in files:
             with open(os.path.join(a.srcdir, f), encoding='utf-8') as g:
                 pre += script(g.read())
+    if plays or glides:   # before the player, so that it hears its first step
+        with open(os.path.join(HERE, 'play.js'), encoding='utf-8') as f:
+            pre += script(f.read())
     head = tail = ''
     if a.present:
         with open(os.path.join(HERE, 'present.css'), encoding='utf-8') as f:
@@ -532,6 +579,8 @@ def main():
         f.write(doc)
     nlinks = doc.count('class="tc-link"')
     extra = f', {nlinks} links' if nlinks else ''
+    if plays:
+        extra = f', {sum(len(s["plays"]) for s in plays.values())} played animations' + extra
     if a.loop:
         extra = ', looping' + extra
     if a.guide:

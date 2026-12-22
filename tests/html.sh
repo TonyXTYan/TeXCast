@@ -2,7 +2,8 @@
 # HTML tests: the plain player stays as it was, backdrops (behind) work, and the
 # presenting add-on (-P, -N) adds what it should and keeps speaker notes out of the PDF,
 # the manifest and plain builds. Also: morph versions become layers, and morph= leaves
-# the slides PDF as it would be without; two components on one slide keep their own stills.
+# the slides PDF as it would be without; two components on one slide keep their own stills;
+# played animations and symbol morphs (texcast-play.sty) reach the HTML, and PDFs keep LaTeX's text.
 # Run from anywhere:  sh tests/html.sh
 # Part of TeXCast. LPPL 1.3c or later (see LICENSE).
 set -eu
@@ -190,7 +191,74 @@ sh "$root/tools/texcast" -H -C none -o "$tmp/bar/none" "$tmp/bar/guided.tex" >"$
 if has "$tmp/bar/out/guided.texcast.jsonl" '^{"bar":"prev, next,dark"}' && has "$tmp/bar/out/guided.html" 'barDefault:"prev, next,dark"' \
   && has "$tmp/bar/none/guided.html" 'barDefault:"none"'; then ok "the deck and -C choose the buttons"; else bad "the deck and -C choose the buttons"; fi
 for f in "$H" "$G"; do if python3 -c 'import sys; h=open(sys.argv[1]).read(); i=h.find("texcast:dark"); assert 0<i<h.find("</head>")' "$f"; then ok "dark mode in the head of $(basename "$(dirname "$f")")"; else bad "dark mode in the head of $(basename "$(dirname "$f")")"; fi; done
+# played animations (decision 59): symbols, the PDF's text and pictures, and what a deck without them gets
+mkdir -p "$tmp/play"
+cat >"$tmp/play/play.tex" <<'TEX'
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\begin{document}
+\begin{tcslide}[steps=auto,name=plays]{Plays}
+  \Put[id=a,in=body,align=west]{first $\Sym{x}{x}^2+y$}
+  \Put[id=b,in=body,align=east]{second $y+\Sym{x}{z}$}
+  \Put[id=c,in=body,align=center]{\tikz\draw(0,0)circle(5);}
+  \Put[id=n,in=body,align=south]{$\Decimal[digits=1]{2.5}$}
+  \Play{Write}{a}
+  \Play[to=b]{TransformMatchingTex}{a}
+  \Play[shift={10,0}]{Animate}{c}
+  \Play[with,value=7]{ChangeDecimalToValue}{n}
+  \Play{Restore}{c}
+\end{tcslide}
+\begin{tcslide}[steps=2,name=morphs]{Morphs}
+  \Put[morph=eq,morph by=symbols,in=body,align=center,until=1]{$\Sym{k}{a}+b$}
+  \Put[morph=eq,morph by=symbols,in=body,align=center,from=2]{$b+\Sym{k}{c}$}
+\end{tcslide}
+\end{document}
+TEX
+sh "$root/tools/texcast" -m all -H -o "$tmp/play/out" "$tmp/play/play.tex" >"$tmp/log-play.txt" 2>&1 || { cat "$tmp/log-play.txt"; exit 1; }
+Y=$tmp/play/out/play.html Yp=$tmp/play/out/play.pdf
+words() { pdftotext -f "$1" -l "$1" "$Yp" - | tr '\n' ' '; }
+if [ "$(pdfinfo "$Yp" | awk '/^Pages:/{print $2}')" = 7 ] && [ "$(pdfinfo "$tmp/play/out/play-handout.pdf" | awk '/^Pages:/{print $2}')" = 2 ]; then ok "steps=auto counts the plays"; else bad "steps=auto counts the plays"; fi
+if ! words 1 | grep -q 'first' && words 2 | grep -q 'first' && ! words 2 | grep -q 'second' && words 3 | grep -q 'second' && ! words 3 | grep -q 'first'; then
+  ok "the PDF shows each object on its steps, as text"; else bad "the PDF shows each object on its steps, as text"; fi
+if words 1 | grep -q '2\.5' && ! words 4 | grep -q '2\.5'; then ok "a changed number is drawn anew"; else bad "a changed number is drawn anew"; fi
+if (cd "$tmp/play/out/aux" && find . -name 'play-*-*.pdf' | sed 's/.*play-//' | sort | tr '\n' ' ') | grep -qx '[^ ]*-4.pdf [^ ]*-5.pdf '; then ok "only altered steps get a picture in the PDF"; else bad "only altered steps get a picture in the PDF"; (cd "$tmp/play/out/aux" && find . -name '*.pdf'); fi
+if python3 -c 'import re,sys,json
+h=open(sys.argv[1]).read(); s={k:re.search(r"<section[^>]*id=\"%s\".*?</section>"%k,h,re.S).group(0) for k in ("plays","morphs")}
+d=json.loads(re.search(r"<script[^>]*class=\"tc-plays\"[^>]*>(.*?)</script>",s["plays"],re.S).group(1))
+assert [p["effect"] for p in d["plays"]]==["Write","TransformMatchingTex","Animate","ChangeDecimalToValue","Restore"], d["plays"]
+assert [p["step"] for p in d["plays"]]==[2,3,4,4,5] and d["plays"][3]["when"]=="with", d["plays"]
+assert {o["id"] for o in d["objects"]}=={"a","b","c","n"}
+a=[o for o in d["objects"] if o["id"]=="a"][0]["layer"]
+assert sum("x" in p.get("n",[]) for p in a["parts"])==1, a["parts"]
+assert "class=\"layer\"" not in s["plays"] and "tc-morphparts" in s["morphs"] and "tc-plays" not in s["morphs"]' "$Y"; then ok "plays and named symbols reach the HTML"; else bad "plays and named symbols reach the HTML"; fi
+if ! has "$Y" 'SmoothedVectorizedHomotopy' || has "$H" 'SmoothedVectorizedHomotopy' || has "$H" 'tc-plays'; then bad "a deck without plays has no play.js"; else ok "a deck without plays has no play.js"; fi
+sed 's/{Animate}{c}/{Animate}{zz}/' "$tmp/play/play.tex" >"$tmp/play/bad.tex"
+if sh "$root/tools/texcast" -H -o "$tmp/play/bad" "$tmp/play/bad.tex" >"$tmp/log-bad.txt" 2>&1; then bad "an unknown object stops the build"; elif has "$tmp/log-bad.txt" 'no object with id=zz'; then ok "an unknown object stops the build"; else bad "an unknown object stops the build"; tail -5 "$tmp/log-bad.txt"; fi
+# plain LaTeX, without tools/texcast: objects still come and go on their steps
+mkdir -p "$tmp/play/plain"; if (cd "$tmp/play/plain" && TEXINPUTS="$root/tex:${TEXINPUTS:-}:" latexmk -lualatex -interaction=nonstopmode ../play.tex) >"$tmp/log-plain.txt" 2>&1 \
+  && ! pdftotext -f 1 -l 1 "$tmp/play/plain/play.pdf" - | grep -q first && pdftotext -f 2 -l 2 "$tmp/play/plain/play.pdf" - | grep -q first; then
+  ok "plain LaTeX shows objects on their steps"; else bad "plain LaTeX shows objects on their steps"; fi
+# in a paper the figure stays as set, and its figure deck plays it
+mkdir -p "$tmp/play/paper/slides"
+cat >"$tmp/play/paper/paper.tex" <<'TEX'
+\documentclass{article}
+\usepackage[short]{texcast}
+\begin{document}
+\begin{figure}\tcSlide{one}\caption{A figure.}\end{figure}
+\end{document}
+TEX
+cat >"$tmp/play/paper/slides/one.tex" <<'TEX'
+\begin{tcslide}[steps=auto,size={86}{54},name=one]{Reuse}
+  \Put[id=a,in=body,align=center]{first}
+  \Play{Write}{a}
+  \Play[shift={10,0}]{Animate}{a}
+\end{tcslide}
+TEX
+sh "$root/tools/texcast" -H -o "$tmp/play/paper/out" "$tmp/play/paper/paper.tex" >"$tmp/log-paper.txt" 2>&1 || { cat "$tmp/log-paper.txt"; exit 1; }
+F=$tmp/play/paper/out/paper-figures
+if pdftotext "$tmp/play/paper/out/paper.pdf" - | grep -q first && has "$F.html" 'tc-plays' \
+  && pdftotext -f 2 -l 2 "$F.pdf" - | grep -q first && ! pdftotext -f 3 -l 3 "$F.pdf" - | grep -q first; then ok "a paper's figure deck plays, its print figure does not"; else bad "a paper's figure deck plays, its print figure does not"; fi
 if command -v node >/dev/null 2>&1; then
-  for f in player.js present.js motion.js theme.js guide.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
+  for f in play.js plays.js player.js present.js motion.js theme.js guide.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi
 [ $fail = 0 ] && echo "All HTML tests passed." || { echo "HTML tests failed."; exit 1; }
