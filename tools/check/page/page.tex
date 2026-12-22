@@ -1,0 +1,21 @@
+% page.tex: the page of the browser check (tools/check, docs/BROWSER-CHECK.md): a very short article with a formula and a
+% live figure. tools/check/build.sh makes its web edition (-W) and its figure deck, which plays by itself (-H).
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE). Made-up content.
+\documentclass{article}
+\usepackage[short,slides-dir=figures]{texcast}
+\title{A page to check}
+\date{}
+\begin{document}
+\maketitle
+\section{A formula}\label{sec:formula}
+A fraction stands on its line,
+\begin{equation}
+  f = \frac{1}{2\pi}\sqrt{\frac{k}{m}} .
+\end{equation}
+\section{A figure}
+The block in the figure moves, as Section~\ref{sec:formula} does not.
+\begin{figure}[h]
+  \tcSlide{block}
+  \caption{A block in two places.}
+\end{figure}
+\end{document}

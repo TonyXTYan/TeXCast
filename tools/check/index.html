@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TeXCast browser check</title>
+<meta name="description" content="One click tells you whether TeXCast slides and web editions work in this computer's browser, and how smoothly they move.">
+<link rel="stylesheet" href="check.css">
+<script defer src="check.js"></script>
+</head><body>
+<header><a class="home" href="../"><b>TeXCast</b> browser check</a></header>
+<main>
+<div class="lead">
+<div>
+<h1 id="verdict" role="status">Will TeXCast work in this browser?</h1>
+<p id="about">One click plays a small deck and a small web page here and measures what the browser shows. It takes about 40 seconds. The deck fills the
+screen for a moment, and a small window opens and closes by itself. Nothing is sent anywhere.</p>
+<noscript><p>JavaScript is off in this browser. TeXCast's HTML needs it; the PDFs do not.</p></noscript>
+</div>
+<p class="do"><button id="run" type="button" disabled>Getting ready</button> <button id="copy" type="button" hidden>Copy the results</button></p>
+</div>
+<ul id="trouble" hidden></ul>
+<div class="work">
+<div class="side"><div id="stage" aria-hidden="true"></div>
+<p id="now">&nbsp;</p>
+<section id="speed" hidden><h2>How smoothly it moves</h2>
+<div class="table"><table><thead><tr><th>Scene</th><th>Frames a second</th><th>Longest wait</th><th></th></tr></thead><tbody></tbody></table></div>
+<p id="speednote"></p></section>
+</div>
+<div id="list"></div>
+</div>
+</main>
+</body></html>

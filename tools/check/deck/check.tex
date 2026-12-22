@@ -1,0 +1,101 @@
+% check.tex: the deck of the browser check (tools/check, docs/BROWSER-CHECK.md): one small slide for each thing the HTML
+% player does, with shapes at places and in colours that ../check.js knows. An ordinary TeXCast deck: tools/check/build.sh
+% builds it with tools/texcast -N -G, and the check then plays it and measures what the browser shows.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\UsePlugin{alone}
+\tcDefineRole{Red}{D02020}
+\tcDefineRole{Green}{109030}
+\tcDefineRole{Blue}{2040C0}
+\tcSetCaptions{font=\small}
+\newcommand\piece[3]{\tikz\fill[#1](0,0)rectangle(#2,#3);}   % colour, width, height in mm
+\newcommand\eqfont{\fontsize{24}{28}\selectfont}
+\begin{document}
+
+% the three blocks stand at x = 20, 70, 120 and y = 35, each 20 mm wide and high
+\begin{tcslide}[steps=3,layout=full,name=pictures]{Slides, step by step}
+  \Put[in=page,align=south west,node={xshift=20mm,yshift=35mm}]{\piece{tcRed}{20}{20}}
+  \Put[in=page,align=south west,node={xshift=70mm,yshift=35mm},from=2]{\piece{tcGreen}{20}{20}}
+  \Put[in=page,align=south west,node={xshift=120mm,yshift=35mm},from=3]{\piece{tcBlue}{20}{20}}
+  \Put[in=body,align=north east,from=3]{\hyperlink{linked}{a link to another slide}}
+  \Caption[wait=0.5]{One.}
+  \Caption[wait=0.5]{Two.}
+  \Caption[wait=0.5]{Three.}
+  \Note{A note for the speaker.}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,name=push,transition=push]{A slide that pushes in}
+  \Put[in=body,align=center]{\piece{tcGreen}{60}{30}}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,name=zoom,transition=zoom]{A slide that zooms in}
+  \hypertarget{linked}{}%
+  \Put[in=body,align=center]{\piece{tcBlue}{60}{30}}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,layout=full,name=moves]{A block that moves and turns}
+  \Put[in=body,align=west,id=block,at={2}{x=80,rotate=90,opacity=0.5,duration=0.8}]{\piece{tcRed}{30}{15}}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,layout=full,name=figure]{A live figure}
+  \Component[in=body,align=north west,script=check.js,width=100,height=30,id=bar,
+    params={value=0.2,colour=D02020},types={colour=color},at={2}{value=0.8,colour=2040C0,duration=0.8}]{bar}
+  \Label[anchor=south west,dy=1]{}{tip}{\small tip}
+  \Component[in=body,align=south east,script=check.js,width=30,height=30,id=dial,params={turn=0}]{dial}
+  \Control[in=body,align=south west,width=60,min=0,max=1,digits=2,text=Value]{bar}{value}
+  \Control[in=body,align=south,width=24,choices={D02020,109030},labels={Red,Green},text=Colour]{bar}{colour}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,layout=full,name=behind]{Text over a moving backdrop}
+  \Component[in=page,align=center,script=check.js,width=160,height=90,behind,params={shift=0},at={2}{shift=60,duration=0.8}]{bands}
+  \Put[in=body,align=center]{Text in front}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,name=carried]{The same backdrop, carried on}
+  \Component[in=page,align=center,script=check.js,width=160,height=90,behind,params={shift=90},carry time=0.8]{bands}
+  \Put[in=body,align=center]{Still in front}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,layout=full,name=morph]{One object, two places}
+  \Put[morph=box,in=body,align=west,until=1]{\piece{tcRed}{20}{20}}
+  \Put[morph=box,in=body,align=east,from=2]{\piece{tcBlue}{40}{40}}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,name=across,transition=morph]{The same object, on the next slide}
+  \Put[morph=box,in=body,align=center]{\piece{tcGreen}{20}{20}}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,layout=full,name=symbols]{A formula that rearranges itself}
+  \Put[morph=eq,morph by=symbols,in=body,align=center,until=1,morph time=0.8]{\eqfont$a^2+b^2=c^2$}
+  \Put[morph=eq,morph by=symbols,in=body,align=center,from=2,morph time=0.8]{\eqfont$a^2=c^2-b^2$}
+\end{tcslide}
+
+\begin{tcslide}[steps=auto,layout=full,name=plays]{Played animations}
+  \Put[id=word,in=body,align=north west,node={yshift=-4mm}]{\eqfont Written}
+  \Put[id=ring,in=body,align=west]{\tikz\draw[tcBlue,line width=1.2pt,fill=tcBlueFill](0,0)circle(9);}
+  \Put[id=star,in=body,align=east]{\tikz\draw[tcRed,line width=1.2pt,fill=tcRedFill](0,0)rectangle(18,18);}
+  \Put[id=ball,in=body,align=south west]{\tikz\shade[ball color=tcGreen](0,0)circle(5);}
+  \Play[time=0.8]{Write}{word}
+  \Play[to=star,time=0.8]{Transform}{ring}
+  \Play[shift={80,0},time=0.8]{Animate}{ball}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,name=page]{A web page on a slide}
+  \tcEmbed[in=body,align=center,url=live.html,title={A page that runs}]{\piece{tcPanel}{80}{45}}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,name=plugin]{A plugin}
+  \Plugin[in=body,align=center]{alone}{\piece{tcPanel}{80}{45}}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,name=dark]{Dark mode}
+  \Put[in=page,align=south west,node={xshift=20mm,yshift=35mm}]{\piece{tcRed}{20}{20}}
+  \Put[in=page,align=south west,node={xshift=70mm,yshift=35mm},dark=keep]{\piece{tcRed}{20}{20}}
+\end{tcslide}
+
+\begin{tcslide}[layout=full,name=kept,dark=keep]{A slide that keeps its colours}
+  \Put[in=page,align=south west,node={xshift=20mm,yshift=35mm}]{\piece{tcRed}{20}{20}}
+\end{tcslide}
+
+\end{document}
