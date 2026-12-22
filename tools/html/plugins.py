@@ -152,6 +152,7 @@ def document(name, folder, spec):
     scripts = [read(os.path.join(HERE, 'plugin-frame.js'))] + [read(os.path.join(folder, f)) for f in spec['scripts']]
     scripts = [s.replace('</script', '<\\/script').replace('<!--', '<\\!--') for s in scripts]
     css = read(os.path.join(HERE, 'plugin-frame.css')) + ''.join(read(os.path.join(folder, f)) for f in spec.get('styles', []))
+    css = css.replace('</style', '<\\/style')
     hashes = ' '.join("'sha256-" + base64.b64encode(hashlib.sha256(s.encode('utf-8')).digest()).decode('ascii') + "'"
                       for s in scripts)
     policy = (f"default-src 'none'; script-src {hashes}; style-src 'unsafe-inline'; img-src data: blob:; "
@@ -159,7 +160,7 @@ def document(name, folder, spec):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
             f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
             f'<title>{html.escape(spec.get("title", name))}</title>'
-            f'<style>{css.replace("</style", "<\\/style")}</style></head><body>'
+            f'<style>{css}</style></head><body>'
             + ''.join(f'<script>{s}</script>' for s in scripts) + '</body></html>')
 
 
