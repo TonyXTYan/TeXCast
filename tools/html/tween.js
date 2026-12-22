@@ -33,7 +33,7 @@
     if (!f) throw new Error('TeXCast tween: unknown ease "' + name + '"');
     return f(Math.min(1, Math.max(0, u)));
   }
-  // colours: sRGB hex <-> OKLab, Björn Ottosson's colour space and matrices, which he put in the public domain
+  // colours: sRGB hex <-> OKLab, Björn Ottosson's colour space and matrices, put in the public domain by its author
   // (https://bottosson.github.io/posts/oklab/)
   const lin = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
   const gam = c => c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;

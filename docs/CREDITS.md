@@ -31,7 +31,7 @@ The gallery shows these as examples. They are not part of the TeXCast package.
 
 | Work | By | Licence | Where |
 |---|---|---|---|
-| [kaobook](https://github.com/fmarotta/kaobook)'s manual | Federico Marotta | CC0 | The gallery's [Kaobook manual](https://tonyxtyan.github.io/TeXCast/examples/manual/main.html): its PDF and LaTeX source as he publishes them (commit 22225a1), and a web page that TeXCast made from them. |
+| [kaobook](https://github.com/fmarotta/kaobook)'s manual | Federico Marotta | CC0 | The gallery's [Kaobook manual](https://tonyxtyan.github.io/TeXCast/examples/manual/main.html): its PDF and LaTeX source as the author publishes them (commit 22225a1), and a web page that TeXCast made from them. |
 | [Turtle Beach Karachi 2018](https://commons.wikimedia.org/wiki/File:Turtle_Beach_Karachi_2018.jpg), a photograph | Bushra Feroz | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | In that manual, made smaller and in places cropped, and in its thumbnail in the gallery. |
 | [Mona Lisa](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg) | Leonardo da Vinci; photograph by C2RMF, retouched by Dcoetzee | public domain | In that manual. |
 

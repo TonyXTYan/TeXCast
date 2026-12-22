@@ -193,7 +193,7 @@ TeXCast is built on other people's work. We would like to acknowledge them, and 
   [TikZ](https://ctan.org/pkg/pgf), which set and draw every slide;
 - 3Blue1Brown and the Manim Community, for [Manim](https://www.manim.community/), whose animations `\tcPlay` follows, by the same
   names and with some of the same code;
-- Robert Penner, for his [easing equations](https://robertpenner.com/easing/), which give some animations their speed curves;
+- Robert Penner, for the [easing equations](https://robertpenner.com/easing/), which give some animations their speed curves;
 - Deyan Ginev and Bruce Miller, for [latexml-oxide](https://github.com/dginev/latexml-oxide) and
   [LaTeXML](https://math.nist.gov/~BMiller/LaTeXML/), which turn papers and books into HTML;
 - Federico Marotta, for [kaobook](https://github.com/fmarotta/kaobook), the model for the margin layout of web editions, and the

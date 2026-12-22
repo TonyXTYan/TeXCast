@@ -55,7 +55,7 @@ Copyright (c) 2001 Robert Penner
    https://github.com/fmarotta/kaobook, commit 22225a174f1b667a50c0a80afb48c498e8126dc1
 
    Text and PDF by Federico Marotta, dedicated to the public domain under CC0 1.0
-   (https://creativecommons.org/publicdomain/zero/1.0/). The PDF and the LaTeX source are his, unchanged; TeXCast made
+   (https://creativecommons.org/publicdomain/zero/1.0/). The PDF and the LaTeX source are the author's, unchanged; TeXCast made
    the web page from them.
 
    The photograph of a boat, in the manual and in docs/gallery/thumbs/manual.jpg, is
