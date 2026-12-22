@@ -285,7 +285,14 @@ def article(page):
         sys.exit('edition: no <article> in the LaTeXML output')
     body = m.group(0)
     body = re.sub(r'<nav class="ltx_TOC[^"]*">.*?</nav>', '', body, flags=re.S)
-    return body
+    return one_margin(body)
+
+
+def one_margin(body):
+    """\\marginpar[left]{right} says what to print in either margin, and classicthesis does so for every note.
+    The page has one margin, so it takes the right one."""
+    return re.sub(r'<span class="ltx_note ltx_marginpar_left ltx_role_margin">(?:(?!<span class="ltx_note ).)*'
+                  r'(?=<span class="ltx_note ltx_marginpar_right ltx_role_margin">)', '', body, flags=re.S)
 
 
 def journal(body, columns):

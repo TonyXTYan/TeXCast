@@ -14,6 +14,9 @@ New features only; existing documents build and look the same.
 - Web editions (`-W`) use latexml-oxide when it is installed, and LaTeXML otherwise; `TEXCAST_CONVERTER` chooses.
   Theses in KOMA-Script, memoir and classicthesis now become web editions, which LaTeXML could not do. New
   bindings `tools/web/*.rhai`, `tools/pages/latexml-oxide.sh` and `tests/compat/readers.sh`. Decision 64.
+- The gallery shows one thesis in KOMA-Script, memoir and classicthesis (`examples/thesis`), and four documents as LaTeXML makes them too, to
+  compare. `docs/PAPERS.md` says how to install and choose a converter, and how to teach it a package.
+- Fixed: a margin note written for both margins, as all of classicthesis's are, showed twice in a web edition.
 - A figure taken more than once in a paper now shows each time in its web edition; it stopped the build before.
 - Documentation site: https://tonyxtyan.github.io/TeXCast/doc/, built from the guides in `docs/` with search, copy buttons and
   examples that run in the page. New guides: `docs/GETTING-STARTED.md`, `docs/SLIDES.md`, `docs/FIGURES.md`, `docs/PAPERS.md`,

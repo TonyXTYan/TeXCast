@@ -56,6 +56,13 @@ assert "id=\"back-sidenote1\" class=\"tc-marker\"" in h and "href=\"#back-sideno
 assert "ltx_marginpar ltx_role_margin\" role=\"note\"" in h
 assert re.search(r"<figure id=\"Ch1.F1\" class=\"ltx_figure tc-margin\">\s*<p[^>]*><span class=\"plate\"",h)
 assert "class=\"ltx_table tc-margin\"" in h and "Kaobook web edition" in h' "$K"
+check "a margin note given for both margins shows once" 'import sys
+sys.dont_write_bytecode=True; sys.path.insert(0,sys.argv[1]); import edition
+note=lambda side,t: "<span class=\"ltx_note ltx_marginpar%s ltx_role_margin\"><span class=\"ltx_note_outer\">%s</span></span>" % (side,t)
+pair=note("_left","L")+note("_right","R")
+assert edition.one_margin("a"+pair+"b"+pair)=="a"+note("_right","R")+"b"+note("_right","R")
+assert edition.one_margin(note("_left","L")+" text")==note("_left","L")+" text"
+assert edition.one_margin(note("","N")+note("","N"))==note("","N")*2' "$root/tools/web"
 # a beamer deck has slides, not a web edition
 if sh "$root/tools/texcast" -W -o "$tmp/deck" "$root/examples/sample-deck/deck.tex" >"$tmp/deck.txt" 2>&1; then
   bad "-W on a beamer deck stops"; else grep -q 'use -H' "$tmp/deck.txt" && ok "-W on a beamer deck stops" || bad "-W on a beamer deck stops"; fi

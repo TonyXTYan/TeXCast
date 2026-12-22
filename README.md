@@ -56,7 +56,7 @@ with `latexmk -lualatex`.
 - **Animation**: steps, and presets `appear`, `only`, `fade`, `highlight`, plus TikZ keys
   `tc from` and `tc only`. Every animation has a final state used in handouts and print.
 - **Outputs**: slides, handout and print PDFs through LuaLaTeX; an HTML player built from
-  the slide PDF (`tools/html/`). HTML through LaTeXML is in progress (see roadmap v0.4).
+  the slide PDF (`tools/html/`).
 - **Examples**: [`examples/demo`](examples/demo), a five-slide sample talk in
   [`examples/sample-deck`](examples/sample-deck), and an article that reuses one of
   those slides as a figure in [`examples/sample-article`](examples/sample-article).
@@ -114,8 +114,9 @@ with `latexmk -lualatex`.
   (theme, text size, figure size, layout), and each figure live in its place, playing its steps
   and enlarging on a click. REVTeX and other journal classes read as an article (two columns
   where the paper prints in two); `book`, `report` and kaobook read as a book, kaobook with its
-  margin notes, margin figures and chapter contents. Needs latexml-oxide or LaTeXML. The gallery's book, thesis,
-  journal and article are built this way from `examples/`. See decision 47.
+  margin notes, margin figures and chapter contents. KOMA-Script,
+  memoir and classicthesis work too, with [latexml-oxide](docs/PAPERS.md#choosing-the-converter), the converter it prefers;
+  LaTeXML does for the rest. The gallery's book, theses, journal and article are built this way from `examples/`. See decisions 47 and 64.
 - **Links between decks**: `\tcDeckLink{../02-next/lesson}{Next lesson}` links to the other
   deck's PDF in the PDF and to its HTML in the HTML, so a series of talks or lessons links
   page to page. Links from the PDF now stay clickable in every HTML build (needs `pypdf`),

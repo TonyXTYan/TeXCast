@@ -1,0 +1,15 @@
+% The example thesis in classicthesis. Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+\documentclass[11pt,oneside,titlepage,numbers=noenddot,headinclude,footinclude,paper=a4]{scrreprt}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[pdfspacing]{classicthesis}
+\usepackage[slides-dir=figures]{texcast}
+\providecommand\frontmatter{\pagenumbering{roman}}
+\providecommand\mainmatter{\cleardoublepage\pagenumbering{arabic}}
+\begin{document}
+\frontmatter
+\tableofcontents
+\mainmatter
+\input{chapters}
+\end{document}

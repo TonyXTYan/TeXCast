@@ -10,12 +10,12 @@ a:hover,button.link:hover { color:#a00 }
 input,button,select { font-size:1rem }
 button.link { font:inherit; text-decoration:underline; background:none; border:none; padding:0; cursor:pointer }
 .samples { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem 1.2rem }
-#documents .samples { grid-template-columns:repeat(6,1fr) }
+#documents .samples,#theses .samples { grid-template-columns:repeat(6,1fr) }
 article { min-width:0; font-size:1rem; line-height:1.45 }
 article a { margin-right:.32em }
 .sample { display:block; margin:0; font-weight:bold; font-size:1.12em }
 .sample img { display:block; border:1px solid #aaa; box-sizing:border-box; width:100%; aspect-ratio:16/9; object-fit:contain; margin-bottom:.35em }
-#documents img { aspect-ratio:3/4 }
+#documents img,#theses img { aspect-ratio:3/4 }
 .sample:hover img { border-color:currentColor }
 footer { border-top:1px solid #888; margin:2rem 0; padding-top:.55rem; font-size:1rem }
 pre { overflow:auto; font: .93rem/1.45 monospace; tab-size:4 }
@@ -23,15 +23,15 @@ details { margin-top:1rem }
 summary { cursor:pointer; font-weight:bold }
 html:not(.ready) .js,[hidden] { display:none!important }
 @media(max-width:65rem) {
- .samples,#documents .samples { grid-template-columns:repeat(2,1fr) }
+ .samples,#documents .samples,#theses .samples { grid-template-columns:repeat(2,1fr) }
 }
 @media(min-width:42rem) and (max-width:65rem) {
- #documents .samples { grid-template-columns:repeat(3,1fr) }
+ #documents .samples,#theses .samples { grid-template-columns:repeat(3,1fr) }
 }
 @media(max-width:33rem) {
  .index { margin-top:.65rem }
  .samples { grid-template-columns:1fr; gap:1rem }
- #documents .samples { gap:1.25rem .8rem }
+ #documents .samples,#theses .samples { gap:1.25rem .8rem }
  article { font-size:.95rem }
  header label { width:100% }
 }
