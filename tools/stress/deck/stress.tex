@@ -1,0 +1,27 @@
+% stress.tex: the deck of the stress test (tools/stress, docs/BROWSER-CHECK.md): two black holes that merge, drawn three
+% ways, each with a slider for how much there is to draw. An ordinary TeXCast deck: tools/stress/build.sh builds it with
+% tools/texcast -N, and the test then turns the sliders up while it counts frames.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\begin{document}
+
+\begin{tcslide}[steps=2,layout=plain,name=graphics]{}
+  \Component[in=page,align=center,script=merger.js,width=160,height=90,behind,id=merger,
+    params={time=-60,lines=270,by=graphics},types={by=discrete},at={2}{time=60,duration=12,ease=linear}]{merger}
+  \Control[in=page,align=south,node={yshift=3mm},width=70,min=45,max=4320,scale=log,digits=0,text=Lines,backdrop=white]{merger}{lines}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,layout=plain,name=processor]{}
+  \Component[in=page,align=center,script=merger.js,width=160,height=90,behind,id=merger,carry=none,
+    params={time=-60,lines=36,by=processor},types={by=discrete},at={2}{time=60,duration=12,ease=linear}]{merger}
+  \Control[in=page,align=south,node={yshift=3mm},width=70,min=9,max=1080,scale=log,digits=0,text=Lines,backdrop=white]{merger}{lines}
+\end{tcslide}
+
+\begin{tcslide}[steps=2,layout=plain,name=dots]{}
+  \Component[in=page,align=center,script=merger.js,width=160,height=90,behind,id=wave,
+    params={time=-60,dots=1000},at={2}{time=60,duration=12,ease=linear}]{wave}
+  \Control[in=page,align=south,node={yshift=3mm},width=70,min=100,max=16000,scale=log,digits=0,text=Dots,backdrop=white]{wave}{dots}
+\end{tcslide}
+
+\end{document}

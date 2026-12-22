@@ -859,3 +859,19 @@ although both claim the CSS it used; and it breaks the browser on purpose and as
 A check that is not tried on the test machine has to be listed there with its reason, so none goes missing quietly.
 
 Speed is told and never fails. In a browser on battery, or on a shared test machine, the number says as much about the moment as about TeXCast.
+
+## 66. The stress test raises the load until frames drop
+
+The browser check (decision 65) says whether things work, and its three light scenes run smoothly on nearly every computer. How heavy a figure may
+be is another question, so it has a page of its own, `/stress/`. One number at a fixed load would say little: either every frame is on
+time or it is not. The test turns the load up instead, and the answer is in units that a speaker uses, the resolution that is still smooth beside the one that
+fills this screen.
+
+The load is a black hole merger, because its cost is honest: each pixel is its own light path, so twice the lines are four times the work, and none of it can be
+kept from the frame before. The metric is two boosted Kerr-Schild holes added together, on Peters' inspiral. It becomes
+Schwarzschild's when they have merged, where the tests compare it with exact results. The same sums run as a shader and in
+JavaScript, which shows what the graphics card is worth, and lets the page check one picture against the other. The third part, dots drawn
+by `svg()`, is there because most figures are made that way.
+
+The test plays an ordinary deck through the values that its sliders set. A frame counts as drawn when one pixel of it has been read back, since a browser may
+otherwise report a frame that the graphics card has only queued. That costs a little speed, so the numbers are slightly low.

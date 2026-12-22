@@ -23,6 +23,25 @@ long wait; "slow" is under 24. A slow result is never a failure: it changes with
 
 **Copy the results** gives you the list as text, with the browser's name, for a note or a bug report.
 
+## The stress test
+
+**[Run the stress test](https://tonyxtyan.github.io/TeXCast/stress/)** to find how much a computer can draw. Two black holes merge on a
+slide, and the resolution goes up until the picture no longer moves smoothly. It takes about a minute, and the fan may start.
+
+| Part | What it stands for |
+|---|---|
+| The merger, drawn by the graphics card | a figure in WebGL: one light ray for each pixel |
+| The merger, drawn by the processor | the same sums in plain JavaScript, on a canvas |
+| Its gravitational wave, in dots | a figure that redraws its shapes with `svg()` for every frame, as most figures do |
+
+"Smooth" is at least nine in ten of the frames that the screen shows, up to 60 a second. "Usable" is 27 a second or more, about a film's. The page also says
+which resolution fills this screen, so you can tell whether a heavy figure can. **Hold it for a minute** keeps the
+heaviest smooth size running, because a laptop that heats up slows down, and a talk is longer than a minute.
+
+Each ray is a light path traced back through curved spacetime. After the merger that is Schwarzschild's metric exactly, and
+`tests/stress.test.js` compares the bending of light and the size of the shadow with it. While there are two holes, their
+metrics are added, which is an approximation and not a solution of Einstein's equations. The holes do not spin.
+
 ## What it cannot tell
 
 - whether you can hear a voiceover: sound is tried silently
@@ -37,5 +56,8 @@ The page is built by `tools/check/build.sh DEST`, and any web server can serve i
 `tests/browsers/check.mjs` opens the page in Chromium, Firefox and WebKit, presses the button and reads the result.
 TeXCast's own tests run it on every change to the player. They also run it in browsers with something broken on purpose, to see that the check
 notices. WebKit there is the engine of Safari, but not Safari itself, so open the page in Safari too.
+
+The stress test is built by `tools/stress/build.sh DEST`, and `tests/browsers/stress.mjs` runs it. The tests ask that it works, never how
+fast it is. `window.TeXCastStress` has `state`, `scenes` (each with its `levels`, and `smooth` and `usable`, the largest sizes that were), `display`, `screen` and `held`.
 
 To check a new feature, give it a slide in `tools/check/deck/check.tex` and an entry in `tools/check/check.js`.

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TeXCast stress test</title>
+<meta name="description" content="Two black holes merge on a slide, at a higher and higher resolution, to find how much this computer's browser can draw smoothly.">
+<link rel="stylesheet" href="check.css">
+<script defer src="stress.js"></script>
+</head><body>
+<header><a class="home" href="../"><b>TeXCast</b> stress test</a></header>
+<main>
+<div class="lead">
+<div>
+<h1 id="verdict" role="status">How much can this browser draw?</h1>
+<p id="about">Two black holes merge on a slide. The page traces the light back through curved spacetime, one ray for each pixel of every
+frame, and raises the resolution until the picture no longer moves smoothly. It takes about a minute and makes the computer work hard. Nothing is sent anywhere.</p>
+<noscript><p>JavaScript is off in this browser. The test needs it.</p></noscript>
+</div>
+<p class="do"><button id="run" type="button" disabled>Getting ready</button> <button id="hold" type="button" hidden>Hold it for a minute</button> <button id="copy" type="button" hidden>Copy the results</button></p>
+</div>
+<div class="work">
+<div class="side"><div id="stage"></div>
+<p id="now">&nbsp;</p>
+<p id="held" role="status" hidden></p>
+</div>
+<div id="list"></div>
+</div>
+<p class="more">To see whether every feature works here, <a href="../check/">check this browser</a>. <a href="../doc/browser-check.html#the-stress-test">What the numbers mean</a>.</p>
+</main>
+</body></html>
