@@ -744,8 +744,10 @@ own `play.js` under Node to draw them, and LaTeX puts that one picture on the pa
 not disagree. A figure reused in print shows its objects unmoved, because a printed figure is
 about the things and not about where an animation left them.
 
-## 62. Stepping back shows, it does not rewind
+## 62. Stepping back plays the step backwards, quickly
 
-Going back a step, or jumping, shows the end of that step at once and plays nothing. A speaker goes back to
-point at something, and a formula that unwrites itself first is in the way. It is also what
-the player does for components and morphs that are jumped to. Reduced motion does the same going forward.
+Going back a step undoes that step's animations, at most 1.2 s for all of them however long they took,
+and ends at the step before. Morphs and tweened values already glide back, so an object
+that jumped would look like a fault; but a speaker who goes back wants to point at something, and should
+not wait for a four-second path to be walked again. A press while something plays finishes it at once and plays the next. Coming
+to a slide from the one after it, jumping, and reduced motion show the end of the step at once.

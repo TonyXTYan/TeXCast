@@ -39,7 +39,8 @@ all of it: [`examples/animations`](../examples/animations/animations.tex).
 - **What waits.** An object that is brought in (`Create`, `Write`, `FadeIn`, .., or as `to=`)
   is not seen before that. `\Put[hidden]` keeps one unseen until an animation shows it, such as a
   path to move along.
-- **Going back** a step, jumping, and reduced motion show each step as it ends, at once. So does the PDF.
+- **Going back** a step plays it backwards, in at most 1.2 s. Jumping to a step, coming back from the next
+  slide, and reduced motion show each step as it ends, at once.
 - **PDFs** have one page a step, showing it once its animations are over. Objects that end as LaTeX set
   them stay LaTeX text there; only what was moved, turned or recoloured is a
   drawing, made by the player's own code. The handout shows the last step. Print mode, for a slide
