@@ -845,6 +845,10 @@ It calls itself beta and its binding language may still change, so its version i
 supported: `tests/web.sh` runs with both. Its bindings (`.rhai`) are small translations of LaTeXML's (`.ltxml`), side by side
 in `tools/web`. If keeping two of each becomes a burden, LaTeXML's go.
 
+The gallery shows what the choice means: one thesis in the three classes that only latexml-oxide reads, all from the same chapters, and
+the four other documents built here once more by LaTeXML, so that a reader can compare. The menu for that is in the gallery and not in the
+web edition itself, which a reader of a paper should not have to think about.
+
 ## 65. The browser check plays real builds and measures them
 
 A page that lists what a browser supports is easy to write and often wrong: it says that a feature is there, not that it

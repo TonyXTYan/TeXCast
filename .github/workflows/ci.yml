@@ -17,6 +17,10 @@ jobs:
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin \
             python3-pypdf texlive-publishers texlive-plain-generic texlive-fonts-extra texlive-science tex-gyre latexml pandoc
+      - name: latexml-oxide, for the web editions (see VERSIONS.md)
+        run: |
+          sh tools/pages/latexml-oxide.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
       - name: Unit tests
         run: |
           l3build check
@@ -34,10 +38,6 @@ jobs:
         run: sh tests/html.sh
       - name: Plugin builds
         run: sh tests/plugins.sh
-      - name: latexml-oxide, for the web editions (see VERSIONS.md)
-        run: |
-          sh tools/pages/latexml-oxide.sh "$RUNNER_TEMP/bin"
-          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
       - name: Web edition tests, with latexml-oxide and with LaTeXML, then a paper or thesis in each class
         run: |
           sh tools/pages/kaobook.sh "$RUNNER_TEMP/kaobook"

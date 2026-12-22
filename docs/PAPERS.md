@@ -8,6 +8,8 @@ There a slide file becomes a figure in its final state, and the build script mak
 - [Figures at their printed size](#figures-at-their-printed-size)
 - [The animated figures of a paper](#the-animated-figures-of-a-paper)
 - [Web editions](#web-editions)
+- [Choosing the converter](#choosing-the-converter)
+- [When a package comes out wrong](#when-a-package-comes-out-wrong)
 
 ## A slide as a figure
 
@@ -69,7 +71,55 @@ theme, text size, figure size and layout, and each `\tcSlide` figure live in its
 steps and enlarges on a click. Journal classes read as an article, in two columns where the paper prints in two. `book`,
 `report` and kaobook read as a book, kaobook with its margin notes and margin figures.
 
-Web editions need [latexml-oxide](https://github.com/dginev/latexml-oxide) or LaTeXML. With latexml-oxide, REVTeX, `book`,
-memoir, KOMA-Script, classicthesis and kaobook all work; LaTeXML does not manage memoir, KOMA-Script or classicthesis.
-A class or package that the converter does not know may come out plain. Four examples, built from the sources in this repository, are
-under [Examples](https://tonyxtyan.github.io/TeXCast/#documents).
+Seven examples, built from the sources in this repository, are on the front page: four
+[documents](https://tonyxtyan.github.io/TeXCast/#documents), and [one thesis in three more classes](https://tonyxtyan.github.io/TeXCast/#theses).
+
+## Choosing the converter
+
+A web edition's text goes through a converter from LaTeX to HTML. TeXCast works with two, and uses latexml-oxide when it is installed:
+
+| | [latexml-oxide](https://github.com/dginev/latexml-oxide) | [LaTeXML](https://math.nist.gov/~BMiller/LaTeXML/) |
+|---|---|---|
+| `article`, REVTeX, `book`, kaobook | works | works |
+| KOMA-Script, classicthesis | works | does not finish |
+| memoir | works | loses the headings and figures |
+| Time for the text of a short paper | about 0.3 s | 2 to 3 s |
+| State | beta; tested with 0.8.0 | long established; tested with 0.8.8 |
+
+latexml-oxide is LaTeXML rewritten in Rust, and arXiv makes its HTML papers with it. The PDFs and the figures take most of a
+build with either.
+
+To install latexml-oxide:
+
+```sh
+brew install dginev/tap/latexml-oxide          # on a Mac
+sh TeXCast/tools/pages/latexml-oxide.sh ~/bin   # on Linux, x86-64
+```
+
+The second fetches the version that TeXCast is tested with; `~/bin` has to be on your `PATH`. For other systems see
+[its own instructions](https://github.com/dginev/latexml-oxide/blob/main/docs/INSTALL.md). The first web edition can take up to a minute longer,
+while it prepares itself for your TeX Live; let that finish.
+
+To choose one yourself, for example to compare the two:
+
+```sh
+TEXCAST_CONVERTER=latexml tools/texcast -W paper.tex
+TEXCAST_CONVERTER=latexml-oxide tools/texcast -W paper.tex
+```
+
+A long thesis may need more than the ten minutes that the converter gets: set `TEXCAST_LATEXML_TIMEOUT`, in seconds.
+
+## When a package comes out wrong
+
+The converter reads most packages as LaTeX does. One that it cannot follow may come out plain or be left out, and the build lists the errors as
+`latexml: ..`; the whole log is `build/aux/web/latexml.txt`. You can then tell latexml-oxide what the package's commands mean, in a file named after
+the package beside your paper, here `mypkg.sty.rhai`:
+
+```
+RequirePackage("amsmath");
+DefMacro("\\ket{}", "\\left|#1\\right\\rangle");
+DefMacro("\\printonly{}", "");
+```
+
+It is read in place of the package, for the web edition only. LaTeXML's are written in Perl and end in `.ltxml`. TeXCast's own, for itself and for kaobook, are in
+[`tools/web`](https://github.com/TonyXTYan/TeXCast/tree/main/tools/web).
