@@ -1,5 +1,5 @@
 name: Pages
-# Publishes the whole site: the examples, built from main, plus every current branch preview under /dev/<name>/
+# Publishes the whole site: the examples and the documentation (doc/), built from main, plus every current branch preview under /dev/<name>/
 # (tools/pages/previews.sh), the previews page /dev/ and /previews.json. It runs on every push to main, by hand
 # from any branch the github-pages environment allows (main, claude/dev/*), and from other workflows that build
 # a preview (they upload an artifact named "<something>-preview", then call this one). Whichever starts it, the
@@ -30,7 +30,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin \
-            python3-pypdf texlive-publishers texlive-plain-generic texlive-fonts-extra texlive-science tex-gyre latexml
+            python3-pypdf texlive-publishers texlive-plain-generic texlive-fonts-extra texlive-science tex-gyre latexml pandoc
       - name: Build demo and sample talk (from main)
         working-directory: main
         run: |
@@ -73,6 +73,8 @@ jobs:
           for p in $(links "$URL"); do check "$URL$p"; done
           check "$URL"previews.json
           curl -fsS "$URL"previews.json
+          for p in $(links "$URL"doc/ | sort -u); do check "$URL"doc/"$p"; done
+          check "$URL"doc/search.json
           for d in $(curl -fsS "$URL"previews.json | jq -r '.previews[].path'); do
             for p in $(links "$URL$d"); do check "$URL$d$p"; done
             curl -fsS "$URL$d" | grep -q 'name="robots" content="noindex' && echo "$d asks not to be indexed"

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}} — TeXCast documentation</title>
+<meta name="description" content="Documentation of TeXCast: one LaTeX source for slides, handouts, print figures and animated HTML.">
+<script>/* before anything is drawn: the reader's theme, the same choice as in TeXCast's decks */
+try{const d=localStorage.getItem('texcast:dark');if(d==='on'||d==='off')document.documentElement.dataset.dark=d}catch{}</script>
+<link rel="stylesheet" href="docs.css">
+<script defer src="docs.js"></script>
+</head><body{{wide}}>
+<a class="skip" href="#main">Skip to the text</a>
+<header>
+<a class="home" href="index.html"><b>TeXCast</b> documentation</a>
+<form id="search" role="search" hidden><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" aria-controls="hits">
+<ol id="hits" hidden></ol></form>
+<label id="theme" hidden>Theme <select><option value="auto">Auto</option><option value="off">Light</option><option value="on">Dark</option></select></label>
+</header>
+<div class="page">
+<details class="menu"><summary>Contents</summary><nav aria-label="Documentation">
+{{nav}}
+</nav></details>
+<main id="main">
+{{body}}
+<p class="turn">{{turn}}</p>
+<footer>{{edit}}TeXCast {{version}}, an early version; built from <a href="{{github}}/commit/{{sha}}">{{sha}}</a> ·
+<a href="../">Examples and gallery</a> · <a href="{{github}}">GitHub</a> · <a href="{{github}}/issues">Report a problem</a></footer>
+</main>
+</div>
+</body></html>

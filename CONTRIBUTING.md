@@ -32,6 +32,17 @@ sh tests/examples.sh
 When a change is meant to alter a test result, update the reference with
 `l3build save <test>` or `sh tests/examples.sh --save`, and explain why in the pull request.
 
+## Documentation
+
+The [documentation site](https://tonyxtyan.github.io/TeXCast/doc/) is built from the guides in `docs/` by
+`tools/pages/docs.py`, so a change to a guide is a change to the site. When you add or change a command or an option, put it
+in [`docs/COMMANDS.md`](docs/COMMANDS.md) (`tests/docs_test.py` fails otherwise). LaTeX examples in the guides are compiled
+at every build; the head of `docs.py` says how to show one live, or leave one out.
+
+```sh
+python3 -I tools/pages/docs.py /tmp/site && python3 -m http.server -d /tmp/site   # then open /doc/
+```
+
 ## Code style
 
 - Package files stay packages: no `\documentclass`, no changes to the class's own commands.

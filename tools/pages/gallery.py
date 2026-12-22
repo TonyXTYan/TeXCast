@@ -1,4 +1,5 @@
-"""Install the gallery: build its documents from source, then make their print views and source pages.
+"""Install the gallery: build its documents from source, make their print views and source pages,
+and build the documentation (docs.py).
 
 The documents (the book, thesis, journal and article readers, and their figure decks) and the
 slide decks are built from examples/ by tools/pages/editions.sh, with tools/texcast -W, -H and
@@ -103,6 +104,8 @@ def install(root):
             print(f'gallery: {entry["id"]} has {count} pages (the catalogue says {entry[key]})')
             entry[key] = count
     (root / 'catalog.json').write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + '\n')
+    # the documentation, at doc/: its Examples page shows the decks built above
+    subprocess.run([sys.executable, '-I', str(Path(__file__).with_name('docs.py')), str(root)], check=True)
 
 
 if __name__ == '__main__':

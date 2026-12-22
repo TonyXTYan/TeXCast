@@ -77,7 +77,7 @@ mode.
 ```latex
 \tcSetCaptions{handout=all}            % handouts: every caption of a slide, in order
 \begin{tcslide}[steps=3]{Why the sky is blue}
-  ...
+  \Put[in=figure,align=center]{\tikz\fill[cyan!60!blue!60] (0,0) circle (15mm);}
   \tcCaption{Sunlight holds every colour.}                   % step 1
   \tcCaption{Air scatters blue far more than red.}           % step 2
   \tcCaption[say={So the sky looks blue.}, audio=voice/s3.mp3]{So the sky is blue.}   % step 3
@@ -112,12 +112,13 @@ the second slide has `transition=morph` (or the deck has `\tcSetTransition{morph
 Keynote's magic move; the rest of the slide cross-fades. Within a slide, `morph=` versions
 already glide from step to step (see `examples/morph`); `examples/guided` does both.
 
+<!-- live -->
 ```latex
-\begin{tcslide}{Before}
-  \Put[morph=box,in=body,align=west]{...}
+\begin{tcslide}[layout=full]{Before}
+  \Put[morph=box,in=body,align=west]{\tikz\fill[tcInk] (0,0) rectangle (40mm,20mm);}
 \end{tcslide}
-\begin{tcslide}[transition=morph]{After}
-  \Put[morph=box,in=body,align=north east]{...}   % the same box, glides here
+\begin{tcslide}[layout=full,transition=morph]{After}
+  \Put[morph=box,in=body,align=north east]{\tikz\fill[tcInk] (0,0) rectangle (16mm,30mm);}   % glides here
 \end{tcslide}
 ```
 
@@ -134,8 +135,8 @@ screen instead.
 ## Speaker notes
 
 ```latex
-\begin{tcslide}{why-blue}
-  ...
+\begin{tcslide}[steps=2]{Why is the sky blue?}
+  \Column{\From{2}{Rayleigh scattering}}
   \tcNote{Start with the question, not the answer.}
   \tcNote[from=2]{Point at the spectrum before saying "Rayleigh".}
 \end{tcslide}

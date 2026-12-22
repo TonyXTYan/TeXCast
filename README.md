@@ -10,6 +10,9 @@ The slide above comes from [`examples/demo/demo.tex`](examples/demo/demo.tex), a
 twenty lines of LaTeX. The same file builds a three-page slide PDF, a one-page handout
 showing the final state, and an HTML player that steps through the animation.
 
+**[Documentation](https://tonyxtyan.github.io/TeXCast/doc/)**, with every command and live examples ·
+**[Gallery](https://tonyxtyan.github.io/TeXCast/)** of decks, papers and books built with it
+
 ## Status
 
 Early (v0.1.0). The interface will still change; see [ROADMAP.md](ROADMAP.md) for what
@@ -162,6 +165,7 @@ features listed above began as gaps it found. The demo's site is
 
 ```sh
 l3build check          # unit tests in testfiles/
+python3 -I tests/docs_test.py  # the guides against the code (--site: also build them and their examples)
 sh tests/examples.sh   # builds every example in every mode and checks the results
 sh tests/html.sh       # the HTML player with and without the presenting add-on
 node tests/tween.test.js  # the tween maths shared by the player and the stills
