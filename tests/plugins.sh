@@ -49,7 +49,7 @@ if [ "$(pdfinfo "$tmp/P/plugins.pdf" | awk '/^Pages/{print $2}')" = 8 ] && pdfto
   ok "PDFs show the stills"; else bad "PDFs show the stills"; fi
 if python3 -c 'import pypdf' 2>/dev/null; then name="the QR code and stills link to the join address, not to the server's results"; is python3 - "$tmp/P/plugins.pdf" <<'PY'
 import sys; from pypdf import PdfReader
-u = {str(a.get_object()['/A'].get('/URI')) for p in PdfReader(sys.argv[1]).pages for a in p.get('/Annots') or [] if '/A' in a.get_object()}
+u = {str(a.get_object()['/A'].get('/URI')) for p in PdfReader(sys.argv[1]).pages for a in (p['/Annots'] if '/Annots' in p else []) if '/A' in a.get_object()}
 assert u == {'https://game.example.org'}, u
 PY
 fi
