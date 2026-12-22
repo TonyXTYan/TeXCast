@@ -827,3 +827,17 @@ gone from the code.
 
 The reader's choice of theme is kept under the same name as in the HTML player (decision 48), so the
 decks in the pages follow it.
+
+## 64. Web editions prefer latexml-oxide, and LaTeXML still works
+
+latexml-oxide is LaTeXML rewritten in Rust by one of its authors, and arXiv makes its HTML papers with it. On TeXCast's
+examples it gives the same page as LaTeXML 0.8.8, apart from small changes such as the full stop after a REVTeX section number,
+and takes about 0.3 s where LaTeXML takes 2 to 3 s. The PDFs and the figure deck still take most of a build.
+
+Speed is not the reason for the change. The reason is thesis classes: LaTeXML does not finish `scrbook` or classicthesis,
+and leaves out memoir's figures and headings. latexml-oxide reads all three. `tests/compat/readers.sh` makes a reader from
+each class and fails when headings or figures are missing.
+
+It calls itself beta and its binding language may still change, so its version is pinned, with a checksum, and LaTeXML stays
+supported: `tests/web.sh` runs with both. Its bindings (`.rhai`) are small translations of LaTeXML's (`.ltxml`), side by side
+in `tools/web`. If keeping two of each becomes a burden, LaTeXML's go.

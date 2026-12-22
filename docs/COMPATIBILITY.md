@@ -32,7 +32,8 @@ animation comes from its figure deck (decision 43): the print build writes a bea
 every figure the paper takes with `\tcSlide`, and `tools/texcast -H paper.tex` builds it as
 `paper-figures.pdf` and `paper-figures.html`, where each figure loops by itself (decision 44).
 Macros of the paper's own that its figures use go in a file named by the `deck-preamble=`
-option. HTML for whole papers is planned with LaTeXML (roadmap v0.4).
+option. Whole papers and theses become a web page with `-W`
+([PAPERS.md](PAPERS.md)); `tests/compat/readers.sh` makes one in each class.
 
 A figure meant for a page, not a screen, should have its own size:
 `\begin{tcslide}[size={86}{54}]` for a one-column figure (decision 42). It prints at that

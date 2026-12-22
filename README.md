@@ -113,7 +113,7 @@ with `latexmk -lualatex`.
   (theme, text size, figure size, layout), and each figure live in its place, playing its steps
   and enlarging on a click. REVTeX and other journal classes read as an article (two columns
   where the paper prints in two); `book`, `report` and kaobook read as a book, kaobook with its
-  margin notes, margin figures and chapter contents. Needs LaTeXML. The gallery's book, thesis,
+  margin notes, margin figures and chapter contents. Needs latexml-oxide or LaTeXML. The gallery's book, thesis,
   journal and article are built this way from `examples/`. See decision 47.
 - **Links between decks**: `\tcDeckLink{../02-next/lesson}{Next lesson}` links to the other
   deck's PDF in the PDF and to its HTML in the HTML, so a series of talks or lessons links

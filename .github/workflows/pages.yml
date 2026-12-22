@@ -31,6 +31,10 @@ jobs:
             texlive-base texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin \
             python3-pypdf texlive-publishers texlive-plain-generic texlive-fonts-extra texlive-science tex-gyre latexml pandoc
+      - name: latexml-oxide, for the web editions (see VERSIONS.md)
+        run: |
+          sh tools/pages/latexml-oxide.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
       - name: Build demo and sample talk (from main)
         working-directory: main
         run: |

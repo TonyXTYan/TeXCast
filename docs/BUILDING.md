@@ -71,7 +71,8 @@ After a build it prints the lines of the log that need a look:
 | `TEXINPUTS` | searched after the package and plugins, as LaTeX always does |
 | `TEXCAST_PLUGINS` | more folders to look for [plugins](PLUGINS.md) in, separated by `:` |
 | `TEXCAST_WEB_LABEL` | what a web edition's header calls the document, such as `Thesis` |
-| `TEXCAST_LATEXML_TIMEOUT` | seconds LaTeXML may take for a web edition (600) |
+| `TEXCAST_CONVERTER` | what turns the text into HTML for a web edition: `latexml-oxide` (used when it is installed) or `latexml` |
+| `TEXCAST_LATEXML_TIMEOUT` | seconds that converter may take (600) |
 | `CHROME` | the browser that draws components which need one |
 
 ## Without the build script

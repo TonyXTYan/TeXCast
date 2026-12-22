@@ -5,9 +5,9 @@
         [--deck FILE-figures.html --deck-pdf FILE-figures.pdf --deck-manifest FILE-figures.texcast.jsonl]
         [--label Book] [--style kaobook]
 
-tools/texcast -W runs this; it is the last of its steps. LaTeXML has already turned the LaTeX
-source into HTML (LATEXML.html), with the bindings in this folder: texcast.sty.ltxml leaves a
-mark (class tc-slide) where the document takes a figure with \\tcSlide, and kaobook.cls.ltxml
+tools/texcast -W runs this; it is the last of its steps. latexml-oxide or LaTeXML has already turned
+the LaTeX source into HTML (LATEXML.html), with the bindings in this folder (.rhai or .ltxml): texcast.sty
+leaves a mark (class tc-slide) where the document takes a figure with \\tcSlide, and kaobook.cls
 gives kaobook's margin material its own markup. This script takes the article out of that
 page and puts it in the reader: a header with the contents and View settings (theme, text
 size, figure size, layout, animated figures), the PDF beside it, and the reader's script.
@@ -16,7 +16,7 @@ Each figure mark becomes a plate: a still of the figure's last step (an SVG of i
 figure deck, cropped to the figure) that the reader swaps for the live figure deck, at that
 figure, once the figure is on screen. The deck's player (start and end of its HTML) is kept once
 in the page and each figure's own slide markup beside it (JSON in <script id="figures">).
-Marks and deck slides match in order: the k-th \\tcSlide is the k-th slide of the deck.
+The deck has each figure once, in the order they are first taken; one taken twice shows twice.
 
 The look follows the class: journal classes (REVTeX, article, ...) read as an article, with
 its title block first and two columns where the paper is printed in two; book classes (book,
@@ -87,6 +87,8 @@ LAYOUTS = {
 def text(fragment):
     """The plain text of an HTML fragment, its spaces collapsed (for titles, alt text, contents)."""
     fragment = re.sub(r'<math\b[^>]*\balttext="([^"]*)".*?</math>', r'\1', fragment, flags=re.S)
+    # a note's marks and its kind ("margin: "): classicthesis sets the chapter number as a margin note
+    fragment = re.sub(r'<(sup|span) class="ltx_note_(?:mark|type)">.*?</\1>', '', fragment, flags=re.S)
     return ' '.join(html.unescape(re.sub(r'<[^>]+>', '', fragment)).split())
 
 
@@ -169,10 +171,16 @@ def plates(body, deck):
     if deck is None:
         sys.exit(f'edition: the document takes {len(marks)} figure(s) with \\tcSlide, but there is no figure deck')
     start, end, figures = deck
-    if len(figures) != len(marks):
-        sys.exit(f'edition: {len(marks)} figure mark(s) but {len(figures)} slide(s) in the figure deck')
-    data, out, last = [], [], 0
-    for i, (m, (meta, markup, svg)) in enumerate(zip(marks, figures)):
+    # the deck has each \tcSlide once, in the order the document first takes them; it may take one again
+    index = {}
+    for m in marks:
+        index.setdefault(m.group(1), len(index))
+    if len(figures) != len(index):
+        sys.exit(f'edition: {len(index)} figure(s) taken but {len(figures)} slide(s) in the figure deck')
+    out, last = [], 0
+    for m in marks:
+        i = index[m.group(1)]
+        meta, _, svg = figures[i]
         # the alt text: the figure's tag and caption, from its <figure>
         fig = body.rfind('<figure', 0, m.start())
         close = body.find('</figure>', m.end())
@@ -183,8 +191,8 @@ def plates(body, deck):
         out.append(PLATE.format(index=i, w=w, h=h, sw=100 * sw / w, sh=100 * sh / h,
                                 alt=html.escape(alt, quote=True), svg=svg))
         last = m.end()
-        data.append({'markup': markup, **meta})
     out.append(body[last:])
+    data = [{'markup': markup, **meta} for meta, markup, _ in figures]
     return ''.join(out), {'start': start, 'end': end, 'figures': data}
 
 
