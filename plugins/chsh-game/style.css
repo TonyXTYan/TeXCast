@@ -1,6 +1,6 @@
 /* The CHSH Game plugin. LPPL 1.3c or later (see LICENSE). Sizes in the slide's millimetres (--mm). */
 :root{--bar:#2a78d6;--early:#a9c8ee;}
-main{position:absolute;inset:0;font-variant-numeric:tabular-nums;}
+main{position:absolute;left:0;top:0;font-variant-numeric:tabular-nums;}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(2*var(--mm));}
 .tile{background:var(--panel);border-radius:var(--mm);padding:calc(1.4*var(--mm)) calc(2*var(--mm));height:calc(13*var(--mm));}
 .k{color:var(--muted);font-size:calc(2.6*var(--mm));}
@@ -23,6 +23,7 @@ main{position:absolute;inset:0;font-variant-numeric:tabular-nums;}
 .line .before{right:-3px;} .line .after{left:-3px;}
 .row{position:absolute;left:0;right:0;transition:transform .6s cubic-bezier(.45,0,.2,1),opacity .4s;}
 .row.new{opacity:0;}
+.still .row,.still .bar,.still .err{transition:none;}
 .name{position:absolute;left:0;width:32%;top:50%;transform:translateY(-50%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550;}
 .track{position:absolute;inset:0;}
 .bar{position:absolute;top:calc(50% - 1.6*var(--mm));height:calc(3.2*var(--mm));border-radius:0 4px 4px 0;background:var(--bar);transition:width .5s ease;}
