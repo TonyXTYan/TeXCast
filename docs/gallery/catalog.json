@@ -169,6 +169,19 @@
     "math": 0
   },
   {
+    "id": "plugins",
+    "title": "Plugins: the CHSH Game",
+    "kind": "Slides",
+    "info": "Plugins",
+    "hint": "Step to the second slide and watch a simulated game run, go on past the third slide, and come back on the fourth. C opens the plugin panel.",
+    "path": "examples/plugins",
+    "pages": 8,
+    "slides": 5,
+    "steps": 8,
+    "plots": 0,
+    "math": 0
+  },
+  {
     "id": "kaobook-figures",
     "title": "Midpoint and profile",
     "kind": "Figures",

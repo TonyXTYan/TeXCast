@@ -92,6 +92,11 @@
       if (bc && via !== 'pm') try { bc.postMessage(msg); } catch (e) {}
       if (via !== 'bc') { const w = peer(); if (w) try { w.postMessage(msg, '*'); } catch (e) {} } };
   }
+  // for other add-ons (plugins.js): a message between the slides window and the presenter window, sent with
+  // TeXCast.present.tell(m) and heard as 'texcast:addon' on window; what the slides window says also
+  // reaches the presenter window's live view of the slide
+  const addon = m => dispatchEvent(new CustomEvent('texcast:addon', {detail: m}));
+
   function notesHTML(i, k) {
     if (!NOTES) return '<p class="tc-dim">This page was built without speaker notes (build with -N).</p>';
     const list = NOTES[S[i].id] || [];
@@ -296,6 +301,7 @@
   let pw = null, bcLive = 0;
   const sendP = link(() => pw && !pw.closed ? pw : null, d => {
     if (d.type === 'hello') { bcLive = Date.now(); lastInstant = true; return sendState(); }
+    if (d.type === 'addon') { bcLive = Date.now(); addon(d.m); return; }
     if (d.type !== 'cmd') return;
     if (d.cmd === 'next') next(d.instant); else if (d.cmd === 'back') back(d.instant);
     else if (d.cmd === 'go') go(d.i, d.k); else if (d.cmd === 'black') setBlank('black'); else if (d.cmd === 'white') setBlank('white');
@@ -335,7 +341,7 @@
       ...(TC.guide ? [it('Play and voice buttons', '', () => barToggle(['play', 'voice'], 'Play and voice buttons'), barOn(['play', 'voice']))] : []),
       ...(DK.fixed ? [] : [it('Dark mode button', '', () => barToggle(['dark'], 'Dark mode button'), barOn(['dark']))]),
       ...(BAR.own ? [it('Buttons as the deck sets them', '', () => { BAR.set(null); toast('Buttons as the deck sets them'); })] : []), null,
-      it('Presenter window', 'P', presenterWindow), it('Speaker notes here', 'N', () => openNotes(!notesBox.classList.contains('show')), notesBox.classList.contains('show')),
+      it('Presenter window', 'P', presenterWindow), ...(TC.plugins ? [it('Plugins', 'C', () => TC.plugins.panel())] : []), it('Speaker notes here', 'N', () => openNotes(!notesBox.classList.contains('show')), notesBox.classList.contains('show')),
       it('Help', '?', () => openHelp(true))];
   }
   function openMenu(x, y, touch) {
@@ -364,12 +370,14 @@
     return true;
   }
 
+  const PLUGS = !!document.getElementById('tc-plugins-data');   // the deck uses plugins (plugins.js)
   // ---- help (?): every row that stands for a key does what the key does when clicked
   const KEYS = [
     ['Move', [['→ ↓ Space PgDn Enter', 'next step', 'ArrowRight'], ['← ↑ PgUp Backspace', 'previous step', 'ArrowLeft'],
       ['Shift + a move', 'the same, with no fade', null], ['Home · End', 'first slide · last slide', 'Home'], ['[ · ]', 'previous · next slide', ']'],
       ['3 Enter, 3.2 Enter, B1 Enter', 'go to a slide (and step)', 'goto']]],
     ['Views', [['G or O', 'overview of all slides', 'g'], ['S or D', 'filmstrip', 's'], ['F', 'full screen', 'f'], ['E', 'explore panel, on slides with controls', 'e'],
+      ...(PLUGS ? [['C', 'plugins: connect, disconnect, host controls', 'c']] : []),
       ['B or .', 'black screen', 'b'], ['W or ,', 'white screen', 'w']]],
     ['Presenter', [['P', 'presenter window (notes, next step, timer)', 'p'], ['N', 'speaker notes on this screen', 'n']]],
     ['Display', [['A', 'fades on / off (under reduced motion: animations on, then reload)', 'a'], ['I', 'dark mode on / off (by default it follows the device)', 'i'], ['T', 'progress bar', 't'], ['H', 'slide and step number', 'h'],
@@ -433,6 +441,7 @@
     else if (lk === 'h') { hudOn = !hudOn; status(); }
     else if (lk === 'r') resetView();
     else if (lk === 'e') { if (D.explore) D.explore(); }
+    else if (lk === 'c' && TC.plugins) TC.plugins.panel();
     else if (k === '?') openHelp(true);
     else if (k === 'ContextMenu') openMenu(innerWidth / 2 - 115, innerHeight / 3, false);
     else if (k === 'Escape') { if (D.explore && document.getElementById('tc-explore') && !document.getElementById('tc-explore').hidden) D.explore(false); else if (notesBox.classList.contains('show')) openNotes(false); else if (body.classList.contains('tc-strip')) openStrip(false); else return; }
@@ -498,7 +507,8 @@
   // a #<number>.<step> hash (#3.2, #B1) also opens there; the player itself reads #<name>.<step>
   { const f = fromHash(), p = D.pos; if (f && (f[0] !== p.slide || f[1] !== p.step)) go(f[0], f[1]); }
   const p0 = D.pos; showLinks(p0.slide, p0.step); status();
-  TC.present = {next, back, go, find, setBlank, openGrid, openStrip, openHelp, openNotes, get static() { return staticMode; }};
+  const tell = m => { if (pw && !pw.closed || bcLive) sendP({type: 'addon', m}); };
+  TC.present = {tell, next, back, go, find, setBlank, openGrid, openStrip, openHelp, openNotes, get static() { return staticMode; }};
 
   // ================================================================== the presenter window
   function presenter() {
@@ -522,7 +532,7 @@
     }
     const post = w => { const x = fr[w]; if (x.ready && x.want) try { x.f.contentWindow.postMessage(Object.assign({chan: CHAN}, x.want), '*'); } catch (e) {} };
     addEventListener('message', e => { const d = e.data; if (!d || d.chan !== CHAN || d.type !== 'mirror-ready') return;
-      for (const w in fr) if (fr[w].f.contentWindow === e.source) { fr[w].ready = true; post(w); } });
+      for (const w in fr) if (fr[w].f.contentWindow === e.source) { fr[w].ready = true; post(w); dispatchEvent(new CustomEvent('texcast:mirror-ready')); } });
     let user = {}, instant = true;
     function put(w, i, k, inst) {
       const box = q('.frame.' + w), end = i == null;
@@ -535,6 +545,7 @@
     const send = link(() => window.opener && !window.opener.closed ? window.opener : null, d => {
       last = Date.now();
       if (d.type === 'drag' && fr.cur.ready) try { fr.cur.f.contentWindow.postMessage({chan: CHAN, type: 'mirror-drag', d: d.d}, '*'); } catch (e) {}
+      if (d.type === 'addon') { addon(d.m); if (fr.cur.ready) try { fr.cur.f.contentWindow.postMessage({chan: CHAN, type: 'mirror-addon', m: d.m}, '*'); } catch (e) {} return; }
       if (d.type !== 'state') return;
       if (got && t0 == null && (d.i !== I || d.k !== K)) t0 = Date.now();   // the timer starts with the first move
       got = true; I = clamp(d.i, 0, N - 1); K = clamp(d.k, 1, D.steps(I)); blankS = d.blank || '';
@@ -586,7 +597,7 @@
       ev.preventDefault(); render();
     });
     render();
-    TC.present = {presenter: true};
+    TC.present = {presenter: true, tell: m => send({type: 'addon', m})};
   }
 
   // ================================================================== a frame of the presenter window
@@ -597,6 +608,7 @@
     let at = null, inst = true;
     addEventListener('message', e => { const d = e.data; if (!d || d.chan !== CHAN || e.source !== parent) return;
       if (d.type === 'mirror-drag') { if (D.drag) D.drag(d.d.id, d.d); return; }
+      if (d.type === 'mirror-addon') { addon(d.m); return; }
       if (d.type !== 'mirror') return;
       const i = clamp(d.i, 0, N - 1), k = clamp(d.k, 1, D.steps(i)), key = i + '.' + k;
       if (key !== at) {

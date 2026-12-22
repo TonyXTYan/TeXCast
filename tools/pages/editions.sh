@@ -65,5 +65,6 @@ media     examples/media/media.tex  live.html
 backdrop  examples/backdrop/backdrop.tex
 demo      examples/demo/demo.tex
 guided    examples/guided/guided.tex
+plugins   examples/plugins/plugins.tex
 L
 rm -rf "$tmp"

@@ -1,0 +1,66 @@
+% plugins.tex: TeXCast example of plugins, programs that run on a slide. Two of them:
+% - chsh-game, which comes with TeXCast: the audience scans the QR code, joins the CHSH Game
+%   (https://github.com/TonyXTYan/CHSH-Game) and watches its results in the talk;
+% - countdown, made for this deck, in the plugins folder beside this file (docs/PLUGINS.md builds it).
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+% Build: tools/texcast -m all -P examples/plugins/plugins.tex
+%
+% This demo has no server=, so it plays a simulated game and connects to nothing, and the QR code holds a
+% made-up address. For a real talk, run your own copy of the game and give its address:
+%   \tcUsePlugin[server=https://your-game.example]{chsh-game}
+% and build your own copy with -N, whose presenter window (P) can start and pause the game.
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\UsePlugin[join=https://game.example.org]{chsh-game}
+\UsePlugin{countdown}
+\newcommand\q[1]{``#1''}
+\begin{document}
+
+\begin{tcslide}[steps=2]{Play it yourselves}
+  \tcChshJoin[in=figure,align=center]
+  \Column{Find a partner, then scan the code.\par\smallskip
+    One of you is asked \textbf{A or B}, the other \textbf{X or Y}.\par\smallskip
+    Give the \textbf{same} answer, except for \textbf{B with Y}: then give \textbf{different}
+    answers. No talking.}
+  \tcChshGame[view=counts,in=column,align=south west,from=2]
+  \Note{Wait until most of the room has a partner, then start the game from the presenter window.}
+\end{tcslide}
+
+\begin{tcslide}[layout=full]{How well can you do?}
+  \tcChshGame[in=body,align=north west]
+  \Note{Pause the game before moving on.}
+\end{tcslide}
+
+\begin{tcslide}[steps=3]{Why most teams stop at 75\%}
+  \Put[in=figure,align=center,from=2]{\renewcommand\arraystretch{1.5}%
+    \begin{tabular}{@{}l@{\quad}l@{\quad}l@{}}
+      \textbf{Questions} & \textbf{To win, answer} & \textbf{Always \q{yes}} \\ \hline
+      A and X & the same & wins \\
+      A and Y & the same & wins \\
+      B and X & the same & wins \\
+      B and Y & differently & loses \\
+    \end{tabular}}
+  \Column{A team with only a plan fixes its answers in advance, one for each question.\par\medskip
+    \From{2}{No plan wins all four pairs. The best win three, so the limit is \textbf{75\%}, even
+      with shared dice.}\par\medskip
+    \From{3}{A team that shares entangled pairs can win
+      $\cos^2(\pi/8) \approx \mathbf{85.4\%}$.\par\medskip The game is still running behind this slide.}}
+\end{tcslide}
+
+\begin{tcslide}[layout=full]{And the results so far}
+  \tcChshGame[in=body,align=north east,width=92,options={rows=5}]
+  \Put[in=body,align=west,width=42]{The bars are each team's success rate, with its uncertainty. A team above the
+    dashed line for long has more than a plan.}
+\end{tcslide}
+
+\begin{tcslide}[layout=full]{Two minutes to compare notes}
+  \Plugin[in=body,align=center,options={minutes=2}]{countdown}{%
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \fill[tcPanel,rounded corners=2mm] (0,0) rectangle (80,40);
+      \node[anchor=center,font=\fontsize{30}{32}\selectfont\bfseries] at (40,20) {2:00};
+    \end{tikzpicture}}
+  \Put[in=body,align=south,width=130,node={align=center}]{This clock is a plugin of its own: one script and a few lines of
+    \texttt{plugin.json} beside the deck.}
+\end{tcslide}
+
+\end{document}
