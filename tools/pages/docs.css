@@ -10,7 +10,7 @@ html { scroll-padding-top:4.2rem }
 body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 "Times New Roman",Times,serif }
 a:link { color:var(--link) } a:visited { color:var(--seen) } a:hover { color:var(--hot) }
 .skip { position:absolute; left:-99rem } .skip:focus { left:.5rem; top:.5rem; z-index:9; background:var(--bg); padding:.3rem }
-header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:1rem; padding:.55rem max(1.2rem,calc((100% - 70rem)/2 + 1.2rem)); background:var(--bg); border-bottom:1px solid var(--line) }
+header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:1rem; padding:.55rem max(1.2rem,calc((100% - 70rem)/2)); background:var(--bg); border-bottom:1px solid var(--line) }
 .home:is(:link,:visited) { color:var(--ink); text-decoration:none; font-size:1.15rem }
 #search { position:relative; flex:1; max-width:30rem; margin-left:auto }
 input,select,button { font:inherit; font-size:1rem; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:3px; padding:.2rem .45rem }
@@ -24,7 +24,7 @@ button { cursor:pointer } button:hover:not(:disabled) { border-color:currentColo
 #hits small { display:block; color:var(--soft); font-size:.88rem; line-height:1.35; overflow-wrap:anywhere }
 #hits mark { background:none; color:inherit; font-weight:bold }
 .page { display:grid; grid-template-columns:15rem minmax(0,47rem); gap:3rem; max-width:70rem; margin:0 auto; padding:0 1.2rem }
-.wide header { padding-inline:max(1.2rem,calc((100% - 96rem)/2 + 1.2rem)) } .wide .page { grid-template-columns:15rem minmax(0,1fr); max-width:96rem }
+.wide header { padding-inline:max(1.2rem,calc((100% - 96rem)/2)) } .wide .page { grid-template-columns:15rem minmax(0,1fr); max-width:96rem }
 .menu { position:sticky; top:3.1rem; align-self:start; max-height:calc(100vh - 3.1rem); overflow:auto; padding:1rem 0; box-sizing:border-box }
 .menu { scrollbar-width:thin } .menu>summary { display:none }
 nav h2 { font-size:.95rem; font-weight:normal; color:var(--soft); margin:1.1rem 0 .2rem } nav h2:first-child { margin-top:0 }
