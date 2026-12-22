@@ -238,6 +238,26 @@ if sh "$root/tools/texcast" -H -o "$tmp/play/bad" "$tmp/play/bad.tex" >"$tmp/log
 mkdir -p "$tmp/play/plain"; if (cd "$tmp/play/plain" && TEXINPUTS="$root/tex:${TEXINPUTS:-}:" latexmk -lualatex -interaction=nonstopmode ../play.tex) >"$tmp/log-plain.txt" 2>&1 \
   && ! pdftotext -f 1 -l 1 "$tmp/play/plain/play.pdf" - | grep -q first && pdftotext -f 2 -l 2 "$tmp/play/plain/play.pdf" - | grep -q first; then
   ok "plain LaTeX shows objects on their steps"; else bad "plain LaTeX shows objects on their steps"; fi
+# in a paper the figure stays as set, and its figure deck plays it
+mkdir -p "$tmp/play/paper/slides"
+cat >"$tmp/play/paper/paper.tex" <<'TEX'
+\documentclass{article}
+\usepackage[short]{texcast}
+\begin{document}
+\begin{figure}\tcSlide{one}\caption{A figure.}\end{figure}
+\end{document}
+TEX
+cat >"$tmp/play/paper/slides/one.tex" <<'TEX'
+\begin{tcslide}[steps=auto,size={86}{54},name=one]{Reuse}
+  \Put[id=a,in=body,align=center]{first}
+  \Play{Write}{a}
+  \Play[shift={10,0}]{Animate}{a}
+\end{tcslide}
+TEX
+sh "$root/tools/texcast" -H -o "$tmp/play/paper/out" "$tmp/play/paper/paper.tex" >"$tmp/log-paper.txt" 2>&1 || { cat "$tmp/log-paper.txt"; exit 1; }
+F=$tmp/play/paper/out/paper-figures
+if pdftotext "$tmp/play/paper/out/paper.pdf" - | grep -q first && has "$F.html" 'tc-plays' \
+  && pdftotext -f 2 -l 2 "$F.pdf" - | grep -q first && ! pdftotext -f 3 -l 3 "$F.pdf" - | grep -q first; then ok "a paper's figure deck plays, its print figure does not"; else bad "a paper's figure deck plays, its print figure does not"; fi
 if command -v node >/dev/null 2>&1; then
   for f in play.js plays.js player.js present.js motion.js theme.js guide.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi

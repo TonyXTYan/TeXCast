@@ -154,7 +154,7 @@ if [ -n "${figdeck:-}" ] && [ "$status" = 0 ]; then
   n=$(grep -c '^% left out' "$deck" 2>/dev/null || true)
   [ "${n:-0}" -gt 0 ] && echo "note    $n figure(s) of $base are written inline, so its figure deck leaves them out: put each in a file of its own and \\tcSlide it"
   if [ -f "$deck" ] && grep -q '^\\tcSlide{' "$deck"; then
-    texfile=$deck base=$base-figures html=1 loop=1 present=$figpresent
+    texfile=$deck base=$base-figures html=1 loop=1 present=$figpresent beamer=1
     one slides || status=1
   else
     echo "note    no figure deck for $base: it takes no figure with \\tcSlide"
@@ -167,7 +167,7 @@ if [ -n "$web" ] && [ "$status" = 0 ]; then
   deck="$out/aux/$name/$name.texcast-deck.tex"
   set --
   if [ -f "$deck" ] && grep -q '^\\tcSlide{' "$deck"; then
-    ( out=$wdir texfile=$deck base=$name-figures html=1 loop= present= notes= guide= strict=; one slides ) >"$wdir/deck.txt" 2>&1 ||
+    ( out=$wdir texfile=$deck base=$name-figures html=1 loop= present= notes= guide= strict= beamer=1; one slides ) >"$wdir/deck.txt" 2>&1 ||
       { cat "$wdir/deck.txt"; echo "FAILED  $name: its figure deck, for the web edition"; exit 1; }
     set -- --deck "$wdir/$name-figures.html" --deck-pdf "$wdir/$name-figures.pdf" \
       --deck-manifest "$wdir/aux/$name-figures/$name-figures.texcast.jsonl"
