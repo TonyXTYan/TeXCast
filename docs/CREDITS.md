@@ -1,8 +1,10 @@
 # Credits
 
-TeXCast stands on other people's work. This page names it: what is part of TeXCast, what TeXCast runs on, and where
-its ideas come from. Thank you to everyone here. None of them is involved in TeXCast or endorses it, and
-mistakes in TeXCast are ours.
+TeXCast is built on other people's work. We would like to acknowledge everyone on this page, and we thank them for
+making their work and sharing it. TeXCast would not exist without them.
+
+The page says whose work is part of TeXCast, what TeXCast runs on, and where its ideas come from. None of the people
+here is involved in TeXCast or endorses it, and mistakes in TeXCast are ours.
 
 - [Adapted in TeXCast's own files](#adapted-in-texcasts-own-files)
 - [Other people's work on this site](#other-peoples-work-on-this-site)

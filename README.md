@@ -185,21 +185,24 @@ If you are building something similar, or want TeXCast to work with a class or t
 use, please open an issue or start a discussion. Ideas, bug reports and pull requests
 are all welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Built on other people's work
+## Acknowledgements
 
-TeXCast would not exist without
+TeXCast is built on other people's work. We would like to acknowledge them, and we thank
 
-- [LaTeX](https://www.latex-project.org/), [Beamer](https://ctan.org/pkg/beamer) and [TikZ](https://ctan.org/pkg/pgf), which set and draw every slide;
-- [Manim](https://www.manim.community/), by 3Blue1Brown and the Manim Community, whose animations `\tcPlay` follows, by the same
-  names and with some of the same code, and [Robert Penner](https://robertpenner.com/easing/)'s easing equations;
-- [latexml-oxide](https://github.com/dginev/latexml-oxide) by Deyan Ginev and [LaTeXML](https://math.nist.gov/~BMiller/LaTeXML/) by Bruce Miller and
-  Deyan Ginev, which turn papers and books into HTML;
-- [kaobook](https://github.com/fmarotta/kaobook) by Federico Marotta, the model for the margin layout of web editions, and the other
-  thesis and journal classes in the examples;
-- [Poppler](https://poppler.freedesktop.org/), [latexmk](https://ctan.org/pkg/latexmk), [librsvg](https://gitlab.gnome.org/GNOME/librsvg) and
-  [Pandoc](https://pandoc.org/), which the build scripts run.
+- the [LaTeX](https://www.latex-project.org/) Project, and Till Tantau and those who carry on [Beamer](https://ctan.org/pkg/beamer) and
+  [TikZ](https://ctan.org/pkg/pgf), which set and draw every slide;
+- 3Blue1Brown and the Manim Community, for [Manim](https://www.manim.community/), whose animations `\tcPlay` follows, by the same
+  names and with some of the same code;
+- Robert Penner, for his [easing equations](https://robertpenner.com/easing/), which give some animations their speed curves;
+- Deyan Ginev and Bruce Miller, for [latexml-oxide](https://github.com/dginev/latexml-oxide) and
+  [LaTeXML](https://math.nist.gov/~BMiller/LaTeXML/), which turn papers and books into HTML;
+- Federico Marotta, for [kaobook](https://github.com/fmarotta/kaobook), the model for the margin layout of web editions, and the
+  authors of the other thesis and journal classes in the examples;
+- the developers of [Poppler](https://poppler.freedesktop.org/), [latexmk](https://ctan.org/pkg/latexmk),
+  [librsvg](https://gitlab.gnome.org/GNOME/librsvg) and [Pandoc](https://pandoc.org/), which the build scripts run.
 
-**[Credits](docs/CREDITS.md)** names everyone, with licences and what is used, adapted or only an inspiration. None of them endorses TeXCast.
+**[Credits](docs/CREDITS.md)** thanks everyone by name, with licences and what is used, adapted or only an inspiration. None of them
+endorses TeXCast.
 
 ## Licence
 
