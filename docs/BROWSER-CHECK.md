@@ -4,7 +4,7 @@
 work in the browser you open it in, and how smoothly they move. Try it on the lecture room's computer before the talk.
 
 It plays a small deck and a small web page, built like your own, and measures what the browser shows: where things
-are, how they move, what colour they have. It takes about 40 seconds and sends nothing anywhere.
+are, how they move, what colour they have. It takes about half a minute and sends nothing anywhere.
 
 ## Reading the result
 

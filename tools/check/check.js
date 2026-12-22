@@ -287,11 +287,15 @@
     const r = rows[c.id], n = r.children[2]; r.dataset.status = status; r.children[1].textContent = WORD[status]; n.textContent = note || ''; n.hidden = !note;
     if (status === 'untested' && c.press && c.id !== 'tilt' || status === 'untested' && c.id === 'tilt' && /asks/.test(note)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Try it'; b.onclick = () => again(c); n.append(b); n.hidden = false; } }
   async function one(c, pressed) {
-    tell(c, 'running'); now.textContent = c.title; const t = performance.now(); let status = 'pass', note = '', timer;
-    try { const out = await Promise.race([c.run(pressed), new Promise((_, no) => { timer = setTimeout(() => no(new Error('it took too long')), 25000); })]);
+    tell(c, 'running'); now.textContent = c.title; const t = performance.now(); let status = 'pass', note = '', timer, tries = 0;
+    for (;;) { status = 'pass'; note = ''; tries++; try { const out = await Promise.race([c.run(pressed), new Promise((_, no) => { timer = setTimeout(() => no(new Error('it took too long')), 25000); })]);
       if (out && out.limited) { status = 'limited'; note = out.limited; } else if (out) note = out;
     } catch (e) { status = e instanceof Untested ? 'untested' : c.extra ? 'limited' : 'fail'; note = e.message || String(e); note = note[0].toUpperCase() + note.slice(1) + (/[.?!]$/.test(note) ? '' : '.'); if (status === 'limited') note += ' ' + c.lost; }
     clearTimeout(timer);
+    if (status !== 'fail' || c.id === 'errors') break;
+    await deck();                             // what a failed check left open must not spoil the next one
+    if (c.press || tries > 1) break; }        // and a busy moment can spoil one try, so a failure is tried again
+    if (status === 'pass' && tries > 1) note = 'Worked on the second try.';
     if (document.hidden && status !== 'pass') { status = 'untested'; note = 'This page was hidden while it ran. Keep it in view and check again.'; }
     const i = CHECKS.indexOf(c), res = {id: c.id, group: c.group, title: c.title, status, note, lost: status === 'fail' ? c.lost : '', ms: Math.round(performance.now() - t)};
     API.results = API.results.filter(r => r.id !== c.id).concat(res).sort((a, b) => CHECKS.findIndex(x => x.id === a.id) - CHECKS.findIndex(x => x.id === b.id));
@@ -304,11 +308,14 @@
   addEventListener('pagehide', () => store.back());
 
   let opened = 0;
-  async function ready() { // the deck, opened before the press so that nothing has to load between the press and what needs it
-    const t = performance.now(); store.save(); frame = put('deck.html?motion=on&dark=off&controls=default');
-    const ok = await until(() => frame.contentWindow.TeXCast && frame.contentWindow.TeXCast.present && frame.contentWindow.TeXCast.guide && frame.contentWindow.document.readyState === 'complete', 30000); opened = Math.round(performance.now() - t); store.back();
+  async function deck() { // the test deck, new; the old one goes
+    if (frame) frame.remove(); frame = put('deck.html?motion=on&dark=off&controls=default'); const f = frame;
+    if (!await until(() => f.contentWindow.TeXCast && f.contentWindow.TeXCast.present && f.contentWindow.TeXCast.guide && f.contentWindow.document.readyState === 'complete', 30000)) return false;
+    W = f.contentWindow; T = W.TeXCast; D = T.deck; listen(W, 'deck'); return true; }
+  async function ready() { // before the press, so that nothing has to load between the press and what needs it
+    const t = performance.now(); store.save(); const ok = await deck(); opened = Math.round(performance.now() - t); store.back();
     if (!ok) { runB.textContent = 'Reload the page'; runB.disabled = false; runB.onclick = () => location.reload(); return fatal(); }
-    W = frame.contentWindow; T = W.TeXCast; D = T.deck; listen(W, 'deck'); API.state = 'ready'; runB.disabled = false; runB.textContent = 'Check this browser'; }
+    API.state = 'ready'; runB.disabled = false; runB.textContent = 'Check this browser'; }
   function fatal() { API.state = 'done'; API.summary = {ok: false, pass: 0, fail: CHECKS.length, limited: 0, untested: 0}; API.fatal = errors.join('; ') || 'the deck did not start';
     title(location.protocol === 'file:' ? 'Open this page from the web' : 'TeXCast does not start in this browser', 'bad');
     $('#about').textContent = location.protocol === 'file:' ? 'A page opened from a file may not look into another one. Use the page on the TeXCast site, or serve this folder.' : 'The test deck did not open. Try a current version of Chrome, Edge, Firefox or Safari, or present from the PDF.'; }
