@@ -1,0 +1,73 @@
+/* The documentation pages (docs.py). Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+   The gallery's plain look, with a dark theme: the device's, unless the reader chooses. */
+:root { color-scheme:light; --bg:#fff; --ink:#111; --soft:#555; --line:#bbb; --faint:#f4f4f2; --link:#0000b0; --seen:#551a8b; --hot:#a00;
+  --k:#7a1f5c; --s:#205a2a; --c:#666; --n:#8a4b00 }
+@media (prefers-color-scheme:dark) { :root:not([data-dark=off]) { color-scheme:dark; --bg:#15171a; --ink:#e4e4e0; --soft:#a5a8ab; --line:#44484d;
+  --faint:#1e2125; --link:#9fb8ff; --seen:#cbaaf0; --hot:#ff9d8a; --k:#f0a3d0; --s:#a4d3a0; --c:#9a9fa5; --n:#eebb7d } }
+:root[data-dark=on] { color-scheme:dark; --bg:#15171a; --ink:#e4e4e0; --soft:#a5a8ab; --line:#44484d;
+  --faint:#1e2125; --link:#9fb8ff; --seen:#cbaaf0; --hot:#ff9d8a; --k:#f0a3d0; --s:#a4d3a0; --c:#9a9fa5; --n:#eebb7d }
+html { scroll-padding-top:4.2rem }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 "Times New Roman",Times,serif }
+a:link { color:var(--link) } a:visited { color:var(--seen) } a:hover { color:var(--hot) }
+.skip { position:absolute; left:-99rem } .skip:focus { left:.5rem; top:.5rem; z-index:9; background:var(--bg); padding:.3rem }
+header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:1rem; padding:.55rem max(1.2rem,calc((100% - 70rem)/2)); background:var(--bg); border-bottom:1px solid var(--line) }
+.home:is(:link,:visited) { color:var(--ink); text-decoration:none; font-size:1.15rem }
+#search { position:relative; flex:1; max-width:30rem; margin-left:auto }
+input,select,button { font:inherit; font-size:1rem; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:3px; padding:.2rem .45rem }
+#q { width:100%; box-sizing:border-box }
+button { cursor:pointer } button:hover:not(:disabled) { border-color:currentColor } button:disabled { color:var(--soft); cursor:default }
+:focus-visible { outline:2px solid var(--link); outline-offset:1px }
+#hits { position:absolute; inset:calc(100% + .3rem) 0 auto; margin:0; padding:.3rem 0; list-style:none; max-height:70vh; overflow:auto; background:var(--bg);
+  border:1px solid var(--line); box-shadow:0 .4rem 1.2rem #0003 }
+#hits a,#hits p { display:block; margin:0; padding:.35rem .8rem; text-decoration:none; color:var(--ink) }
+#hits a.on,#hits a:hover { background:var(--faint) }
+#hits small { display:block; color:var(--soft); font-size:.88rem; line-height:1.35; overflow-wrap:anywhere }
+#hits mark { background:none; color:inherit; font-weight:bold }
+.page { display:grid; grid-template-columns:15rem minmax(0,47rem); gap:3rem; max-width:70rem; margin:0 auto; padding:0 1.2rem }
+.wide header { padding-inline:max(1.2rem,calc((100% - 96rem)/2)) } .wide .page { grid-template-columns:15rem minmax(0,1fr); max-width:96rem }
+.menu { position:sticky; top:3.1rem; align-self:start; max-height:calc(100vh - 3.1rem); overflow:auto; padding:1rem 0; box-sizing:border-box }
+.menu { scrollbar-width:thin } .menu>summary { display:none }
+nav h2 { font-size:.95rem; font-weight:normal; color:var(--soft); margin:1.1rem 0 .2rem } nav h2:first-child { margin-top:0 }
+nav a { display:block; padding:.12rem 0; text-decoration:none } nav a:hover { text-decoration:underline }
+nav [aria-current] { font-weight:bold } nav a:is(:link,:visited) { color:var(--link) } nav [aria-current]:is(:link,:visited) { color:var(--ink) }
+nav ul { list-style:none; margin:.1rem 0 .4rem; padding-left:.8rem; border-left:1px solid var(--line); font-size:.95rem; line-height:1.35 }
+main { padding:.6rem 0 2rem; min-width:0; overflow-wrap:break-word }
+h1 { font-size:2.1rem; line-height:1.15; margin:.6rem 0 1rem }
+h2,h3 { line-height:1.25 } main h2 { font-size:1.5rem; margin:2.2rem 0 .7rem; padding-top:.5rem; border-top:1px solid var(--line) }
+main h3 { font-size:1.18rem; margin:1.8rem 0 .5rem }
+.here { text-decoration:none; margin-left:.4rem; opacity:0; font-weight:normal } :is(h1,h2,h3):hover .here,.here:focus { opacity:1 }
+code,pre { font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace; font-size:.84em }
+:not(pre)>code { background:var(--faint); padding:.08em .25em; border-radius:3px }
+h3 code,h2 code { background:none!important; padding:0!important; font-size:.92em }
+pre { background:var(--faint); border:1px solid var(--line); padding:.8rem .9rem; margin:0; overflow:auto; line-height:1.5; tab-size:2 }
+.code { position:relative; margin:1rem 0 } .code button { position:absolute; top:.35rem; right:.35rem; font-size:.85rem; padding:.1rem .5rem }
+@media (hover:none) { main .code pre { padding-top:2.2rem } }
+@media (hover:hover) { .code button { opacity:0 } .code:hover button,.code button:focus { opacity:1 } }
+blockquote { margin:1rem 0; padding:.1rem 1rem; border-left:3px solid var(--line) } blockquote p { margin:.4rem 0 }
+.table { overflow-x:auto; margin:1rem 0 } table { border-collapse:collapse; width:100%; font-size:.97rem; line-height:1.4 }
+th,td { text-align:left; vertical-align:top; padding:.38rem .9rem .38rem 0; border-bottom:1px solid var(--line) } td code { white-space:nowrap }
+td:last-child code,td:first-child code { white-space:normal; overflow-wrap:anywhere }
+img { max-width:100% }
+/* a deck in the page */
+figure.live { margin:-.4rem 0 1.6rem; border:1px solid var(--line) }
+.screen { position:relative; aspect-ratio:16/9; overflow:hidden; background:#fff } .screen :is(img,iframe) { position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:contain }
+.screen iframe { opacity:0 } .screen iframe.ready { opacity:1 }
+.dark .screen { background:#000 } .dark .screen img { filter:invert(1) hue-rotate(180deg) }
+.bar { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.4rem .6rem; border-top:1px solid var(--line); font-size:.95rem } .files { margin-left:auto } .files a { margin-left:.5rem }
+.pair { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:1.4rem; align-items:start } .pair figure.live { margin:0; position:sticky; top:4rem }
+.sources details { margin-bottom:.6rem } .sources .code { margin:.4rem 0 } .sources pre { max-height:30rem } summary { cursor:pointer }
+.turn { display:flex; justify-content:space-between; gap:1rem; margin-top:3rem } .turn [rel=next] { margin-left:auto; text-align:right }
+footer { border-top:1px solid var(--line); padding-top:.6rem; color:var(--soft); font-size:.95rem }
+/* code (pandoc's names) */
+.kw,.fu,.bu,.cf,.at,.dt { color:var(--k) } .st,.ch,.ss,.vs,.sc { color:var(--s) } .co,.do { color:var(--c); font-style:italic } .dv,.fl,.bn,.cn { color:var(--n) }
+@media (min-width:56.01rem) { .toc { display:none } }   /* the menu beside the page has it */
+@media (max-width:64rem) { .pair { grid-template-columns:minmax(0,1fr) } .pair figure.live { position:static } }
+@media (max-width:56rem) {
+  .page,.wide .page { display:block } .menu { position:static; max-height:none; padding:.6rem 0; border-bottom:1px solid var(--line) }
+  .menu>summary { display:list-item } .menu nav { padding:.6rem 0 } nav a { padding:.25rem 0 }
+}
+@media (max-width:38rem) {
+  header,.wide header { flex-wrap:wrap; gap:.4rem .8rem; padding:.5rem .9rem } .home { flex:1 } #search { order:3; flex-basis:100%; max-width:none }
+  html { scroll-padding-top:6.2rem } .page { padding:0 .9rem } h1 { font-size:1.75rem } main h2 { font-size:1.35rem }
+}
+@media print { header,.menu,.turn,.bar,.code button { display:none } .page { display:block } }

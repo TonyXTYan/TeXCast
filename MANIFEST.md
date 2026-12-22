@@ -34,6 +34,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `web/texcast.sty.ltxml`, `web/kaobook.cls.ltxml`: LaTeXML bindings for TeXCast and kaobook
 - `pages/editions.sh`, `pages/sources.py`, `pages/kaobook.sh`: build the gallery's documents from
   `examples/` with their source files, and fetch kaobook for them
+- `pages/docs.py`, `pages/docs.html`, `pages/docs.css`, `pages/docs.js`: build the documentation pages from the guides
 - `pages/previews.sh`, `pages/previews_manifest.py`: the Pages site's branch previews, previews page and `previews.json`
 
 ## Plugins (`plugins/`)
@@ -45,6 +46,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 
 - `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`, `tests/play.test.js`,
   `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/html.sh`, `tests/gallery_test.py`,
+  `tests/docs_test.py` (the guides and the command list),
   `tests/plugins.test.js`, `tests/plugins.sh`, `tests/plugins/live.mjs` (plugins),
   `tests/web.sh` (web editions), `tests/compat/` (class tests)
 

@@ -6,6 +6,10 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- Documentation site: https://tonyxtyan.github.io/TeXCast/doc/, built from the guides in `docs/` with search, copy buttons and
+  examples that run in the page. New guides: `docs/GETTING-STARTED.md`, `docs/SLIDES.md`, `docs/FIGURES.md`, `docs/PAPERS.md`,
+  `docs/BUILDING.md`, and `docs/COMMANDS.md`, every command and option. The guides' LaTeX is compiled at every build, and
+  `tests/docs_test.py` compares the lists with the code. New `tools/pages/docs.py`; building the site now needs pandoc. Decision 63.
 - Plugins: programs that run on a slide in the HTML player, over a still that PDFs show.
   `\tcUsePlugin[options]{name}` loads one and `\tcPlugin[view=, session=, keep=, start=, ..]{name}{still}`
   places it (short names `\UsePlugin`, `\Plugin`). A running copy keeps running from slide to slide.
