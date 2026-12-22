@@ -92,4 +92,19 @@ test('docs/ANIMATIONS.md names every animation and every speed curve', () => {
   const doc = fs.readFileSync(path.join(root, 'docs/ANIMATIONS.md'), 'utf8');
   for (const k of [...Object.keys(P.EFFECTS), ...Object.keys(P.EASES)]) assert(new RegExp('[`{]' + k + '[`}]').test(doc), k + ' is not in docs/ANIMATIONS.md');
   for (const k in P.EFFECTS) for (const o in P.EFFECTS[k].opts || {}) assert(new RegExp('[`\\[,]' + o.replace(/_/g, ' ') + '\\b').test(doc), k + ': ' + o + '= is not in docs/ANIMATIONS.md'); });
+// ---- the browser part, on a page of stand-ins: its frame clock runs behind the page's, as it does after a pause
+const page = data => {
+  const node = tag => ({tag, a: {}, kids: [], style: {}, setAttribute(k, v) { this.a[k] = String(v); }, setAttributeNS() {}, removeAttribute(k) { delete this.a[k]; }, appendChild(c) { this.kids.push(c); }, replaceChild(c, o) { this.kids[this.kids.indexOf(o)] = c; }, remove() {}});
+  let clock = 5000, due = null; const on = {}, slide = {kids: [], querySelector: q => q === 'script.tc-plays' ? {textContent: JSON.stringify(data)} : null, insertBefore(c) { this.kids.push(c); }}, other = {querySelector: () => null};
+  const box = {console, Math, JSON, performance: {now: () => clock}, matchMedia: () => ({matches: false}), requestAnimationFrame: f => { due = f; return 1; }, cancelAnimationFrame: () => { due = null; },
+    document: {documentElement: {classList: {contains: () => false}}, createElementNS: (ns, t) => node(t), querySelectorAll: () => [slide, other]}, addEventListener: (k, f) => { on[k] = f; }};
+  require('vm').runInNewContext(fs.readFileSync(path.join(root, 'tools/html/play.js'), 'utf8'), box);
+  return {show: (step, from, more) => on['texcast:show']({detail: Object.assign({slide: 0, step, from}, more)}), run: ms => { for (let t = 0; t < ms; t += 20) { clock += 20; const f = due; due = null; if (f) f(clock - 4000); } }, busy: () => box.TeXCast.play.busy(),
+    x: () => slide.kids[0].kids.filter(k => k.style.display !== 'none').map(k => +k.a.transform.match(/[-\d.]+/g)[4])}; };
+test('the player plays a step, plays it back, and shows a jump at once', () => {
+  const p = page({canvas: [160, 90], w: 160 * S, h: H, steps: 3, objects: [obj('a', [glyph(0, 20, 60)])], plays: [{step: 2, when: 'at', effect: 'Animate', targets: ['a'], opts: {shift: '10,0', time: '4', ease: 'linear'}}, {step: 3, when: 'at', effect: 'FadeOut', targets: ['a'], opts: {}}]});
+  p.show(1, null); assert.deepEqual(p.x(), [20]); p.show(2, {slide: 0, step: 1}); assert.deepEqual(p.x(), [20]); assert(p.busy());
+  p.run(2020); assert(Math.abs(p.x()[0] - 30) < .5, 'half way: ' + p.x()); p.run(2100); assert.deepEqual(p.x(), [40]); assert(!p.busy());
+  p.show(1, {slide: 0, step: 2}); assert(Math.abs(p.x()[0] - 40) < .01); p.run(620); assert(Math.abs(p.x()[0] - 30) < .5, 'half way back: ' + p.x()); p.run(700); assert.deepEqual(p.x(), [20]);
+  p.show(3, {slide: 0, step: 1}); assert.deepEqual(p.x(), []); p.show(2, {slide: 1, step: 1}); assert.deepEqual(p.x(), [40]); assert(!p.busy()); });
 console.log(n + ' tests passed.');

@@ -775,17 +775,18 @@
     return el._tcp = S; }
   const draw = S => { try { const now = performance.now(), run = !quiet(); render(S.el, S.sc.frame(S.step, S.t, run ? k => S.since[k] == null ? 0 : (now - S.since[k]) / 1000 : null), S.data.w, S.data.h); } catch (e) { console.error('TeXCast play:', e.message); } };
   function start(S, step, how) { // how: 1 forward, -1 back from the step after, 0 at once
-    cancelAnimationFrame(S.raf); S.raf = 0; const now0 = performance.now(), live = !quiet();
+    cancelAnimationFrame(S.raf); S.raf = 0; const begun = performance.now(), live = !quiet();
+    let now0 = null; const sec = now => { if (now == null) return 0; if (now0 == null) now0 = now; return (now - now0) / 1000; }; // from the first frame: its clock can lag the page's
     if (how < 0) { // undo the plays of the step being left
       const from = step + 1, D = S.sc.duration(from), T = Math.min(D, 1.2); S.step = from;
       if (!D) { settle(S, step); return; }
-      const f = now => { const u = Math.min(1, (now - now0) / 1000 / T); S.t = D * (1 - u); S.busy = u < 1; if (u < 1) { draw(S); S.raf = requestAnimationFrame(f); } else settle(S, step); };
-      f(now0); return; }
+      const f = now => { const u = Math.min(1, sec(now) / T); S.t = D * (1 - u); S.busy = u < 1; if (u < 1) { draw(S); S.raf = requestAnimationFrame(f); } else settle(S, step); };
+      f(); return; }
     S.step = step; const D = S.sc.duration(step);
     if (!how) { settle(S, step); return; }
-    for (const [k, at] of S.sc.starts(step)) S.since[k] = now0 + 1000 * at;
-    const f = now => { S.t = Math.max(0, (now - now0) / 1000); S.busy = S.t < D; draw(S); S.raf = S.busy || (live && S.sc.running(step)) ? requestAnimationFrame(f) : 0; };
-    f(now0); }
+    for (const [k, at] of S.sc.starts(step)) S.since[k] = begun + 1000 * at;
+    const f = now => { S.t = sec(now); S.busy = S.t < D; draw(S); S.raf = S.busy || (live && S.sc.running(step)) ? requestAnimationFrame(f) : 0; };
+    f(); }
   function settle(S, step) { // a step as it is once its plays are over; what runs on by itself runs on
     S.step = step; S.t = Infinity; S.busy = false; const now = performance.now();
     for (let s = 1; s <= step; s++) for (const [k] of S.sc.starts(s)) if (S.since[k] == null) S.since[k] = now;

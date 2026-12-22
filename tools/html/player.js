@@ -283,14 +283,14 @@
     // morph by=symbols (play.js, decision 60): the glide is drawn symbol by symbol over the slide
     if(TeXCast.play)moves.forEach(x=>{if(x.a&&x.b)x.g=TeXCast.play.morph(el,x.a,el,x.b,el);});
     m.end=()=>moves.forEach(x=>{if(x.g)x.g.end();x.g=null;});
-    const t0=performance.now(),D=Math.max(...moves.map(x=>x.d));
-    const frame=now=>{const T=(now-t0)/1000;
+    let t0=null;const D=Math.max(...moves.map(x=>x.d)); // time runs from the first frame: a frame's clock can lag the page's
+    const frame=now=>{if(t0==null)t0=now;const T=now==null?0:(now-t0)/1000;
       moves.forEach(({a,b,d,g})=>{const e=ease(Math.min(1,T/d));
         if(g){set(img(a),null,0);set(img(b),null,0);g.frame(e);}
         else if(a&&b){set(img(b),toward(b,a,1-e),Math.min(1,2*e));set(img(a),toward(a,b,e),Math.min(1,2-2*e));}
         else if(b)set(img(b),null,e);else set(img(a),null,1-e);});
       if(T<D)m.raf=requestAnimationFrame(frame);else{m.raf=0;rest();m.end();}};
-    frame(t0);
+    frame();
   }
   // the morph transition (transition=morph, decision 51): objects with the same morph= name on the
   // slide being left and the slide coming in glide from one to the other, in front of both while the
@@ -313,14 +313,14 @@
       ia.style.opacity=0;ib.style.opacity=0;return {a,b,ga,gb,ib,g,d:+(b.duration)||0.6};}).filter(Boolean);
     if(!list.length)return;
     document.getElementById('deck').appendChild(ov);
-    const t0=performance.now();
+    let t0=null;
     const done=()=>{ov.remove();list.forEach(x=>set(x.ib,null,1));};
     cross={raf:0,done};
-    const frame=now=>{if(!cross)return;const T=(now-t0)/1000;
+    const frame=now=>{if(!cross)return;if(t0==null)t0=now;const T=now==null?0:(now-t0)/1000;
       list.forEach(({a,b,ga,gb,g,d})=>{const e=ease(Math.min(1,T/d));if(g){g.frame(e);return;}
         set(gb,toward(b,a,1-e),Math.min(1,2*e));set(ga,toward(a,b,e),Math.min(1,2-2*e));});
       if(T<Math.max(...list.map(x=>x.d)))cross.raf=requestAnimationFrame(frame);else endCross();};
-    frame(t0);
+    frame();
   }
   // what the layers of slide i look like at a step, for still pictures (overview, presenter window):
   // [{src, transform, origin, opacity}] for moving objects and morph versions shown there
