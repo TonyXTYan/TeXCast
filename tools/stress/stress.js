@@ -58,7 +58,7 @@
   async function climb(s) {
     const out = {id: s.id, title: s.title, levels: [], smooth: 0, usable: 0, top: false, rate: 0, note: ''}; API.scenes.push(out);
     const why = await open(s); if (why) { out.problem = why; out.note = `${why}, so this was not tried.`; sum(s, out); return; }
-    if (s.id === 'graphics') { out.agree = agree(); const gl = canvas(s).getContext('webgl2'), i = gl.getExtension('WEBGL_debug_renderer_info'); out.card = i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); out.most = Math.min(...gl.getParameter(gl.MAX_VIEWPORT_DIMS), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)); }
+    if (s.id === 'graphics') { out.agree = agree(); const gl = canvas(s).getContext('webgl2'), i = gl.getExtension('WEBGL_debug_renderer_info'); out.card = i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); out.software = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(out.card); out.most = Math.min(...gl.getParameter(gl.MAX_VIEWPORT_DIMS), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)); }
     try {
       for (const load of s.loads) {
         if (out.most && wide(load) > out.most) break;
@@ -69,7 +69,7 @@
     const best = f => Math.max(0, ...out.levels.filter(f).map(r => r.load)); out.smooth = best(smooth); out.usable = best(usable);
     const last = out.levels[out.levels.length - 1]; out.top = !!last && last.load === s.loads[s.loads.length - 1] && smooth(last);
     out.rate = Math.max(0, ...out.levels.map(r => Math.round(s.rate(r.load) / Math.max(.05, r.ms) * 1000)));
-    out.note = (out.smooth ? `Smooth ${out.top ? 'at every size, up to' : 'up to'} ${s.say(out.smooth)}` : 'Not smooth at any size') + (out.usable > out.smooth ? `, usable up to ${s.say(out.usable)}` : '') + `. ${big(out.rate)} ${s.of} a second.` + (out.problem ? ` It ended early: ${out.problem}.` : '');
+    out.note = (out.smooth ? `Smooth ${out.top ? 'at every size, up to' : 'up to'} ${s.say(out.smooth)}` : 'Not smooth at any size') + (out.usable > out.smooth ? `, usable up to ${s.say(out.usable)}` : '') + `. ${big(out.rate)} ${s.of} a second.` + (out.software ? ' The browser is drawing without the graphics card, which is slow. Turn on hardware acceleration in its settings.' : '') + (out.problem ? ` It ended early: ${out.problem}.` : '');
     sum(s, out); }
   const big = n => n >= 1e9 ? round(n / 1e9) + ' billion' : n >= 1e6 ? round(n / 1e6) + ' million' : count(n >= 1e4 ? Math.round(n / 1e3) * 1e3 : n);
 
@@ -85,7 +85,9 @@
       for (const s of SCENES) { if (stop) break; await climb(s); }
       if (stop) ended = 'You stopped the test';
     } catch (e) { ended = e.message === 'hidden' ? 'The page was hidden, so the test stopped' : 'The test stopped: ' + e.message; API.problem = e.message; }
-    now.textContent = '\u00a0'; busy(false); finish(ended); }
+    await rest(); now.textContent = '\u00a0'; busy(false); finish(ended); }
+  async function rest() { // the two holes, as a picture to end on
+    const s = SCENES[API.scenes[0] && API.scenes[0].levels.length ? 0 : 1]; time = -5; try { await open(s); draw(s, s.id === 'graphics' ? Math.min(1080, Math.max(270, API.scenes[0].smooth)) : 144); } catch (e) {} }
   function finish(ended) {
     const g = API.scenes[0]; if (ended) { title(ended); return; }
     if (g.problem && !g.levels.length) title('No WebGL here, so only the processor was tested', 'bad');
@@ -96,6 +98,7 @@
   async function hold() { // the heaviest size that was smooth, for a minute: a computer that heats up slows down
     const s = best(), sc = SCENES.find(x => x.id === s.id), load = s.smooth || s.usable, out = API.held = {id: s.id, load, parts: []}; busy(true); held.hidden = false; const n = 12, each = SECONDS < 1 ? SECONDS : 5;
     try { await open(sc); for (let i = 0; i < n && !stop; i++) { now.textContent = `${sc.title}: ${sc.say(load)}, ${Math.round(i * each)} of ${Math.round(n * each)} seconds`; const r = await pace(sc, load, each); if (r) out.parts.push(r); } } catch (e) { out.problem = e.message; }
+    await rest();
     const a = out.parts[0], z = out.parts[out.parts.length - 1], secs = Math.round(out.parts.length * each); now.textContent = '\u00a0';
     if (a) { out.slower = round(z.ms / Math.max(.05, a.ms) - 1, 2); held.textContent = `Held at ${sc.say(load)} for ${secs} seconds: one frame took ${round(a.ms)} ms at the start and ${round(z.ms)} ms at the end, ${Math.round(a.fps)} and ${Math.round(z.fps)} frames a second. ` + (out.slower > .15 ? 'It slows down as it works, as a computer does when it heats up.' : 'It did not slow down.'); }
     busy(false); }
