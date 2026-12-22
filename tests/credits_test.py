@@ -34,7 +34,8 @@ def read(p):
 credits, notices = read('docs/CREDITS.md'), read('THIRD-PARTY-NOTICES.txt')
 files = subprocess.run(['git', '-C', str(root), 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
                        check=True, capture_output=True, text=True).stdout.split('\0')
-files = [f for f in files if f and (root / f).is_file()]
+site = Path(sys.argv[sys.argv.index('--site') + 1]).resolve() if '--site' in sys.argv else None
+files = [f for f in files if f and (root / f).is_file() and not (site and site in (root / f).resolve().parents)]
 
 
 def named(word):
@@ -115,8 +116,7 @@ check('the manual page names its author, its photographer and their licences',
       {w for w in ('Federico Marotta (<a href="https://creativecommons.org/publicdomain/zero/1.0/"', 'Bushra Feroz, <a href="https://creativecommons.org/licenses/by-sa/4.0/"')
        if w not in manual})
 
-if '--site' in sys.argv:
-    site = Path(sys.argv[sys.argv.index('--site') + 1]).resolve()
+if site:
     pages = {str(p.relative_to(site)): p.read_text(encoding='utf-8') for p in sorted(site.rglob('*.html'))}
     check('the site has the notices', set() if (site / 'assets/THIRD-PARTY-NOTICES.txt').is_file() else {'assets/THIRD-PARTY-NOTICES.txt'})
     decks = {p: s for p, s in pages.items() if 'TeXCastPlay' in s and 'function waveOf' in s}
@@ -130,7 +130,7 @@ if '--site' in sys.argv:
     # the fonts inside the PDFs
     FONTS = [(r'LM[A-Z]|LatinModern', 'Latin Modern'), (r'TeXGyre|TeXGyrePagellaX', 'TeX Gyre'), (r'(CM|MS[AB]M|EU[FRSX]|LINE|LCIRCLE)\w*\d', 'Computer Modern'),
              (r'SF[A-Z]{2}\d', 'Computer Modern'), (r'NewPX|px|tx|NewTX|ntx', 'New PX'), (r'Bera', 'Bera'), (r'Boondox', 'Boondox'), (r'Liberation', 'Liberation Sans'),
-             (r'DejaVu', 'DejaVu Sans'), (r'Noto', 'Noto Sans'), (r'Inter', 'Inter'), (r'(URW|TeX)Palladio', 'URW Palladio'),
+             (r'DejaVu', 'DejaVu Sans'), (r'Noto', 'Noto Sans'), (r'Inter', 'Inter'), (r'(URW|TeX)Palladio', 'URW Palladio'), (r'PazoMath', 'Pazo Math'),
              (r'F\d+$', 'Computer Modern')]   # F42: a bitmap font that TeX made from Computer Modern's source
     pdfs = sorted(site.rglob('*.pdf'))
 

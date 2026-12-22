@@ -86,7 +86,7 @@ TeXCast has no font files. The PDFs on this site, and the drawn text in the web 
 | [Computer Modern](https://ctan.org/pkg/amsfonts) | Donald Knuth; Type 1 versions by the American Mathematical Society and others | OFL |
 | [Latin Modern](https://www.gust.org.pl/projects/e-foundry/latin-modern), [TeX Gyre](https://www.gust.org.pl/projects/e-foundry/tex-gyre) | Bogusław Jackowski, Janusz Nowacki (GUST) | GUST Font License |
 | [New PX and New TX](https://ctan.org/pkg/newpx), in kaobook | Michael Sharpe, from Young Ryu's PX and TX fonts and TeX Gyre | LPPL, GUST Font License and, for some symbols, GPL |
-| [URW Palladio](https://ctan.org/pkg/psnfss) and its [small capitals](https://ctan.org/pkg/fpl), in the classicthesis example | (URW)++ Design & Development; Ralf Stubner | GPL, with permission to embed them in documents |
+| [URW Palladio](https://ctan.org/pkg/psnfss), its [small capitals](https://ctan.org/pkg/fpl) and [Pazo Math](https://ctan.org/pkg/mathpazo), in the classicthesis examples | (URW)++ Design & Development; Ralf Stubner; Diego Puga | GPL, with permission to embed them in documents |
 | [Bera Mono](https://ctan.org/pkg/bera) | Bitstream (Vera), adapted by Malte Rosenau, Ulrich Dirr and Walter Schmidt | Bitstream Vera licence |
 | [Boondox](https://ctan.org/pkg/boondox) | Michael Sharpe, from the STIX fonts | OFL |
 | [DejaVu Sans and Serif](https://dejavu-fonts.github.io/), [Liberation Sans](https://github.com/liberationfonts/liberation-fonts), [Noto Sans](https://notofonts.github.io/), [Inter](https://rsms.me/inter/), in diagrams drawn by a script, which use the sans-serif that the computer has | The DejaVu team, from Bitstream Vera; Red Hat, from outlines by Google; Google; Rasmus Andersson | Bitstream Vera licence; the others OFL |
