@@ -27,7 +27,7 @@ const KNOWN = {
 };
 
 async function visit(engine, name, context = {}, before) {
-  const browser = await engine.b.newContext({viewport: {width: 1280, height: 800}, ...context}), p = await browser.newPage(), wrong = [];
+  const browser = await engine.b.newContext({viewport: {width: 1280, height: 800}, ...context}), p = await browser.newPage(), wrong = [], pressed = [];
   p.on('pageerror', e => wrong.push(String(e)));
   if (before) await browser.addInitScript(before);
   await p.goto(URL0); await p.waitForFunction(() => TeXCastCheck.state !== 'loading', null, {timeout: 40000});
@@ -35,17 +35,20 @@ async function visit(engine, name, context = {}, before) {
   const outside = []; p.on('request', r => { if (/^https?:/.test(r.url()) && !r.url().startsWith(URL0)) outside.push(r.url()); });
   await p.getByRole('button', {name: 'Check this browser'}).click().catch(() => {});
   await p.waitForFunction(() => TeXCastCheck.state === 'done', null, {timeout: 150000});
+  // what the browser wanted another press for, pressed as a visitor would
+  for (let i = 0; i < 4 && !before; i++) { const b = p.getByRole('button', {name: 'Try it'}).first(); if (!await b.count()) break;
+    pressed.push(await b.locator('xpath=ancestor::*[@data-id]').getAttribute('data-id')); await b.click(); await p.waitForFunction(() => TeXCastCheck.state === 'done', null, {timeout: 40000}); }
   const out = await p.evaluate(() => ({results: TeXCastCheck.results, speed: TeXCastCheck.speed, summary: TeXCastCheck.summary, text: TeXCastCheck.text(), took: TeXCastCheck.took, fatal: TeXCastCheck.fatal, title: document.querySelector('h1').textContent}));
   const after = mine && await p.evaluate(() => JSON.stringify(localStorage));
   await p.screenshot({path: path.join(SHOTS, `${engine.n}-${name}.png`), fullPage: true});
   fs.writeFileSync(path.join(SHOTS, `${engine.n}-${name}.json`), JSON.stringify(out, null, 1));
-  return {...out, page: p, wrong, outside, kept: mine === null || sorted(mine) === sorted(after), close: () => browser.close()}; }
+  return {...out, pressed, page: p, wrong, outside, kept: mine === null || sorted(mine) === sorted(after), close: () => browser.close()}; }
 const sorted = s => JSON.stringify(Object.entries(JSON.parse(s)).sort());
 const status = (o, id) => (o.results.find(r => r.id === id) || {}).status;
 function judge(engine, name, o, more = {}) {
   if (o.summary.ok && o.summary.left) say(`${engine.n}, ${name}: nothing is left to try`, false, o.title);
   const known = {...KNOWN.all, ...KNOWN[engine.n], ...more};
-  lines.push('', `== ${engine.n} ${engine.v}, ${name}: ${o.title}, in ${Math.round(o.took / 1000)} s`, ...o.text.split('\n').slice(5).map(l => '     ' + l));
+  lines.push('', `== ${engine.n} ${engine.v}, ${name}: ${o.title}, in ${Math.round(o.took / 1000)} s${o.pressed.length ? ', and another press for ' + o.pressed.join(', ') : ''}`, ...o.text.split('\n').slice(5).map(l => '     ' + l));
   for (const r of o.results) if (r.status !== 'pass' && !(r.id in known)) say(`${engine.n}, ${name}: ${r.title}`, false, [r.status, r.note]);
   say(`${engine.n}, ${name}: every check has a result, nothing else went wrong`, o.results.length > 20 && !o.wrong.length && !o.fatal, [o.results.length, o.wrong, o.fatal]);
   say(`${engine.n}, ${name}: nothing was sent anywhere, and the viewer's settings are as they were`, !o.outside.length && o.kept, [o.outside, o.kept]); }
