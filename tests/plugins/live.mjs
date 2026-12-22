@@ -23,10 +23,10 @@ async function until(f, ms = 8000) { const t = Date.now(); let v; for (;;) { try
 let game = null;
 async function startGame() {
   game = spawn(PYTHON, ['-m', 'gunicorn', 'wsgi:app', '--worker-class', 'eventlet', '--bind', `127.0.0.1:${PORT}`],
-    {cwd: GAME, env: {...process.env, DATABASE_URL: `sqlite:///${path.resolve(SHOTS, 'game.db')}`}, stdio: ['ignore', 'ignore', fs.openSync(path.join(SHOTS, 'game.log'), 'a')]});
+    {cwd: GAME, detached: true, env: {...process.env, DATABASE_URL: `sqlite:///${path.resolve(SHOTS, 'game.db')}`}, stdio: ['ignore', 'ignore', fs.openSync(path.join(SHOTS, 'game.log'), 'a')]});
   return until(() => new Promise(ok => http.get({host: '127.0.0.1', port: PORT, path: '/api/server/id', agent: false}, r => { r.resume(); r.on('end', () => ok(r.statusCode === 200)); }).on('error', () => ok(false))), 20000);
 }
-const stopGame = () => new Promise(r => { game.on('exit', r); game.kill('SIGTERM'); setTimeout(() => game.kill('SIGKILL'), 4000).unref(); });
+const stopGame = () => new Promise(r => { game.on('exit', r); process.kill(-game.pid, 'SIGKILL'); });   // at once, with its worker: asked nicely, that one goes on serving for a while
 // how many connections the game holds, counted on its side: the driver can miss a socket that a new frame opens at once
 const conns = () => fs.readFileSync('/proc/net/tcp', 'utf8').split('\n').filter(l => { const [, a, , st] = l.trim().split(/\s+/); return st === '01' && parseInt((a || '').split(':')[1], 16) === +PORT; }).length;
 // players: the plugin's own socket client, playing the game's own messages
@@ -107,7 +107,7 @@ await plug.getByRole('button', {name: 'Start the game'}).click();
 check('Start in the presenter window starts the game', !!(await until(() => ps[0].started && ps[3].started)));
 await until(() => answers > 60, 15000);
 check('results arrive on the slide', !!(await until(async () => (await text(sf, '.row .value b')).some(t => /^\d+%$/.test(t)))), await text(sf, '.row .value'));
-await sleep(700); await shot(s.page, 'dashboard-live');
+await sleep(1500); await shot(s.page, 'dashboard-live');
 const mirror = () => pw.frames().find(x => x.url().includes('mirror') && !x.url().includes('static'));
 const mf = await until(() => mirror() && mirror().childFrames()[0]);
 check('the presenter window shows the live results', !!mf && !!(await until(async () => (await text(mf, '.row .name')).length === 3)));
