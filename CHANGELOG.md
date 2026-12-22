@@ -27,6 +27,18 @@ New features only; existing documents build and look the same.
   until the viewer turns it on (Voice or V), reads each caption with the browser's voice (`say=`,
   else the text drawn in the caption's box) or plays its recording (`audio=`, put in the page).
   Decision 50.
+- Animations: `\tcPlay[options]{animation}{objects}` (short `\Play`) plays Manim's animations on the
+  objects of a slide: creation, fading, growing, transforms, indications, maps of the plane, movement along
+  paths, counting numbers, updaters, with its speed curves, lags and speed changes. The HTML player
+  draws them glyph by glyph from LaTeX's own page; PDFs and handouts show each step as it ends.
+  `\tcSym{name}{..}` names a part of a formula, `\tcDecimal{..}` a number that can count, `hidden`
+  on `\tcPut` keeps an object unseen until it is played, `steps=auto` on a slide counts its steps. New
+  `tex/texcast-play.sty`, `tools/html/play.js`, `plays.js`, `svgparts.py`; `docs/ANIMATIONS.md` lists
+  every animation beside Manim's. Decisions 59, 61 and 62.
+- Symbol morphs: `morph by=symbols` on `\tcPut[morph=..]`, or `\tcSetMorph{symbols}` for a deck, glides a
+  formula into its next version symbol by symbol, within a slide or between slides. Decision 60.
+- Gallery: a new example, `examples/animations`. Tests: `tests/play.test.js`, and new checks in
+  `tests/html.sh` and `tests/examples.sh`.
 - The morph transition: `transition=morph` on a slide (or `\tcSetTransition{morph}`) glides
   each `morph=` object that has a version on the slide before into its new place, as Keynote's
   magic move; the rest cross-fades. Decision 51.

@@ -280,7 +280,7 @@
       // the glide into the later version sets the time, both ways
       const later=step>from?b:a,d=+((later||a||b).duration)||0.6;moves.push({a,b,d});});
     if(!moves.length)return;
-    // morph by=symbols (play.js, decision 56): the glide is drawn symbol by symbol over the slide
+    // morph by=symbols (play.js, decision 60): the glide is drawn symbol by symbol over the slide
     if(TeXCast.play)moves.forEach(x=>{if(x.a&&x.b)x.g=TeXCast.play.morph(el,x.a,el,x.b,el);});
     m.end=()=>moves.forEach(x=>{if(x.g)x.g.end();x.g=null;});
     const t0=performance.now(),D=Math.max(...moves.map(x=>x.d));

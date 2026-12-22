@@ -79,6 +79,11 @@ with `latexmk -lualatex`.
   unchanged. See [`examples/morph`](examples/morph).
 - **Morph between slides**: `transition=morph` on a slide glides the objects whose
   `morph=` name is also on the slide before, as Keynote's magic move does.
+- **Animations and symbol morphs**: `\tcPlay{Write}{formula}`, `\tcPlay[to=b]{TransformMatchingTex}{a}`
+  and the rest of [Manim](https://www.manim.community/)'s animations, by the same names, written in the slide's
+  `.tex` file; `\tcPut[morph=eq, morph by=symbols, ..]` rearranges a formula symbol by symbol. PDFs show
+  each step as it ends. See [`docs/ANIMATIONS.md`](docs/ANIMATIONS.md) for all of them, and
+  [`examples/animations`](examples/animations).
 - **Captions and guided mode**: `\tcCaption{..}` puts a subtitle-like caption on each step
   (handouts show the last one, or all of them with `\tcSetCaptions{handout=all}`);
   `tools/texcast -G` lets the HTML deck play by itself, with a voiceover the viewer can turn on

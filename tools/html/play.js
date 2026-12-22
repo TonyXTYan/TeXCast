@@ -2,7 +2,7 @@
    Part of TeXCast. LPPL 1.3c or later (see LICENSE).
    The names, defaults and speed curves of the animations follow Manim Community (MIT licence,
    https://www.manim.community), so a talk written for one reads like the other; the code is
-   TeXCast's own. Decisions 55 to 58.
+   TeXCast's own. Decisions 59 to 62.
 
    Shared by the HTML player (in the browser) and tools/html/plays.js (in Node, for the PDF's
    stills), so both show the same picture. The first part is pure: from an object's parts
@@ -328,7 +328,7 @@
     return out.map(q => q.a && q.b ? q : q.a ? {a: q.a, b: faded(q.a, 0)} : {a: faded(q.b, 0), b: q.b});
   }
 
-  // ---------------------------------------------------------------- matching symbols (decision 56)
+  // ---------------------------------------------------------------- matching symbols (decision 60)
   const isLine = it => !it.raw && it.s && !it.f && it.g.subs.length === 1 && it.g.subs[0].p.length === 8 && !it.g.subs[0].z;
   function kind(it) { if (it.raw) return 'raw'; if (isLine(it)) { const b = gbox(flat(it)); return b[3] - b[1] < .05 ? 'rule' : b[2] - b[0] < .05 ? 'bar' : 'line'; } return ''; }
   // a shape's look whatever its size: a 20 x 20 picture of it, and its proportions

@@ -90,5 +90,6 @@ test('the kinds in texcast-play.sty are the ones in play.js', () => {
 
 test('docs/ANIMATIONS.md names every animation and every speed curve', () => {
   const doc = fs.readFileSync(path.join(root, 'docs/ANIMATIONS.md'), 'utf8');
-  for (const k of [...Object.keys(P.EFFECTS), ...Object.keys(P.EASES)]) assert(doc.includes('`' + k + '`'), k + ' is not in docs/ANIMATIONS.md'); });
+  for (const k of [...Object.keys(P.EFFECTS), ...Object.keys(P.EASES)]) assert(new RegExp('[`{]' + k + '[`}]').test(doc), k + ' is not in docs/ANIMATIONS.md');
+  for (const k in P.EFFECTS) for (const o in P.EFFECTS[k].opts || {}) assert(new RegExp('[`\\[,]' + o.replace(/_/g, ' ') + '\\b').test(doc), k + ': ' + o + '= is not in docs/ANIMATIONS.md'); });
 console.log(n + ' tests passed.');

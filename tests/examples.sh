@@ -33,5 +33,8 @@ build examples/morph/morph.tex slides -H
 build examples/morph/morph.tex handout
 build examples/guided/guided.tex slides -H
 build examples/guided/guided.tex handout
+# played animations need Node, and rsvg-convert for what is moved or recoloured
+build examples/animations/animations.tex slides -H
+build examples/animations/animations.tex handout
 if [ "${1:-}" = --save ]; then cp "$got" "$root/tests/expected.txt"; cat "$got"; exit 0; fi
 if diff -u "$root/tests/expected.txt" "$got"; then echo "All example builds match."; else echo "Example builds differ from tests/expected.txt."; exit 1; fi
