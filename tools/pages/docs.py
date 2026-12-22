@@ -54,6 +54,7 @@ PAGES = [
     ('docs/COMMANDS.md', 'commands', 'All commands'),
     ('docs/BUILDING.md', 'building', 'Building and options'),
     ('docs/COMPATIBILITY.md', 'compatibility', 'Journal and thesis classes'),
+    ('docs/BROWSER-CHECK.md', 'browser-check', 'Browser check'),
     (None, 'examples', 'Examples'),
 ]
 GUIDES = {md: name for md, name, _ in PAGES if md}

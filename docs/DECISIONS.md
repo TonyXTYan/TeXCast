@@ -830,3 +830,18 @@ gone from the code.
 
 The reader's choice of theme is kept under the same name as in the HTML player (decision 48), so the
 decks in the pages follow it.
+
+## 64. The browser check plays real builds and measures them
+
+A page that lists what a browser supports is easy to write and often wrong: it says that a feature is there, not that it
+works. So the check at `/check/` opens a deck and a web edition made by `tools/texcast`, unchanged, drives them as a speaker
+does, and reads positions, sizes, colours and pictures back from the page. "Works" means that it happened here. What could not be tried
+says so, and why. Only a feature that a talk needs can fail; the others are limited. The first run showed why:
+a backdrop drawn by `svg()` alone was not carried to the next slide in any browser, as the example says it is.
+
+The page in CI is the page on the site, pressed by the same button, in Chromium, Firefox and WebKit (`tests/browsers/check.mjs`). It adds two things a
+page cannot do for itself: it reads the screen's colours off a screenshot, which found that `dark=keep` did nothing in Firefox and WebKit
+although both claim the CSS it used; and it breaks the browser on purpose and asks the check to notice.
+A check that is not tried on the test machine has to be listed there with its reason, so none goes missing quietly.
+
+Speed is told and never fails. In a browser on battery, or on a shared test machine, the number says as much about the moment as about TeXCast.

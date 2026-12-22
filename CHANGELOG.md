@@ -6,6 +6,11 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- Browser check: [one page](https://tonyxtyan.github.io/TeXCast/check/) that tells, with one click, whether everything the HTML does works in the browser
+  it is opened in, and how smoothly it moves. The same page runs in Chromium, Firefox and WebKit in the tests. New `tools/check`,
+  `tests/browsers/check.mjs`, `docs/BROWSER-CHECK.md`. Decision 64.
+- Fixed: a backdrop drawn by `svg()` alone now goes on to the next slide, as one with `mount()` did.
+- Fixed: `\tcPut[dark=keep]` keeps its colours in Firefox and in WebKit, Safari's engine, too, so a QR code can be read there in dark mode.
 - Documentation site: https://tonyxtyan.github.io/TeXCast/doc/, built from the guides in `docs/` with search, copy buttons and
   examples that run in the page. New guides: `docs/GETTING-STARTED.md`, `docs/SLIDES.md`, `docs/FIGURES.md`, `docs/PAPERS.md`,
   `docs/BUILDING.md`, and `docs/COMMANDS.md`, every command and option. The guides' LaTeX is compiled at every build, and

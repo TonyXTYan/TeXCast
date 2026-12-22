@@ -11,7 +11,8 @@ twenty lines of LaTeX. The same file builds a three-page slide PDF, a one-page h
 showing the final state, and an HTML player that steps through the animation.
 
 **[Documentation](https://tonyxtyan.github.io/TeXCast/doc/)**, with every command and live examples ·
-**[Gallery](https://tonyxtyan.github.io/TeXCast/)** of decks, papers and books built with it
+**[Gallery](https://tonyxtyan.github.io/TeXCast/)** of decks, papers and books built with it ·
+**[Check your browser](https://tonyxtyan.github.io/TeXCast/check/)**, one click before a talk
 
 ## Status
 

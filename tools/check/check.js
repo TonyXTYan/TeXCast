@@ -280,7 +280,7 @@
 
   // ---------------------------------------------------------------- running them, and telling
   const WORD = {pass: 'Works', fail: 'Does not work', limited: 'Limited', untested: 'Not tested', running: 'Checking', waiting: ''};
-  const API = window.TeXCastCheck = {state: 'loading', results: [], speed: null, summary: null, browser: navigator.userAgent, text}, rows = {};
+  const API = window.TeXCastCheck = {state: 'loading', results: [], speed: null, summary: null, took: 0, browser: navigator.userAgent, text}, rows = {};
   { let g = ''; for (const c of CHECKS) { const list = $('#list'); if (c.group !== g) { g = c.group; const h = document.createElement('h2'); h.textContent = g; list.append(h); }
     const r = rows[c.id] = document.createElement('div'); r.className = 'item'; r.dataset.id = c.id; r.innerHTML = '<span class="name"></span><span class="state"></span><span class="note" hidden></span>'; r.children[0].textContent = c.title; list.append(r); } }
   function tell(c, status, note) {
@@ -316,10 +316,10 @@
 
   function busy(on) { document.body.classList.toggle('running', on); runB.disabled = on; copyB.hidden = on || !API.summary; API.state = on ? 'running' : 'done'; }
   async function run() {
-    if (API.state === 'running') return; API.results = []; API.summary = API.speed = null; errors.length = 0; busy(true); store.save(); runB.textContent = 'Checking'; $('#speed').hidden = $('#trouble').hidden = true; title('Checking this browser'); CHECKS.forEach(c => tell(c, 'waiting')); T.dark.set('off');
+    if (API.state === 'running') return; const began = performance.now(); API.results = []; API.summary = API.speed = null; errors.length = 0; busy(true); store.save(); runB.textContent = 'Checking'; $('#speed').hidden = $('#trouble').hidden = true; title('Checking this browser'); CHECKS.forEach(c => tell(c, 'waiting')); T.dark.set('off');
     try { const last = CHECKS[CHECKS.length - 1], order = FIRST.map(id => CHECKS.find(c => c.id === id)).concat(CHECKS.filter(c => !FIRST.includes(c.id) && c !== last));
       for (const c of order) await one(c);
-      now.textContent = 'How smoothly it moves'; API.speed = await measure(); await one(last); await at('pictures');
+      now.textContent = 'How smoothly it moves'; API.speed = await measure(); await one(last); await at('pictures'); API.took = Math.round(performance.now() - began);
     } finally { store.back(); } finish(); }
   async function again(c) { if (API.state === 'running') return; busy(true); store.save(); try { await one(c, true); await at('pictures'); } finally { store.back(); } finish(); }
 
