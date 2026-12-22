@@ -30,7 +30,7 @@ while read -r name tex label other; do
            "$base-figures.html" "$base-figures.pdf" "$base-figures.texcast.jsonl"; do
     [ -f "$tmp/$name/$f" ] && cp "$tmp/$name/$f" "$dest/$name${f#"$base"}"
   done
-  # the same page from the other converter, for the gallery's "HTML by LaTeXML"
+  # the same page from the other converter, for the gallery's LaTeXML tab
   if [ "$other" = latexml ]; then
     TEXCAST_WEB_LABEL=$label TEXCAST_CONVERTER=latexml sh "$root/tools/texcast" -W -S -e pdflatex -o "$tmp/$name" "$src" || {
       echo "FAILED  $name, with LaTeXML"; exit 1; }

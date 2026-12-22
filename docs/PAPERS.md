@@ -93,10 +93,10 @@ To install latexml-oxide:
 
 ```sh
 brew install dginev/tap/latexml-oxide          # on a Mac
-sh TeXCast/tools/pages/latexml-oxide.sh ~/bin   # on Linux (x86-64), the version TeXCast is tested with
+sh TeXCast/tools/pages/latexml-oxide.sh ~/bin   # on Linux, x86-64
 ```
 
-`~/bin` has to be on your `PATH`. For other systems see
+The second fetches the version that TeXCast is tested with; `~/bin` has to be on your `PATH`. For other systems see
 [its own instructions](https://github.com/dginev/latexml-oxide/blob/main/docs/INSTALL.md). The first web edition can take up to a minute longer,
 while it prepares itself for your TeX Live; let that finish.
 

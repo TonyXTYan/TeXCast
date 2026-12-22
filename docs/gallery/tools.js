@@ -30,7 +30,7 @@ function wireDevices(frame){
 }
 function viewer(d,mode){
  const deck=d.kind!=='Documents';
- const tabs={html:'HTML',...(d.latexml?{latexml:'HTML by LaTeXML'}:{}),pdf:'PDF',compare:'Compare',...(d.kind==='Slides'?{handout:'Handout'}:{}),source:'Source'};
+ const tabs={html:'HTML',...(d.latexml?{latexml:'LaTeXML'}:{}),pdf:'PDF',compare:'Compare',...(d.kind==='Slides'?{handout:'Handout'}:{}),source:'Source'};
  if(!Object.hasOwn(tabs,mode)) mode='html';
  const live=mode==='html'||mode==='compare'||mode==='latexml';
  const url=d.path+(mode==='handout'?'-handout.pdf':mode==='pdf'?'.pdf':mode==='latexml'?'-latexml.html':'.html');
