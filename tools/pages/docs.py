@@ -120,6 +120,8 @@ def pandoc(md):
 
 
 def text(html):
+    """The words of a page, without the buttons under a deck."""
+    html = re.sub(r'<figcaption.*?</figcaption>', '', html, flags=re.S)
     return re.sub(r'\s+', ' ', unescape(re.sub(r'<[^>]+>', '', html))).strip()
 
 
@@ -181,8 +183,8 @@ def deck_sources():
 def examples_page(site, decks):
     catalog = json.loads((ROOT / 'docs/gallery/catalog.json').read_text(encoding='utf-8'))
     out = ['# Examples\n\nEvery deck and document here is built from its source in '
-           f'[`examples/`]({GITHUB}/tree/main/examples) each time this site is. Step through a deck on the left; '
-           'its LaTeX is on the right.\n\n## Slide decks\n']
+           f'[`examples/`]({GITHUB}/tree/main/examples) each time this site is. Step through a deck and read the '
+           'LaTeX it is made from.\n\n## Slide decks\n']
     for e in catalog:
         if e['kind'] != 'Slides':
             continue

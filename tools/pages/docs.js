@@ -62,7 +62,8 @@ function rank(words, [, page, , head, body]) {
     else if (plain(page).includes(w)) score += 1;
     else return 0;
   }
-  return score;
+  if (words.length > 1 && (h + ' ' + b).includes(words.join(' '))) score += 60;
+  return page === 'Examples' ? score / 2 : score;   // the guides explain; the examples only use
 }
 function marked(s, words) {   // the text as nodes, the words found in bold
   const out = document.createDocumentFragment(), low = s.toLowerCase();
@@ -76,9 +77,10 @@ function marked(s, words) {   // the text as nodes, the words found in bold
   out.append(s.slice(i));
   return out;
 }
-function snippet(body, words) {
-  const low = body.toLowerCase(), found = words.map(w => low.indexOf(w)).filter(i => i >= 0);
-  const from = found.length ? Math.max(0, Math.max(...found) - 40) : 0;
+function snippet(body, words) {   // around the whole phrase, or else the word that comes last
+  const low = body.toLowerCase(), phrase = low.indexOf(words.join(' '));
+  const near = phrase >= 0 ? phrase : Math.max(0, ...words.map(w => low.indexOf(w)));
+  const from = near > 40 ? body.indexOf(' ', near - 40) + 1 : 0;
   return (from ? '… ' : '') + body.slice(from, from + 130) + (from + 130 < body.length ? ' …' : '');
 }
 async function search() {

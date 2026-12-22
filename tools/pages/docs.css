@@ -41,6 +41,7 @@ code,pre { font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;
 h3 code,h2 code { background:none!important; padding:0!important; font-size:.92em }
 pre { background:var(--faint); border:1px solid var(--line); padding:.8rem .9rem; margin:0; overflow:auto; line-height:1.5; tab-size:2 }
 .code { position:relative; margin:1rem 0 } .code button { position:absolute; top:.35rem; right:.35rem; font-size:.85rem; padding:.1rem .5rem }
+@media (hover:none) { main .code pre { padding-top:2.2rem } }
 @media (hover:hover) { .code button { opacity:0 } .code:hover button,.code button:focus { opacity:1 } }
 blockquote { margin:1rem 0; padding:.1rem 1rem; border-left:3px solid var(--line) } blockquote p { margin:.4rem 0 }
 .table { overflow-x:auto; margin:1rem 0 } table { border-collapse:collapse; width:100%; font-size:.97rem; line-height:1.4 }
@@ -63,7 +64,7 @@ footer { border-top:1px solid var(--line); padding-top:.6rem; color:var(--soft);
 @media (max-width:64rem) { .pair { grid-template-columns:minmax(0,1fr) } .pair figure.live { position:static } }
 @media (max-width:56rem) {
   .page,.wide .page { display:block } .menu { position:static; max-height:none; padding:.6rem 0; border-bottom:1px solid var(--line) }
-  .menu>summary { display:block } .menu nav { padding:.6rem 0 } nav a { padding:.25rem 0 }
+  .menu>summary { display:list-item } .menu nav { padding:.6rem 0 } nav a { padding:.25rem 0 }
 }
 @media (max-width:38rem) {
   header,.wide header { flex-wrap:wrap; gap:.4rem .8rem; padding:.5rem .9rem } .home { flex:1 } #search { order:3; flex-basis:100%; max-width:none }
