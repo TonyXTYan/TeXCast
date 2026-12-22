@@ -6,6 +6,10 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- Web editions (`-W`) use latexml-oxide when it is installed, and LaTeXML otherwise; `TEXCAST_CONVERTER` chooses.
+  Theses in KOMA-Script, memoir and classicthesis now become web editions, which LaTeXML could not do. New
+  bindings `tools/web/*.rhai`, `tools/pages/latexml-oxide.sh` and `tests/compat/readers.sh`. Decision 64.
+- A figure taken more than once in a paper now shows each time in its web edition; it stopped the build before.
 - Documentation site: https://tonyxtyan.github.io/TeXCast/doc/, built from the guides in `docs/` with search, copy buttons and
   examples that run in the page. New guides: `docs/GETTING-STARTED.md`, `docs/SLIDES.md`, `docs/FIGURES.md`, `docs/PAPERS.md`,
   `docs/BUILDING.md`, and `docs/COMMANDS.md`, every command and option. The guides' LaTeX is compiled at every build, and

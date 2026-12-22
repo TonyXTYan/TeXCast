@@ -33,8 +33,17 @@ jobs:
         run: sh tests/html.sh
       - name: Plugin builds
         run: sh tests/plugins.sh
-      - name: Web edition tests
-        run: sh tests/web.sh
+      - name: latexml-oxide, for the web editions (see VERSIONS.md)
+        run: |
+          sh tools/pages/latexml-oxide.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
+      - name: Web edition tests, with latexml-oxide and with LaTeXML, then a paper or thesis in each class
+        run: |
+          sh tools/pages/kaobook.sh "$RUNNER_TEMP/kaobook"
+          export TEXCAST_KAOBOOK="$RUNNER_TEMP/kaobook"
+          TEXCAST_CONVERTER=latexml-oxide sh tests/web.sh
+          TEXCAST_CONVERTER=latexml sh tests/web.sh
+          sh tests/compat/readers.sh "$RUNNER_TEMP/readers"
       - name: Upload failed test logs
         if: failure()
         uses: actions/upload-artifact@v4

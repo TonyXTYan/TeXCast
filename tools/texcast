@@ -22,7 +22,7 @@ usage: texcast [options] FILE.tex
   -W        web edition, for a paper, thesis or book (any class but beamer): FILE.html, a page
             to read on screen, with the PDF beside it, contents, View settings (theme, text
             size, figure size, layout) and each \tcSlide figure live in its place, from the
-            figure deck (tools/web/edition.py). Needs LaTeXML (latexmlc) and Poppler
+            figure deck (tools/web/edition.py). Needs latexml-oxide or LaTeXML, and Poppler
   -o DIR    output folder (default: build/ beside FILE)
   -f NAMES  only these slides (comma list of slide names): a fast partial build
   -e ENGINE lualatex (default) | pdflatex
@@ -60,8 +60,13 @@ case $mode in all) modes="slides handout";; slides|handout|print) modes=$mode;; 
 if [ -n "$web" ] && [ -n "$beamer" ]; then
   echo "FAILED  -W makes the web edition of a paper, thesis or book; $base is a beamer deck: use -H for its HTML"; exit 2
 fi
-if [ -n "$web" ] && ! command -v latexmlc >/dev/null; then
-  echo "FAILED  -W needs LaTeXML (latexmlc): see VERSIONS.md"; exit 2
+# what turns the text into HTML for -W: latexml-oxide when it is installed, else LaTeXML (decision 64)
+converter=${TEXCAST_CONVERTER:-}
+[ -n "$converter" ] || { command -v latexml_oxide >/dev/null && converter=latexml-oxide || converter=latexml; }
+case $converter in latexml) cmd=latexmlc;; latexml-oxide) cmd=latexml_oxide;; *)
+  echo "FAILED  TEXCAST_CONVERTER is latexml-oxide or latexml, not $converter" >&2; exit 2;; esac
+if [ -n "$web" ] && ! command -v $cmd >/dev/null; then
+  echo "FAILED  -W needs latexml-oxide (latexml_oxide) or LaTeXML (latexmlc): see VERSIONS.md"; exit 2
 fi
 # slides, handouts and the HTML player are made from beamer pages; any other class (an article,
 # REVTeX, a thesis) has one output, print, where every figure shows its final state
@@ -164,7 +169,7 @@ if [ -n "${figdeck:-}" ] && [ "$status" = 0 ]; then
   fi
 fi
 # the web edition (decision 47): the figure deck with plain HTML (no loop: the reader steps the
-# figures), then LaTeXML for the text, then tools/web/edition.py puts them together
+# figures), then latexml-oxide or LaTeXML for the text, then tools/web/edition.py puts them together
 if [ -n "$web" ] && [ "$status" = 0 ]; then
   wdir="$out/aux/web"; rm -rf "$wdir"; mkdir -p "$wdir"
   deck="$out/aux/$name/$name.texcast-deck.tex"
@@ -175,9 +180,9 @@ if [ -n "$web" ] && [ "$status" = 0 ]; then
     set -- --deck "$wdir/$name-figures.html" --deck-pdf "$wdir/$name-figures.pdf" \
       --deck-manifest "$wdir/aux/$name-figures/$name-figures.texcast.jsonl"
   fi
-  if ! ( cd "$dir" && timeout "${TEXCAST_LATEXML_TIMEOUT:-600}" latexmlc --format=html5 --nodefaultresources \
+  if ! ( cd "$dir" && timeout "${TEXCAST_LATEXML_TIMEOUT:-600}" $cmd --format=html5 --nodefaultresources \
       --path="$here/web" --log="$wdir/latexml.log" --dest="$wdir/$name.latexml.html" "$name.tex" ) >"$wdir/latexml.txt" 2>&1; then
-    tail -20 "$wdir/latexml.txt"; echo "FAILED  $name: LaTeXML (log: $wdir/latexml.txt)"; exit 1
+    tail -20 "$wdir/latexml.txt"; echo "FAILED  $name: $converter (log: $wdir/latexml.txt)"; exit 1
   fi
   grep -h '^\(Error\|Fatal\):' "$wdir/latexml.txt" | sort | uniq -c | sed 's/^ */  latexml: /' | head -10 || true
   python3 -I "$here/web/edition.py" "$wdir/$name.latexml.html" "$out/$name.html" --tex "$src" --pdf "$name.pdf" \

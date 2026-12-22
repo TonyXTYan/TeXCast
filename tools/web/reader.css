@@ -45,6 +45,8 @@ article { overflow-wrap:anywhere }
 .ltx_title { line-height:1.18;text-wrap:balance;margin:1.45em 0 .65em;break-after:avoid }
 .ltx_title_document,.ltx_title_chapter { font-size:clamp(2.2rem,4.3vw,3.5rem);font-weight:500;letter-spacing:-.03em;margin:0 0 .45em }
 .ltx_authors,.ltx_dates,.ltx_contact,.ltx_creator { display:block }
+/* latexml-oxide names an affiliation ("Affiliation: "); under the author's name it needs no label */
+.ltx_role_affiliation>.ltx_contact_name { display:none }
 .ltx_dates,.ltx_contact { color:var(--muted);font-style:italic;font-size:.91em }
 .ltx_title_section,.ltx_title_bibliography { font-size:1.38em }
 .ltx_title_subsection { font-size:1.1em }

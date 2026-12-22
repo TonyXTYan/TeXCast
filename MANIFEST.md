@@ -31,7 +31,9 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
   `html/plugin-frame.css`: plugins: putting them in the page, running them, and the inside of their frame
 - `web/edition.py`, `web/reader.css`, `web/kaobook.css`, `web/reader.js`: web editions of papers,
   theses and books (`texcast -W`) and their reader
-- `web/texcast.sty.ltxml`, `web/kaobook.cls.ltxml`: LaTeXML bindings for TeXCast and kaobook
+- `web/texcast.sty.rhai`, `web/kaobook.cls.rhai`: latexml-oxide bindings for TeXCast and kaobook
+- `web/texcast.sty.ltxml`, `web/kaobook.cls.ltxml`: the same for LaTeXML
+- `pages/latexml-oxide.sh`: fetch latexml-oxide for the site and the tests
 - `pages/editions.sh`, `pages/sources.py`, `pages/kaobook.sh`: build the gallery's documents from
   `examples/` with their source files, and fetch kaobook for them
 - `pages/docs.py`, `pages/docs.html`, `pages/docs.css`, `pages/docs.js`: build the documentation pages from the guides
