@@ -36,6 +36,26 @@ jobs:
           name: browser-check
           path: build/site
           retention-days: 7
+  mac:   # a Mac's graphics card, which draws WebGL through Metal: the others here draw it on the processor
+    needs: page
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-check
+          path: build/site
+      - name: Playwright, its Chromium and its WebKit
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install chromium webkit
+      - name: Run the stress test
+        run: node tests/browsers/stress.mjs build/site/stress build/shots chromium webkit
+      - name: Pictures, in the log for a reader without the artifact
+        if: always()
+        run: |
+          for f in build/shots/*.png; do n=$(basename "$f" .png); sips -s format jpeg -Z 900 "$f" --out "$n.jpg" >/dev/null; echo "SHOT mac-$n $(base64 -i "$n.jpg" | tr -d '\n')"; done
   browser:
     needs: page
     runs-on: ubuntu-24.04

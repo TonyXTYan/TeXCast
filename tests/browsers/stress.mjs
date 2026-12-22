@@ -15,14 +15,15 @@ const server = http.createServer((q, r) => { const f = path.join(SITE, path.base
   if (!fs.existsSync(f)) { r.writeHead(404).end(); return; } r.writeHead(200, {'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream'}); fs.createReadStream(f).pipe(r); });
 await new Promise(r => server.listen(0, '127.0.0.1', r)); const URL0 = `http://localhost:${server.address().port}/`;
 let bad = 0; const say = (name, ok, more) => { console.log(`${ok ? 'ok   ' : 'FAIL '} ${name}${ok || more === undefined ? '' : '  ' + JSON.stringify(more)}`); if (!ok) bad++; };
+const MAC = process.platform === 'darwin';
 const NO_CARD = ['firefox'];   // the test machine has no graphics card, and only the other two draw WebGL without one
 
 for (const n of engines) {
-  const b = await PW[n].launch();
+  const b = await PW[n].launch(MAC && n === 'chromium' ? {channel: 'chromium', args: ['--use-angle=metal', '--ignore-gpu-blocklist']} : {});
   try {
     const p = await b.newPage({viewport: {width: 1280, height: 800}}), wrong = [], state = s => p.waitForFunction(s => TeXCastStress.state === s, s, {timeout: 200000}); p.on('pageerror', e => wrong.push(String(e)));
     await p.goto(URL0 + '?seconds=0.3'); await state('ready'); await p.getByRole('button', {name: 'Start the test'}).click(); await state('done');
-    const o = await p.evaluate(() => ({scenes: TeXCastStress.scenes, problem: TeXCastStress.problem, text: TeXCastStress.text()})); console.log(`\n== ${n} ${b.version()}\n${o.text}\n`);
+    const o = await p.evaluate(() => ({scenes: TeXCastStress.scenes, problem: TeXCastStress.problem, text: TeXCastStress.text() + '\nagree ' + (TeXCastStress.scenes[0] || {}).agree})); console.log(`\n== ${n} ${b.version()}\n${o.text}\n`);
     await p.screenshot({path: path.join(SHOTS, `${n}-stress.png`), fullPage: true}); const [g, c, d] = o.scenes;
     say(`${n}: all three parts ran`, o.scenes.length === 3 && !o.problem && c.levels.length > 0 && d.levels.length > 0, [o.problem, o.scenes.map(s => [s.id, s.levels.length, s.problem])]);
     if (g.problem && NO_CARD.includes(n)) say(`${n}: without WebGL the page says so`, /WebGL/.test(o.text), g.problem);
