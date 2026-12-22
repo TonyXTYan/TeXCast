@@ -46,10 +46,12 @@ html,body{margin:0;height:100%;background:#111;}
 /* dark mode (theme.js): the slides inverted, hues kept, unless a slide keeps its colours (dark=keep) */
 .tc-dark .slide:not([data-dark="keep"]),.tc-dark .tc-ghosts:not([data-dark="keep"]){filter:invert(1) hue-rotate(180deg);}
 .tc-dark .slide[data-dark="keep"]{background:#000;}
-/* a box on such a slide that keeps its colours (\tcPut[dark=keep], a QR code): turned back under the slide's own turn */
-.tc-keep{position:absolute;z-index:1;pointer-events:none;display:none;}
-.tc-dark .slide:not([data-dark="keep"]) .tc-keep:not([hidden]){display:block;
-  -webkit-backdrop-filter:invert(1) hue-rotate(180deg);backdrop-filter:invert(1) hue-rotate(180deg);}
+/* a box on such a slide that keeps its colours (\tcPut[dark=keep], a QR code): its own copy of what is drawn there
+   (player.js), turned back under the slide's own turn. (backdrop-filter would need no copy, but inside a slide that
+   has a filter Firefox and WebKit draw nothing for it) */
+.tc-keep{position:absolute;z-index:1;pointer-events:none;display:none;overflow:hidden;}
+.tc-keep>img{position:absolute;max-width:none;}
+.tc-dark .slide:not([data-dark="keep"]) .tc-keep:not([hidden]){display:block;filter:invert(1) hue-rotate(180deg);}
 /* controls (\tcControl): drawn into the slide in its own colours; sizes in the slide's millimetres (--mm) */
 .tc-ctl{position:absolute;z-index:3;--p:0;--mm:4px;--k:3.2;--L:100%;--c:#13232c;--ink:#13232c;--rule:#c3cdd2;}
 .tc-ctl[hidden]{display:none;}

@@ -749,9 +749,12 @@ can use.
 
 Dark mode inverts a slide, and many phones cannot read a QR code light on dark. `dark=keep`
 (decision 48) saves a whole slide, which is too much for one code on it. `\tcPut[dark=keep]` keeps
-one piece: the player lays an element over it whose `backdrop-filter` inverts it back before the
-slide's own filter turns it over. The slide's image is not touched, so nothing changes in light mode,
-in PDFs, or in a browser without backdrop filters, where the piece is inverted as before.
+one piece: the player lays a box over it with a copy of what the slide shows there, and a filter on the box
+turns the copy back before the slide's own filter turns it over. The slide's image is not touched, so nothing changes in
+light mode or in PDFs. The first version used `backdrop-filter`, which needs no copy, but Firefox and WebKit
+draw nothing for one inside an element that has a filter, though both say they support it; the browser check's
+screenshots (decision 65) showed the piece inverted there. Black and white come back exactly; strong colours come
+back a little duller, because the slide's filter has already cut them off.
 
 The CHSH Game plugin draws its QR code in LaTeX, with the `qrcode` package, for the same reason that
 its scripts are in the page: the code is then in the PDF and the handout, and no other site is asked
@@ -841,3 +844,18 @@ each class and fails when headings or figures are missing.
 It calls itself beta and its binding language may still change, so its version is pinned, with a checksum, and LaTeXML stays
 supported: `tests/web.sh` runs with both. Its bindings (`.rhai`) are small translations of LaTeXML's (`.ltxml`), side by side
 in `tools/web`. If keeping two of each becomes a burden, LaTeXML's go.
+
+## 65. The browser check plays real builds and measures them
+
+A page that lists what a browser supports is easy to write and often wrong: it says that a feature is there, not that it
+works. So the check at `/check/` opens a deck and a web edition made by `tools/texcast`, unchanged, drives them as a speaker
+does, and reads positions, sizes, colours and pictures back from the page. "Works" means that it happened here. What could not be tried
+says so, and why. Only a feature that a talk needs can fail; the others are limited. The first run showed why:
+a backdrop drawn by `svg()` alone was not carried to the next slide in any browser, as the example says it is.
+
+The page in CI is the page on the site, pressed by the same button, in Chromium, Firefox and WebKit (`tests/browsers/check.mjs`). It adds two things a
+page cannot do for itself: it reads the screen's colours off a screenshot, which found that `dark=keep` did nothing in Firefox and WebKit
+although both claim the CSS it used; and it breaks the browser on purpose and asks the check to notice.
+A check that is not tried on the test machine has to be listed there with its reason, so none goes missing quietly.
+
+Speed is told and never fails. In a browser on battery, or on a shared test machine, the number says as much about the moment as about TeXCast.

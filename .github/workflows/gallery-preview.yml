@@ -8,7 +8,7 @@ name: Gallery preview
 on:
   push:
     branches: ['claude/dev/**']
-    paths: ['docs/**', 'README.md', 'tools/pages/**', 'tools/web/**', 'tools/texcast', 'tools/html/**', 'tex/**', 'examples/**', 'plugins/**', 'tests/gallery_test.py', '.github/workflows/gallery-preview.yml']
+    paths: ['docs/**', 'README.md', 'tools/pages/**', 'tools/web/**', 'tools/check/**', 'tools/texcast', 'tools/html/**', 'tex/**', 'examples/**', 'plugins/**', 'tests/gallery_test.py', '.github/workflows/gallery-preview.yml']
   workflow_dispatch:
 concurrency:
   group: gallery-preview-${{ github.ref }}

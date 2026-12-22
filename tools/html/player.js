@@ -113,11 +113,24 @@
     slides[ns].querySelectorAll('.tc-link').forEach(a=>{a.hidden=!(' '+a.dataset.steps+' ').includes(' '+(k+1)+' ');});
     // boxes that keep their colours in dark mode (\tcPut[dark=keep]), on their own steps
     slides[ns].querySelectorAll('.tc-keep').forEach(b=>{b.hidden=k+1<+b.dataset.from||(b.dataset.until&&k+1>+b.dataset.until);});
+    keepDrawn();
     // the step's text, for screen readers and anything else that reads the page (steps2html.py)
     slides[ns].querySelectorAll('.tc-text>[data-step]').forEach(t=>{t.hidden=+t.dataset.step!==k+1;});
     // a page shown in a frame of its own (srcdoc, about:blank) has no address of its own to change
     if(push&&location.protocol!=='about:')history.replaceState(null,'','#'+slides[ns].id+'.'+(k+1));
     dispatchEvent(new CustomEvent('texcast:show',{detail:{slide:s,step:k+1,from:was,instant:!!instant}}));
+  }
+  // such a box has its own copy of what the slide shows there (the step's page and its layers), turned back by
+  // the box's filter under the slide's own (decision 58); drawn only once dark mode is on
+  function keepDrawn(){
+    if(!TeXCast.dark||!TeXCast.dark.on)return;
+    slides[s].querySelectorAll('.tc-keep:not([hidden])').forEach(b=>{
+      if(b._step===k)return;b._step=k;
+      const [L,T,W,H]=['left','top','width','height'].map(p=>parseFloat(b.style[p]));
+      const page={src:slides[s].querySelectorAll('.step')[k].getAttribute('src'),transform:'',origin:'',opacity:1};
+      b.replaceChildren(...[page,...layersAt(s,k+1)].map(p=>{const i=document.createElement('img');i.alt='';i.src=p.src;
+        Object.assign(i.style,{left:-100*L/W+'%',top:-100*T/H+'%',width:1e4/W+'%',height:1e4/H+'%',transform:p.transform,transformOrigin:p.origin,opacity:p.opacity});
+        return i;}));});
   }
   function place(node,e){ // a box given in canvas millimetres (origin bottom left)
     const W=(e.canvas||[160,90])[0],H=(e.canvas||[160,90])[1];
@@ -182,7 +195,7 @@
     JSON.parse(inn.dataset.tweens).forEach(t=>{const key=carryKey(t);if(key&&!want[key]&&shown(t,step))want[key]=t;});
     const h={map:{},n:0};
     so.list.forEach(t=>{const key=carryKey(t),x=so.live[t.tween];
-      if(!key||!x||!x.inst||!want[key]||h.map[key])return;
+      if(!key||!x||!x.node||!want[key]||h.map[key])return;   // (one drawn by svg() alone has no inst)
       h.map[key]={node:x.node,inst:x.inst,v:x.v||{},time:want[key].carrytime==null?1.2:+want[key].carrytime};
       delete so.live[t.tween];h.n++;});
     return h;
@@ -477,7 +490,7 @@
   function dkLabel(){if(!DK)return;dkBtn.classList.toggle('on',DK.on);dkBtn.setAttribute('aria-pressed',DK.on);
     dkBtn.title='Dark mode '+(DK.on?'on':'off')+(DK.choice==='auto'?', following the device':'')+' (I)';}
   dkBtn.addEventListener('click',ev=>{ev.stopPropagation();if(DK)DK.toggle();});
-  addEventListener('texcast:dark',dkLabel);dkLabel();
+  addEventListener('texcast:dark',dkLabel);dkLabel();addEventListener('texcast:dark',keepDrawn);
   // show the buttons chosen (and Motion and Explore only where the slide needs them); tell the add-ons
   function barShow(){prevBtn.hidden=!bar.has('prev');nextBtn.hidden=!bar.has('next');
     dkBtn.hidden=!DK||DK.fixed||!bar.has('dark');

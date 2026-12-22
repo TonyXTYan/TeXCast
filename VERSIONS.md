@@ -17,6 +17,7 @@ TeXCast is tested with these versions. CI installs the same ones.
 | pandoc | 3.1.3 (the documentation pages only) | Ubuntu 24.04 `pandoc` |
 | qrcode (the CHSH Game plugin) | 1.51 | `texlive-latex-extra` |
 | CHSH Game (plugin test only) | commit c544ae0, and the latest `master` | GitHub |
+| playwright (browser check only) | 1.56.1, with its Chromium 141, Firefox 142 and WebKit 26.0 | npm |
 | playwright-core, Chrome (plugin test only) | 1.56.1, the runner's Chrome | npm, GitHub runner image |
 | kaobook | commit 22225a1 (gallery and tests only; not in Ubuntu's TeX Live) | `tools/pages/kaobook.sh` |
 | REVTeX 4.2, newpx (kaobook) | TeX Live 2023 (gallery and tests) | `texlive-publishers`, `texlive-fonts-extra`, `texlive-science`, `texlive-plain-generic`, `tex-gyre` |

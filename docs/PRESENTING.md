@@ -8,6 +8,9 @@ tools/texcast -P deck.tex   # HTML with the add-on
 tools/texcast -N deck.tex   # the same, plus your speaker notes (keep this one to yourself)
 ```
 
+Before a talk, open the [browser check](https://tonyxtyan.github.io/TeXCast/check/) on the computer you will present from: one click tells you
+whether all of this works there ([Browser check](BROWSER-CHECK.md)).
+
 The add-on is opt-in. Without `-P` or `-N` the HTML is exactly the plain player.
 
 ## Keys

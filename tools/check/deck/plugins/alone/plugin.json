@@ -1,0 +1,8 @@
+{
+  "name": "alone",
+  "title": "A plugin",
+  "version": "1.0.0",
+  "api": 1,
+  "license": "LPPL-1.3c",
+  "scripts": ["alone.js"]
+}

@@ -1,0 +1,67 @@
+name: Browsers
+# The browser check (tools/check, docs/BROWSER-CHECK.md) in Chromium, Firefox and WebKit: the same page as on the site, built
+# here from source, opened and pressed as a visitor does (tests/browsers/check.mjs). One job per browser, side by side.
+# Playwright's WebKit is Safari's engine in a build of its own, not Safari: open the page in Safari for that.
+on:
+  push:
+    branches: [main, 'claude/dev/**']
+    paths: ['tools/check/**', 'tools/html/**', 'tools/web/**', 'tools/texcast', 'tools/pages/latexml-oxide.sh', 'tex/**', 'tests/browsers/**', '.github/workflows/browsers.yml']
+  workflow_dispatch:
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  page:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: TeX Live 2023, LaTeXML, Poppler and librsvg (see VERSIONS.md)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin python3-pypdf latexml
+      - name: latexml-oxide, for the web edition, as on the site
+        run: |
+          sh tools/pages/latexml-oxide.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
+      - name: Build the check
+        run: sh tools/check/build.sh build/check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-check
+          path: build/check
+          retention-days: 7
+  browser:
+    needs: page
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-check
+          path: build/check
+      - name: Playwright and its ${{ matrix.engine }}
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Press the button
+        run: node tests/browsers/check.mjs build/check build/shots ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-shots-${{ matrix.engine }}
+          path: build/shots
+          retention-days: 7
+      - name: Pictures, in the log for a reader without the artifact
+        if: always()
+        run: |
+          sudo apt-get install -y --no-install-recommends imagemagick >/dev/null
+          for f in build/shots/*.png; do echo "SHOT $(basename "$f" .png) $(convert "$f" -resize 900x -quality 70 jpg:- | base64 -w0)"; done

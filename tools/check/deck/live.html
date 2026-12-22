@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>A page that runs</title>
+<!-- The page that the browser check's deck shows with \tcEmbed (check.tex). Part of TeXCast. LPPL 1.3c or later (see LICENSE). -->
+<style>html,body{margin:0;height:100%;background:#fff}i{position:absolute;top:40%;width:20%;aspect-ratio:1;background:#2040C0;border-radius:50%}</style>
+<i></i><script>
+const dot = document.querySelector('i');
+(function run(now) { dot.style.left = 40 + 35 * Math.sin((now || 0) / 700) + '%'; requestAnimationFrame(run); })();
+</script></html>
