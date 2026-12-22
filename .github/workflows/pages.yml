@@ -68,15 +68,16 @@ jobs:
         run: |
           sleep 20
           bad=0; n=0
-          check() { code=$(curl -s -o /dev/null -w '%{http_code}' "$1"); n=$((n+1)); [ "$code" = 200 ] || { echo "$code $1"; bad=$((bad+1)); }; }
+          check() { code=$(curl -s --retry 3 -o /dev/null -w '%{http_code}' "$1"); n=$((n+1)); [ "$code" = 200 ] || { echo "$code $1"; bad=$((bad+1)); }; }
           links() { curl -fsS "$1" | grep -o 'href="[^"#:]*"' | sed 's/^href="//;s/"$//' | sort -u; }
           for p in $(links "$URL"); do check "$URL$p"; done
           check "$URL"previews.json
           curl -fsS "$URL"previews.json
-          for p in $(links "$URL"doc/ | sort -u); do check "$URL"doc/"$p"; done
-          check "$URL"doc/search.json
+          docs() { links "$1" | grep -qx doc/ || return 0; for p in $(links "$1"doc/) search.json; do check "$1doc/$p"; done; }
+          docs "$URL"
           for d in $(curl -fsS "$URL"previews.json | jq -r '.previews[].path'); do
             for p in $(links "$URL$d"); do check "$URL$d$p"; done
+            docs "$URL$d"
             curl -fsS "$URL$d" | grep -q 'name="robots" content="noindex' && echo "$d asks not to be indexed"
           done
           curl -fsS "$URL"dev/ | grep -q 'name="robots" content="noindex' && echo "dev/ asks not to be indexed"

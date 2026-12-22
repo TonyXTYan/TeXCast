@@ -78,7 +78,7 @@ function marked(s, words) {   // the text as nodes, the words found in bold
 }
 function snippet(body, words) {
   const low = body.toLowerCase(), found = words.map(w => low.indexOf(w)).filter(i => i >= 0);
-  const from = found.length ? Math.max(0, Math.min(...found) - 40) : 0;
+  const from = found.length ? Math.max(0, Math.max(...found) - 40) : 0;
   return (from ? '… ' : '') + body.slice(from, from + 130) + (from + 130 < body.length ? ' …' : '');
 }
 async function search() {

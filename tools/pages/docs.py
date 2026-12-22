@@ -288,6 +288,8 @@ def install(site, compile_examples=True):
                 body = links.fix(md, pandoc(''.join(out) + src[last:]))
             else:
                 body = pandoc_attributes(examples_page(site, decks))
+            top, h2, rest = body.partition('<h2')
+            body = re.sub(r'<ul>(?=\s*<li><a href="#)', '<ul class="toc">', top, count=1) + h2 + rest
             built[name] = (md, title, body, sections(body))
             links.anchors[name] = set(re.findall(r' id="([^"]+)"', body))
     if links.check():
