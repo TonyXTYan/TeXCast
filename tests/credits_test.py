@@ -130,7 +130,8 @@ if '--site' in sys.argv:
     # the fonts inside the PDFs
     FONTS = [(r'LM[A-Z]|LatinModern', 'Latin Modern'), (r'TeXGyre|TeXGyrePagellaX', 'TeX Gyre'), (r'(CM|MS[AB]M|EU[FRSX]|LINE|LCIRCLE)\w*\d', 'Computer Modern'),
              (r'SF[A-Z]{2}\d', 'Computer Modern'), (r'NewPX|px|tx|NewTX|ntx', 'New PX'), (r'Bera', 'Bera'), (r'Boondox', 'Boondox'), (r'Liberation', 'Liberation Sans'),
-             (r'DejaVu', 'DejaVu Sans'), (r'Noto', 'Noto Sans')]
+             (r'DejaVu', 'DejaVu Sans'), (r'Noto', 'Noto Sans'), (r'Inter', 'Inter'), (r'(URW|TeX)Palladio', 'URW Palladio'),
+             (r'F\d+$', 'Computer Modern')]   # F42: a bitmap font that TeX made from Computer Modern's source
     pdfs = sorted(site.rglob('*.pdf'))
 
     def fonts(pdf):
