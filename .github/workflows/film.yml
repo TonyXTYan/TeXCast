@@ -62,7 +62,7 @@ jobs:
         run: |
           for f in build/films/*; do case $f in *.mov) continue;; esac; [ -f "$f" ] || continue; echo "FILM $(basename "$f") $(sha256sum <"$f" | cut -c1-64)"; base64 -w 100000 "$f" | sed "s/^/PART $(basename "$f") /"; done
   mac:   # QuickTime Player, Keynote and Final Cut play with AVFoundation: ask it to open the films
-    if: ${{ !inputs.page }}
+    if: ${{ !cancelled() && !inputs.page }}
     needs: film
     runs-on: macos-15
     timeout-minutes: 10
