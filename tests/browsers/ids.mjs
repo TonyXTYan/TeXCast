@@ -43,12 +43,12 @@ for (const n of engines) {
     const f = await p.evaluate(() => film), mine = f.flat().filter(x => x[0] === was).map(x => x[1]);
     say(`${n}: a figure carried on purpose runs on, and glides`, await at() === 'five.1' && f.every(x => x.length === 1 && x[0][0] === was) && mine[mine.length - 1] === 60 && mine.some(v => v > 42 && v < 58), [was, f.filter((x, i) => i % 10 === 0)]);
 
-    // the box of one name on six and seven: it morphs, so it is seen between its two places
-    await p.goto(URL0 + '?motion=on&dark=off&controls=none&morph#six.2'); await p.waitForTimeout(1500); await p.keyboard.press('ArrowRight'); const seen = [];
-    for (let i = 0; i < 12; i++) { const s = (await p.screenshot()).toString('base64'); seen.push(await p.evaluate(async shot => { const i = new Image(); i.src = 'data:image/png;base64,' + shot; await i.decode(); const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = i.width; c.height = i.height; g.drawImage(i, 0, 0);
-      const r = TeXCast.deck.slides[TeXCast.deck.pos.slide].getBoundingClientRect(), y0 = Math.round(r.top + r.height / 2), d = g.getImageData(0, y0, c.width, Math.floor(r.bottom) - y0).data; let sum = 0, k = 0;
-      for (let q = 0; q < d.length; q += 4) if (d[q + 2] > 150 && d[q] < 90 && d[q + 1] < 90) { sum += (q / 4) % c.width; k++; } return k ? Math.round((sum / k - r.left) / r.width * 160) : null; }, s)); }
-    say(`${n}: a morph between two slides still passes through the places between`, seen.some(x => x > 12 && x < 143) || n !== 'chromium', seen); console.log('     centre of the box, mm: ' + seen);
+    // the box of one name on six and seven: the copy that glides over both slides goes all the way, from 5 to 150 mm, through the places between
+    await p.goto(URL0 + '?motion=on&dark=off&controls=none&morph#six.2'); await p.waitForTimeout(1500);
+    await p.evaluate(() => { window.film = []; const t0 = performance.now(); (function f() { const g = document.querySelectorAll('.tc-ghosts img');
+      if (g.length) film.push([g.length, Math.round(5 + new DOMMatrix(getComputedStyle(g[0]).transform).e / g[0].parentNode.clientWidth * 160)]); if (performance.now() - t0 < 2500) requestAnimationFrame(f); })(); });
+    await p.keyboard.press('ArrowRight'); await p.waitForTimeout(2600); const seen = await p.evaluate(() => film), x = seen.map(q => q[1]);
+    say(`${n}: a morph between two slides glides from one place to the other`, seen.length > 3 && seen.every(q => q[0] === 2) && x[0] < 30 && x[x.length - 1] > 120 && x.some(v => v > 35 && v < 115) && x.every((v, i) => !i || v >= x[i - 1]), x); console.log('     centre of the box, mm: ' + x);
     say(`${n}: nothing else went wrong`, !errors.length, errors);
   } catch (e) { say(`${n} showed the deck`, false, String(e).slice(0, 400)); }
   finally { await b.close(); }
