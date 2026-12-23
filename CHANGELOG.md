@@ -6,6 +6,9 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
+- Fixed: two components on different slides with the same `id=` showed one picture in the PDF, the handout and a paper, that of the last one, and
+  their labels sat on its points. The HTML was right. Each now has stills of its own. New `tests/ids.sh`, `tests/browsers/ids.mjs`. Decision 68.
+- Fixed: in the HTML, a slide with a `\tcPlay` lost its number and its `transition=`, so a morph or a push into it became a plain fade.
 - Stress test: [black holes and confetti](https://tonyxtyan.github.io/TeXCast/stress/) on slides. A merger and a spinning hole are traced ray by ray at a higher and higher
   resolution, and TeXCast's own animations move up to 12800 pieces of confetti, to find how
   much a computer's browser can draw smoothly. New `tools/stress`, `tests/stress.test.js`, `tests/browsers/stress.mjs`. Decision 66.

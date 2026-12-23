@@ -110,7 +110,7 @@ def read_manifest(path):
                 anims.setdefault(rec['slide'], []).append(rec)
             elif 'embed' in rec:
                 embeds.setdefault(rec['slide'], []).append(rec)
-            elif 'slide' in rec:
+            elif 'slide' in rec and 'number' in rec:   # the slide itself; what else is on it also names it
                 slides.append(rec)
     return pages, slides, anims, embeds, tweens, layers, morphs, controls, captions
 

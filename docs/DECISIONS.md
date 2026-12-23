@@ -905,3 +905,13 @@ change, and [CONTRIBUTING.md](../CONTRIBUTING.md#other-peoples-work) says what t
 
 A web edition carries only a line in its `<head>` that names TeXCast and the converter. LaTeXML asks to be acknowledged where it is used, and this
 does it without putting our names on the page of somebody's paper.
+
+## 68. An id belongs to its slide, so stills are numbered when it comes again
+
+A component's stills were files named after its `id=`, one folder for the whole deck. Two slides that both called their figure `fig` wrote to
+the same files, and the PDF showed the last one on both, without a word. The HTML player keeps what is on a slide by slide, so it was right.
+
+Making a repeated id an error was the other choice. But an id is a name inside one slide: the guides use `spring` in two examples, a
+slide is copied to start the next one, and a paper may take the same figure twice. So a repeated id is allowed everywhere. The first component of that name keeps the plain
+file name, which keeps the files of existing documents as they were; a later one adds its number in the document (`fig-tc2-1.pdf`), and says so in the manifest
+(`"still"`). What should run on from one slide to the next is still said by `carry=` or `morph=`, never by a shared id.
