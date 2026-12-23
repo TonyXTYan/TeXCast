@@ -105,6 +105,10 @@ Nothing is copied from these. They showed what TeXCast should do.
   [Tufte-LaTeX](https://ctan.org/pkg/tufte-latex) classes and Edward Tufte's books. TeXCast's `kaobook.css` is written anew.
 - **Following a live game from a slide**: the CHSH Game plugin speaks the [Socket.IO protocol](https://github.com/socketio/socket.io-protocol)
   through a small client of its own. The game is named after John Clauser, Michael Horne, Abner Shimony and Richard Holt.
+- **The black holes in the stress test**, drawn by our own code. The merger's sky in four colours with a grid follows the pictures of
+  [Andy Bohn and others](https://arxiv.org/abs/1410.7775) (2015); its two holes are added together as
+  [Richard Matzner, Mijan Huq and Deirdre Shoemaker](https://arxiv.org/abs/gr-qc/9805023) did (1998), on Philip Peters' orbit (1964). The spinning hole is
+  Roy Kerr's solution, and its picture, a thin disc around a dark hole, goes back to [Jean-Pierre Luminet](https://ui.adsabs.harvard.edu/abs/1979A&A....75..228L/abstract) (1979).
 
 ## By the same author
 
