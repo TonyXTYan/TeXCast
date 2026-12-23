@@ -3,7 +3,7 @@
 TeXCast is a package, so it should work on top of the classes people already write in.
 `tests/compat/` checks that: each test document is a made-up paper or thesis in one class,
 with two animated figures (`tests/compat/figures/`), built with pdfLaTeX and LuaLaTeX by
-`sh tests/compat/run.sh`. The Compatibility workflow runs it on `compat/**` branches and puts
+`sh tests/compat/run.sh`. The Compatibility workflow runs it on `compat/**` branches, or by hand on any other, and puts
 the results table in the job summary. The same two figure files also go into a beamer deck
 (`tests/compat/deck/`), which is where their animation is seen.
 
@@ -56,9 +56,9 @@ an example.
 ## Preview
 
 The Compatibility workflow keeps what it builds (for each document: its PDF with both engines,
-its figure deck as looping HTML and PDF, and, as an experiment, the whole paper as HTML through
+its figure deck as looping HTML and PDF, and, from an experiment before `-W`, the whole paper as HTML through
 Ubuntu's LaTeXML with each figure shown live from the figure deck; and the beamer deck's PDFs
-and HTML) as the run's `compat-preview` artifact. On a `claude/dev/<name>` branch it
+and HTML) as the run's `compat-preview` artifact. Started by hand on a `claude/dev/<name>` branch it
 then runs `pages.yml`, which publishes the site with every current preview: this one at
 `dev/<name>/`, listed on the previews page `dev/` and in `previews.json` (decision 45). Its pages
 ask search engines not to index them, and the preview stays until the branch is deleted.

@@ -9,9 +9,9 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `texcast-layout.sty`: canvas, regions, `\tcPut`, `\tcColumn`
 - `texcast-play.sty`: played animations (`\tcPlay`), named symbols (`\tcSym`), numbers (`\tcDecimal`), symbol morphs
 - `texcast-anim.sty`: steps and animation presets
-- `texcast-slides.sty`: `tcslide`, deck parts, references, speaker notes, captions, links between decks
+- `texcast-slides.sty`: `tcslide`, deck parts, references, speaker notes, captions, on-screen buttons, links between decks
 - `texcast-media.sty`: image sequences (`\tcFrames`) and live embeds (`\tcEmbed`)
-- `texcast-tween.sty`: tweened values, moving content and components (`\tcComponent`)
+- `texcast-tween.sty`: tweened values, moving content, morphs, components (`\tcComponent`), their labels (`\tcLabel`) and controls (`\tcControl`)
 - `texcast-plugin.sty`: plugins (`\tcUsePlugin`, `\tcPlugin`) and `\tcPut[dark=keep]`
 - `texcast-style-default.tex`: default colours and fonts
 

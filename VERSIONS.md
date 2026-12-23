@@ -8,9 +8,10 @@ TeXCast is tested with these versions. CI installs the same ones.
 | LuaHBTeX | 1.17.0 | `texlive-luatex` |
 | latexmk | 4.83 | `latexmk` |
 | l3build | TeX Live 2023 | `texlive-latex-extra` |
-| Poppler (`pdftocairo`, `pdfinfo`) | Ubuntu 24.04 | `poppler-utils` |
-| Python | 3.12 or newer (standard library only) | Ubuntu 24.04 |
-| Node.js | 20 or newer (tweening: component stills, tests) | GitHub runner image |
+| Poppler (`pdftocairo`, `pdftotext`, `pdfinfo`) | 24.02 | Ubuntu 24.04 `poppler-utils` |
+| Python | 3.12 or newer (standard library, and pypdf for links) | Ubuntu 24.04 |
+| pypdf (links in the HTML) | 4.0.2 | Ubuntu 24.04 `python3-pypdf` |
+| Node.js | 20 or newer (component stills, played animations, films, tests) | GitHub runner image |
 | rsvg-convert | Ubuntu 24.04 (component stills) | `librsvg2-bin` |
 | Chrome, ffmpeg (films, `-A`) | the runner's Chrome; ffmpeg 6.1 | GitHub runner image, Ubuntu 24.04 `ffmpeg` |
 | latexml-oxide | 0.8.0 (web editions, `-W`) | its GitHub release, by `tools/pages/latexml-oxide.sh`; on a Mac `brew install dginev/tap/latexml-oxide` |

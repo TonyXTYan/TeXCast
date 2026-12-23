@@ -1,7 +1,7 @@
 # TeXCast
 
-One LaTeX source, many outputs: slides, handouts, print figures, animated HTML and,
-later, accessible web pages. TeXCast is a LaTeX package (not a document class), so it
+One LaTeX source, many outputs: slides, handouts, print figures, animated HTML decks,
+GIFs and videos, and web editions of whole papers and theses. TeXCast is a LaTeX package (not a document class), so it
 works on top of Beamer, `article` and the journal classes you already use.
 
 ![The TeXCast demo: one slide whose three steps reveal three dots](docs/demo.gif)
@@ -18,12 +18,14 @@ showing the final state, and an HTML player that steps through the animation.
 ## Status
 
 Early (v0.1.0). The interface will still change; see [ROADMAP.md](ROADMAP.md) for what
-comes next and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are.
+comes next and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are. There is
+no release to download yet: clone `main`, which has everything on this page.
 
 ## Quick start
 
 You need a recent TeX distribution with LuaLaTeX (LaTeX 2022-11 or newer), `latexmk`
 and TikZ. For HTML you also need Python 3 and Poppler (`pdftocairo`, `pdftotext`).
+[Getting started](docs/GETTING-STARTED.md#install) lists what live figures, web editions and films need.
 
 ```sh
 git clone https://github.com/TonyXTYan/TeXCast.git
@@ -50,7 +52,7 @@ with `latexmk -lualatex`.
 
 ## What is in v0.1
 
-- **Core**: one set of options (`mode`, `style`, `short`), roles (named colours with ink
+- **Core**: one set of options (`style`, `short`, `slides-dir`), roles (named colours with ink
   and fill shades), a JSON-lines manifest of slides, pages and animations for other tools.
 - **Layout**: a 160 × 90 mm canvas with named regions, and `\tcPut` with semantic keys
   (`in`, `align`, `col`, `span`, `width`, `below`/`above`/`left`/`right`) instead of raw offsets.
@@ -74,8 +76,8 @@ with `latexmk -lualatex`.
 - **Tweening**: give key steps and the player moves between them smoothly:
   `\tcPut[in=body, at={2}{x=90,rotate=90}, at={3}{opacity=0.4,duration=2}]{...}` moves
   placed content, and `\tcComponent` puts in a figure drawn by your own script whose
-  parameters are tweened, with a still per step in PDFs. `tools/texcast -T 3` adds three
-  in-between pages per change to the slides PDF. See [`examples/tween`](examples/tween)
+  parameters are tweened, with a still per step in PDFs. `tools/texcast -T 3` puts three
+  pages in between every two steps of the slides PDF. See [`examples/tween`](examples/tween)
   and decisions 12 to 18 in [`docs/DECISIONS.md`](docs/DECISIONS.md). Component stills
   need Node and `rsvg-convert`.
 - **Morphs** ("magic move"): give versions of an object the same name,
@@ -170,16 +172,10 @@ features listed above began as gaps it found. The demo's site is
 
 ```sh
 l3build check          # unit tests in testfiles/
-python3 -I tests/credits_test.py  # everything TeXCast uses is credited (--site DIR: also a built site)
-python3 -I tests/docs_test.py  # the guides against the code (--site: also build them and their examples)
 sh tests/examples.sh   # builds every example in every mode and checks the results
-sh tests/html.sh       # the HTML player with and without the presenting add-on
-node tests/tween.test.js  # the tween maths shared by the player and the stills
-node tests/motion.test.js # the ?motion= setting
-node tests/film.test.js   # the clock and the settings of films (-A)
-sh tests/film.sh          # films a deck and measures its pictures (needs Chrome and ffmpeg)
-sh tests/compat/run.sh    # TeXCast figures in REVTeX, Optica, thesis classes and kaobook
 ```
+
+These two are the core. [CONTRIBUTING.md](CONTRIBUTING.md#tests) lists the rest, by what they cover.
 
 Which journal and thesis classes TeXCast has been tried with, and what works, is in
 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).

@@ -50,6 +50,7 @@ You need:
 | Slides, handouts, print | TeX Live 2023 or newer (or MacTeX), with `latexmk` |
 | HTML | Python 3 and Poppler (`pdftocairo`, `pdftotext`); the Python package `pypdf` keeps links clickable |
 | Figures drawn by a script, and `\tcPlay` | Node.js and `rsvg-convert` (librsvg) |
+| GIFs and videos of a deck (`-A`) | Chrome or Chromium, Node.js and [ffmpeg](https://ffmpeg.org/) |
 | Web editions of papers and books (`-W`) | [latexml-oxide](https://github.com/dginev/latexml-oxide) (best for thesis classes), or LaTeXML ([Choosing the converter](PAPERS.md#choosing-the-converter)) |
 
 On Debian or Ubuntu:
@@ -60,7 +61,7 @@ sudo apt-get install latexmk texlive-luatex texlive-latex-extra texlive-pictures
 ```
 
 On a Mac, MacTeX has the LaTeX side, and Homebrew the rest:
-`brew install poppler librsvg node dginev/tap/latexml-oxide`. The tests run on Ubuntu 24.04 with the versions in
+`brew install poppler librsvg node dginev/tap/latexml-oxide`, and `python3 -m pip install pypdf`. The tests run on Ubuntu 24.04 with the versions in
 [`VERSIONS.md`](../VERSIONS.md).
 
 ## Build it

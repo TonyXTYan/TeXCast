@@ -1,6 +1,7 @@
 # Design decisions
 
-Short records of technical choices and the reasons for them. New decisions go at the end.
+Short records of technical choices and the reasons for them. New decisions go at the end. An old one stays as it was written; a note
+under its title says when a later one changed it.
 
 ## 1. LaTeX as the source format, not Typst
 
@@ -17,6 +18,8 @@ prefixes all internal names (`texcast@`, `tc`) and uses LaTeX's official hooks.
 
 ## 3. HTML through latexml-oxide
 
+> **Superseded** by decisions 47 and 64: web editions have bindings, and take latexml-oxide or LaTeXML. The slide player is still made from the PDF.
+
 LaTeXML turns LaTeX into HTML with MathML and keeps the source of each formula.
 latexml-oxide (the Rust port, 0.8.0 tested) converts the sample article, including the
 TeXCast package and TikZ, without a separate binding, in about 20 seconds. TeXCast will
@@ -30,6 +33,8 @@ CTAN and TeX distributions expect. It lets anyone use and change the package whi
 keeping a clear line between the maintained version and modified copies.
 
 ## 5. Semantic layout keys instead of raw offsets
+
+> **As built**, the values are TikZ's names, `align=north west`, and `below=` takes the `id=` of another item.
 
 Moving things with offsets (`xshift=3.2mm`) breaks as soon as text or a font changes,
 and is hard for a person or a tool to edit later. TeXCast places content by region,
@@ -93,6 +98,8 @@ A value holds at its latest key and moves only on the step where its next key is
 so a key step is always an exact, printable state.
 
 ## 13. How long a change takes, and easing
+
+> **Changed since:** going back one step glides as well, and played animations run backwards (decision 62).
 
 The change into step s lasts as long as the longest `duration` of any key on that step on
 the slide (default 1 s), so everything on a slide arrives together or earlier, never
@@ -184,6 +191,8 @@ usual build for sharing a talk (`-P`) has the presenting features without the no
 
 ## 21. Links come from the PDF's own link annotations
 
+> **Widened** by decision 26: every HTML build has the links, and relative links to other files are kept.
+
 The HTML is made of page images, so links would be lost. With the add-on on, the build
 reads each page's link annotations (with `pypdf`, optional) and puts a transparent link
 over the same place, shown on the steps whose pages carry it. Reading the PDF, rather than
@@ -213,6 +222,8 @@ press cannot run through the deck. F5, which many clickers send to start a slide
 full screen and never reloads.
 
 ## 25. Per-object motion stays with tweening
+
+> **Partly superseded** by decision 27, which adds morphs, matched by name.
 
 An earlier talk player these features were first written for also morphed individual
 objects between steps by comparing the SVG of each page. TeXCast already moves objects
@@ -256,6 +267,8 @@ instant. Slides PDFs are exactly what they would be without `morph=` (checked by
 `tests/html.sh`); handouts and print show the final state.
 
 ## 28. Still pictures include the layers
+
+> **Partly superseded** by decision 40: the presenter window now shows components live.
 
 Overview tiles, the filmstrip and the presenter window show a slide at a step. With
 moving objects and morph versions drawn as layers, a step's page alone misses them, so
@@ -462,6 +475,8 @@ Decks are unchanged; only the presenter window looks different.
 
 ## 41. Other classes build in print only, and the build script says so
 
+> **Partly superseded** by decisions 43 and 47: `-H` on a paper builds its figure deck, and `-W` its web edition.
+
 Slides, handouts and the HTML player are made from beamer pages: a frame per slide, a page per
 step. A paper or thesis in any other class (REVTeX, Optica's template, memoir, KOMA-Script,
 kaobook) has no steps, so TeXCast draws each figure in its final state and print is its only
@@ -492,6 +507,8 @@ moving objects, morphs, components and labels without any change. Slides without
 unchanged. The compatibility tests use a column-sized figure (`fig-pulse`, 86 × 54 mm).
 
 ## 43. A paper's HTML comes from its figure deck, for now
+
+> **Since then**, whole papers become HTML with `-W` (decision 47). The figure deck stays, for `-H` and for the figures of web editions.
 
 A paper or thesis has no steps, so it had no HTML (decision 41). Until whole papers become
 HTML (roadmap v0.4), its print build now writes `<job>.texcast-deck.tex`: a beamer deck with
@@ -563,6 +580,8 @@ never reach the text.
 
 ## 47. Web editions: LaTeXML for the text, the figure deck for the figures
 
+> **Partly superseded** by decision 64: latexml-oxide is used when it is installed, and LaTeXML otherwise.
+
 A paper, thesis or book is read on screen as often as it is printed, and its figures are made
 to move. `tools/texcast -W` makes its web edition: one HTML page with the PDF beside it.
 
@@ -601,6 +620,8 @@ needs bindings for kaobook's bibliography, theorems and boxes) and the Special R
 textbook (its course extras live in the demo repository) are still kept as built pages.
 
 ## 48. Dark mode in the player follows the device
+
+> **Partly superseded** by decision 53: the button shows only when the deck or the viewer asks for it.
 
 The slides in the HTML player are pictures of the PDF's pages, so the player has no colours of
 its own to swap. Dark mode draws the slides inverted with their hues turned back
@@ -642,6 +663,8 @@ Each caption is written to the manifest with its steps, its LaTeX, its box on th
 `say`, `audio` and `wait` when given, so the HTML can read it out (decision 50).
 
 ## 50. Guided mode: the deck plays itself, the voiceover is the viewer's choice
+
+> **Partly superseded** by decision 53: the buttons show only when the deck or the viewer asks for them. K and V always work.
 
 `tools/texcast -G` adds guided mode (`tools/html/guide.js`): a Play button (and K) plays the
 deck by itself. Each step stays as long as its caption takes to read (about 2.9 words a second,

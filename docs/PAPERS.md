@@ -56,7 +56,7 @@ tools/texcast -H paper.tex
 
 builds the paper, and also `paper-figures.html` and `paper-figures.pdf`: every figure that the paper takes with `\tcSlide`, as a deck in
 which each figure loops by itself. L stops and starts the loop. This is the thing to put on a website beside a paper.
-`-A gif` makes [a GIF of each figure](BUILDING.md#a-gif-or-a-video), and `-A mp4` or `-A mov` a video.
+`-A gif` makes [a GIF of each figure](BUILDING.md#a-gif-or-a-video), `paper-figures-decay.gif`, and `-A mp4` or `-A mov` a video.
 
 Commands of your own that the figures use go in a file named by `deck-preamble=` in `\usepackage`, so that the figure deck
 knows them too. A figure written straight into the paper is left out, and the build says so.
@@ -69,11 +69,13 @@ tools/texcast -W paper.tex
 
 also writes `paper.html`: the whole paper as a page to read on a screen, with the PDF beside it. It has contents, settings for
 theme, text size, figure size and layout, and each `\tcSlide` figure live in its place, which plays its
-steps and enlarges on a click. Journal classes read as an article, in two columns where the paper prints in two. `book`,
+steps, and has buttons to pause, step and enlarge it. Journal classes read as an article, in two columns where the paper prints in two. `book`,
 `report` and kaobook read as a book, kaobook with its margin notes and margin figures, after the layout of
 Federico Marotta's [kaobook](https://github.com/fmarotta/kaobook).
 
-Seven examples, built from the sources in this repository, are on the front page: four
+Keep `paper.pdf` beside `paper.html`: the page links to it. Everything else is inside the one file.
+
+Seven examples, built from the sources in this repository, are on the front page: four of the
 [documents](https://tonyxtyan.github.io/TeXCast/#documents), and [one thesis in three more classes](https://tonyxtyan.github.io/TeXCast/#theses).
 
 ## Choosing the converter

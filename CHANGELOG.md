@@ -4,8 +4,12 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 ## Unreleased
 
-New features only; existing documents build and look the same.
+New features and fixes; existing documents build and look the same.
 
+- Documentation: every guide compared with the code. New: which keys the plain player has, the files that `-f` and papers write, what cannot
+  be combined on one item, what films need, and how to give two values different times on one step. Corrected: `mode=handout`, `script=`, `-T`
+  and `\SlideRef` did not do what the guides said. The roadmap separates what is built from what is left, and decisions that a later one
+  changed say so.
 - GIFs and videos: `tools/texcast -A gif,mp4,mov,webm` films a deck as it plays, with its slide changes, morphs, played animations and live figures, and
   makes a film of each figure of a paper. Settings choose the steps, size, speed and theme. New `tools/html/film.js`, which also films
   a deck that is already built or on the web, and a Film workflow that does so on GitHub. Decision 69.
