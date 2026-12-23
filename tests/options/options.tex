@@ -1,0 +1,28 @@
+% Options that have to do what their names say (tests/options.sh, tests/browsers/options.mjs).
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\tcUseScript{calls.js, more.js}
+\begin{document}
+% numbers as LaTeX and TikZ take them, which JSON does not: .5, -.5, +5, 1. and 05
+\begin{tcslide}[steps=3,name=numbers]{Numbers}
+  \Put[in=figure,align=center,id=box,at={2}{x=+5,y=05,opacity=.5,duration=.5},at={3}{scale=1.,rotate=-.5}]{\tikz\fill (0,0) rectangle (10mm,10mm);}
+  \Component[in=column,align=north,script=dot.js,width=20,height=20,id=dot,params={r=.5},at={2}{r=.75,duration=.25}]{dot}
+  \Label[dx=.5,dy=-.5]{dot}{mid}{here}
+  \Control[in=column,align=south,width=30,min=.1,max=.9,by=.1]{dot}{r}
+  \Caption[wait=.5]{A caption}
+\end{tcslide}
+\begin{tcslide}[steps=2,name=morph]{Morph}
+  \Put[morph=m,morph time=.4,morph by=symbols,morph arc=.5,in=body,align=west,until=1]{$a$}
+  \Put[morph=m,morph time=.4,morph by=symbols,morph arc=.5,in=body,align=east,from=2]{$a$}
+\end{tcslide}
+% a page that is there on steps 2 and 3, and one that stays
+\begin{tcslide}[steps=4,name=pages]{Pages}
+  \Embed[in=body,align=west,url=live.html,from=2,until=3,id=some]{\tikz\node[draw,minimum width=50mm,minimum height=30mm]{some};}
+  \Embed[in=body,align=east,url=live.html,id=always]{\tikz\node[draw,minimum width=50mm,minimum height=30mm]{always};}
+\end{tcslide}
+% items with a script of their own
+\begin{tcslide}[steps=2,name=scripts]{Scripts}
+  \Put[in=body,align=west,id=first,script=note,from=1]{first}
+  \Anim[id=second,script=shout,from=2]{\node at (tc-body.east) {};}
+\end{tcslide}
+\end{document}

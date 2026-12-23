@@ -29,7 +29,8 @@
 %                fade       shown from `from', dimmed from `until' on
 %                highlight  always shown; highlighted from `from' to `until'
 %   id=<name>    list it in the manifest under this name
-%   script=<name> ask the HTML player to run the script <name> for it instead of the preset
+%   script=<name> with id=: on each step the HTML player also calls the function of this name,
+%                TeXCast.scripts[<name>](slide, step, item), from a file that \tcUseScript loads
 % The final state (handout, print, and the last step) is what is left when every step has
 % run: something with an until is gone (appear, only), dimmed (fade) or plain (highlight).
 \pgfkeys{/texcast/anim/.is family,/texcast/anim/.cd,
@@ -70,6 +71,14 @@
 % how fade and highlight look; a style may redefine them
 \providecommand\tcStyleFaded[1]{{\color{tcMuted!45!tcCanvas}#1}}
 \providecommand\tcStyleHighlight[1]{{\fboxsep=.6mm\colorbox{tcKey}{#1}}}
+%
+% \tcUseScript{<files>}: JavaScript files for the HTML player (a comma list, relative to the
+% document), where the functions that script= names are defined. In the preamble, or in the file
+% of the slide that needs them; each file is loaded once. PDFs are unchanged.
+\newcommand\texcast@writescript[1]{\texcast@writenow{{"script":"\detokenize{#1}"}}}
+\newcommand\tcUseScript[1]{\iftexcast@manifestopen\texcast@writescript{#1}\else
+    \AddToHook{begindocument/end}{\texcast@writescript{#1}}\fi
+  \texcast@deckrecord{\string\tcUseScript{#1}}}
 %
 % Shorthands
 \newcommand\tcFrom[2]{\tcAnim[from=#1]{#2}}          % from step n to the end

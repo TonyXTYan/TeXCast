@@ -36,7 +36,7 @@ function readManifest(file) {
 function scriptsOf(rec) { return String(rec.script || '').split(',').map(s => s.trim()).filter(Boolean); }
 function loadComponents(files, srcdir) {
   const comps = {};
-  const sandbox = {TeXCast: {component: (n, c) => { comps[n] = c; }}, TeXCastTween: Tween, console, Math};
+  const sandbox = {TeXCast: {scripts: {}, component: (n, c) => { comps[n] = c; }}, TeXCastTween: Tween, console, Math};
   sandbox.window = sandbox; sandbox.globalThis = sandbox; sandbox.self = sandbox;
   vm.createContext(sandbox);
   // a script that needs a browser (document, WebAssembly, ...) fails here; its components then draw in Chrome
@@ -61,7 +61,7 @@ const PX_PER_MM = 8;  // stills drawn in a browser: 8 px per mm (about 200 dpi)
 function chromePage(rec, params, srcdir, W, H, tail) {
   const scripts = scriptsOf(rec).map(f => '<script>' + fs.readFileSync(path.resolve(srcdir, f), 'utf8').replace(/<\/script/gi, '<\\/script') + '</script>').join('');
   return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}#c{width:${W}px;height:${H}px}</style>
-<script>window.TeXCast={components:{},component(n,c){this.components[n]=c;}};</script>
+<script>window.TeXCast={components:{},scripts:{},component(n,c){this.components[n]=c;}};</script>
 <script>${fs.readFileSync(path.join(__dirname, 'tween.js'), 'utf8')}</script>${scripts}</head>
 <body><div id="c"></div><script>
 const el=document.getElementById('c');let inst=null;

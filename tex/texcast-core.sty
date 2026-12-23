@@ -43,6 +43,13 @@
     \def\texcast@mode{print}
   \fi
 \fi
+% mode=handout does what the class option handout does: beamer decides how many pages a frame has by this
+% name, and leaves out its navigation symbols
+\iftexcast@beamer
+  \def\texcast@tmp{handout}
+  \ifx\texcast@mode\texcast@tmp\@ifclasswith{beamer}{handout}{}{%
+    \gdef\beamer@currentmode{handout}\setbeamertemplate{navigation symbols}{}}\fi
+\fi
 \newcommand\TeXCastModeName{\texcast@mode}
 % \tcIfMode{mode}{true}{false}
 \newcommand\tcIfMode[3]{\def\texcast@tmpa{#1}%
@@ -72,6 +79,17 @@
 % written at shipout, so \thepage is the page the line sits on
 \newcommand\texcast@writeatshipout[1]{\iftexcast@manifestopen\write\texcast@manifest{#1}\fi}
 \newcommand\texcast@str[1]{\detokenize\expandafter{#1}}
+% \texcast@num{<number>}: a number written the way JSON wants it. LaTeX and TikZ also take .5, 5.,
+% +5 and 05, which JSON does not: these become 0.5, 5, 5 and 5. Any other text stays as it is,
+% but for its spaces. Expandable; it reads one character ahead, and two \relax mark the end.
+\newcommand\texcast@num[1]{\expandafter\texcast@num@sign\detokenize\expandafter{\expanded{#1}}\relax\relax}
+\def\texcast@num@sign#1{\ifx#1+\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi{\texcast@num@sign}%
+  {\ifx#1-\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi{-\texcast@num@sign}{\texcast@num@lead#1}}}
+\def\texcast@num@lead#1#2{\ifx#1.\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi{0\texcast@num@rest#1#2}%
+  {\ifnum0\ifx#101\fi\ifnum9<1#2 1\fi=11 \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+    {\texcast@num@lead#2}{\texcast@num@rest#1#2}}}
+\def\texcast@num@rest#1#2{\ifx#1\relax\else
+  \ifnum0\ifx#1.1\fi\ifnum9<1#2 \else1\fi=11 \else#1\fi\expandafter\texcast@num@rest\expandafter#2\fi}
 %
 % ---------------------------------------------------------------- first pass of a frame
 % beamer typesets a frame once per step. Records that belong to the frame, not the step,

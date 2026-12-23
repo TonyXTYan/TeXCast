@@ -131,13 +131,13 @@
     \edef\texcast@ty{\texcast@typeof\texcast@n}%
     \def\texcast@keys{}%
     \def\texcast@trkey##1##2##3##4{\edef\texcast@keys{\texcast@keys\ifx\texcast@keys\@empty\else,\fi
-      {"step":##1,"value":\texcast@jsonval{##2},"ease":"##3","duration":##4}}}%
+      {"step":##1,"value":\texcast@jsonval{##2},"ease":"##3","duration":\texcast@num{##4}}}}%
     \@nameuse{texcast@tr@\texcast@n}%
     \edef\texcast@json{\texcast@json\ifx\texcast@json\@empty\else,\fi
       "\texcast@n":{"type":"\texcast@ty","initial":\texcast@initialof\texcast@n,"keys":[\texcast@keys]}}}}
-% a value as JSON: numbers as they are, everything else as a string
+% a value as JSON: a number (as \texcast@num writes it), everything else as a string
 \newcommand\texcast@jsonval[1]{\ifnum0\ifx\texcast@ty\texcast@t@color1\fi\ifx\texcast@ty\texcast@t@discrete1\fi\ifx\texcast@ty\texcast@t@switch1\fi>0
-  "\texcast@str{#1}"\else#1\fi}
+  "\texcast@str{#1}"\else\texcast@num{#1}\fi}
 \def\texcast@t@color{color}\def\texcast@t@discrete{discrete}\def\texcast@t@switch{switch}
 % \texcast@ifnumber{<value>}{<true>}{<false>}: is the value a plain decimal number (1, -0.5, .25, 3e8)?
 \ExplSyntaxOn
@@ -253,7 +253,7 @@
     \texcast@writenow{{"morph":"\texcast@str\texcast@p@morph","version":"\texcast@m@v","slide":"\texcast@str\tcSlideName",%
       "from":\ifx\texcast@p@from\@empty1\else\texcast@p@from\fi,"until":\ifx\texcast@p@until\@empty null\else\texcast@p@until\fi,%
       "x":\texcast@jx{\texcast@ex},"y":\texcast@jy{\texcast@ey},"w":\texcast@ew,"h":\texcast@eh,"canvas":\texcast@jcanvas,%
-      \texcast@morphjson"duration":\ifx\texcast@p@morphtime\@empty0.6\else\texcast@p@morphtime\fi}}}}
+      \texcast@morphjson"duration":\ifx\texcast@p@morphtime\@empty0.6\else\texcast@num\texcast@p@morphtime\fi}}}}
 %
 % ---------------------------------------------------------------- components
 \providecommand\TeXCastComponentDir{texcast-stills}
@@ -339,7 +339,7 @@
       \ifx\texcast@c@behind\@empty\else"behind":true,"background":"\texcast@chex",\fi
       \ifx\texcast@c@file\texcast@c@id\else"still":"\texcast@str\texcast@c@file",\fi
       \ifx\texcast@c@carry\@empty\else"carry":"\texcast@str\texcast@c@carry",\fi
-      \ifx\texcast@c@carrytime\@empty\else"carrytime":\texcast@c@carrytime,\fi
+      \ifx\texcast@c@carrytime\@empty\else"carrytime":\texcast@num\texcast@c@carrytime,\fi
       "tracks":{\texcast@json}}}%
     \ifx\texcast@c@behind\@empty\else\immediate\write\@auxout{\string\texcast@backdropslide{\tcSlideName}}\fi}%
   \endgroup}
@@ -386,7 +386,7 @@
     \texcast@writenow{{"tween":"\texcast@str\texcast@l@id","slide":"\texcast@str\tcSlideName","kind":"label",%
       "component":"\texcast@str\texcast@l@target","point":"\texcast@str\texcast@l@point",%
       "from":\ifx\texcast@l@from\@empty1\else\texcast@l@from\fi,"until":\ifx\texcast@l@until\@empty null\else\texcast@l@until\fi,%
-      "anchor":[\texcast@jx{\texcast@l@cx},\texcast@jy{\texcast@l@cy}],"dx":\texcast@l@dx,"dy":\texcast@l@dy,"canvas":\texcast@jcanvas}}}%
+      "anchor":[\texcast@jx{\texcast@l@cx},\texcast@jy{\texcast@l@cy}],"dx":\texcast@num\texcast@l@dx,"dy":\texcast@num\texcast@l@dy,"canvas":\texcast@jcanvas}}}%
   \iftexcast@layers
     % the label goes on a page of its own at the end, centred on the page; the player moves it
     \texcast@iffirststep{\pgfmathsetmacro\texcast@tmpa{\texcast@l@cx+\texcast@l@dx}%
@@ -598,7 +598,7 @@
       \texcast@hexof{\texcast@q@color}\let\texcast@q@hex\texcast@chex
       \texcast@hexof{tcInk}\let\texcast@q@ink\texcast@chex\texcast@hexof{tcRule}\let\texcast@q@rule\texcast@chex
       \edef\texcast@q@box{"x":\texcast@jx{\texcast@ex},"y":\texcast@jy{\texcast@ey},"w":\texcast@ew,"h":\texcast@eh,"canvas":\texcast@jcanvas,%
-        "color":"\texcast@q@hex","ink":"\texcast@q@ink","rule":"\texcast@q@rule","readout":\texcast@q@readout,}%
+        "color":"\texcast@q@hex","ink":"\texcast@q@ink","rule":"\texcast@q@rule","readout":\texcast@num\texcast@q@readout,}%
     \else\def\texcast@q@box{"panel":true,}\fi
     \def\texcast@q@json{}\@for\texcast@j:=\texcast@q@choices\do{\texcast@nospace\texcast@tmpb{\texcast@j}%
       \edef\texcast@q@json{\texcast@q@json\ifx\texcast@q@json\@empty\else,\fi"\texcast@tmpb"}}%
@@ -606,8 +606,8 @@
       \edef\texcast@q@ljson{\texcast@q@ljson\ifx\texcast@q@ljson\@empty\else,\fi"\texcast@str\texcast@j"}}%
     \texcast@writenow{{"control":"\texcast@q@id","slide":"\texcast@str\tcSlideName","target":"\texcast@str\texcast@q@target",%
       "param":"\texcast@str{#3}","kind":"\texcast@q@kind","type":"\texcast@q@type","text":"\texcast@str\texcast@q@text",%
-      \ifx\texcast@q@min\@empty\else"min":\texcast@q@min,"max":\texcast@q@max,\fi
-      \ifx\texcast@q@by\@empty\else"by":\texcast@q@by,\fi"scale":"\texcast@q@scale",%
+      \ifx\texcast@q@min\@empty\else"min":\texcast@num\texcast@q@min,"max":\texcast@num\texcast@q@max,\fi
+      \ifx\texcast@q@by\@empty\else"by":\texcast@num\texcast@q@by,\fi"scale":"\texcast@q@scale",%
       \ifx\texcast@q@choices\@empty\else"choices":[\texcast@q@json],"texts":[\texcast@q@ljson],\fi
       \ifx\texcast@q@digits\@empty\else"digits":\texcast@q@digits,\fi
       \ifx\texcast@q@unit\@empty\else"unit":"\texcast@str\texcast@q@unit",\fi

@@ -156,7 +156,7 @@ Your own tooling can set a few things from outside, before the document is read,
 
 | Definition | Same as |
 |---|---|
-| `\TeXCastMode` | the [`mode=`](COMMANDS.md#loading-the-package) package option. It does not make a handout: Beamer's `handout` option does |
+| `\TeXCastMode` | the [`mode=`](COMMANDS.md#loading-the-package) package option: `handout` makes a handout, as Beamer's `handout` option does |
 | `\TeXCastOnly` | `-f` |
 | `\TeXCastSamples` | `-T` |
 | `\TeXCastComponentDir` | the folder of the components' stills (default `texcast-stills`) |

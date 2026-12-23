@@ -119,7 +119,7 @@
   \def\texcast@tmpa{keep}\ifx\texcast@s@dark\texcast@tmpa\def\texcast@jdark{"dark":"keep",}\else\let\texcast@jdark\@empty\fi
   \texcast@writenow{{"slide":"\texcast@str\tcSlideName","number":"\tcSlideNumber","steps":\texcast@s@steps,%
     "layout":"\texcast@s@layout","status":"\texcast@s@status","transition":"\texcast@str\texcast@s@transition",\texcast@jdark%
-    "part":"\texcast@str\texcast@nowpartname"\ifx\texcast@s@fw\@empty\else,"figure":[\texcast@s@fw,\texcast@s@fh]\fi}}}
+    "part":"\texcast@str\texcast@nowpartname"\ifx\texcast@s@fw\@empty\else,"figure":[\texcast@num\texcast@s@fw,\texcast@num\texcast@s@fh]\fi}}}
 % a slide with size={W}{H}: a figure-sized canvas (drawn by tccanvas, texcast-layout.sty).
 % On a deck page the figure is scaled by \texcast@figscale and centred; positions in the
 % manifest stay in the figure's mm, offset to the page's corner, on a page of
@@ -141,7 +141,7 @@
     \edef\texcast@jcanvas{[\texcast@pagewf,\texcast@pagehf]}%
   \else
     \def\texcast@figscale{1}\def\texcast@offx{0}\def\texcast@offy{0}%
-    \edef\texcast@jcanvas{[\texcast@s@fw,\texcast@s@fh]}%
+    \edef\texcast@jcanvas{[\texcast@num\texcast@s@fw,\texcast@num\texcast@s@fh]}%
   \fi
   \edef\tcCanvasWidth{\texcast@s@fw}\edef\tcCanvasHeight{\texcast@s@fh}%
   \edef\texcast@region@page{{0}{0}{\texcast@s@fw}{\texcast@s@fh}}%
@@ -322,7 +322,7 @@
   \texcast@mmof\texcast@ew{\dimexpr\pgf@x-\texcast@ex mm\relax}\texcast@mmof\texcast@eh{\dimexpr\pgf@y-\texcast@ey mm\relax}%
   \texcast@writenow{{"caption":\texcast@pick,"slide":"\texcast@str\tcSlideName","from":\texcast@cstep,"until":\texcast@cuntil,%
     "text":"\texcast@ctext"\ifx\texcast@csay\@empty\else,"say":"\texcast@csay"\fi
-    \ifx\texcast@caudio\@empty\else,"audio":"\texcast@caudio"\fi\ifx\texcast@cwait\@empty\else,"wait":\texcast@cwait\fi,%
+    \ifx\texcast@caudio\@empty\else,"audio":"\texcast@caudio"\fi\ifx\texcast@cwait\@empty\else,"wait":\texcast@num\texcast@cwait\fi,%
     "x":\texcast@jx{\texcast@ex},"y":\texcast@jy{\texcast@ey},"w":\texcast@ew,"h":\texcast@eh,"canvas":\texcast@jcanvas}}}
 \texcast@addshort\Caption\tcCaption
 %

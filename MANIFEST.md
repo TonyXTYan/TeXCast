@@ -8,7 +8,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `texcast-core.sty`: modes, roles, manifest, fit checks
 - `texcast-layout.sty`: canvas, regions, `\tcPut`, `\tcColumn`
 - `texcast-play.sty`: played animations (`\tcPlay`), named symbols (`\tcSym`), numbers (`\tcDecimal`), symbol morphs
-- `texcast-anim.sty`: steps and animation presets
+- `texcast-anim.sty`: steps, animation presets and scripts (`\tcUseScript`)
 - `texcast-slides.sty`: `tcslide`, deck parts, references, speaker notes, captions, on-screen buttons, links between decks
 - `texcast-media.sty`: image sequences (`\tcFrames`) and live embeds (`\tcEmbed`)
 - `texcast-tween.sty`: tweened values, moving content, morphs, components (`\tcComponent`), their labels (`\tcLabel`) and controls (`\tcControl`)
@@ -50,7 +50,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 ## Tests
 
 - `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`, `tests/play.test.js`,
-  `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/html.sh`, `tests/ids.sh`, `tests/browsers/ids.mjs`, `tests/gallery_test.py`,
+  `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/html.sh`, `tests/ids.sh`, `tests/browsers/ids.mjs`, `tests/options.sh`, `tests/browsers/options.mjs`, `tests/gallery_test.py`,
   `tests/docs_test.py` (the guides and the command list), `tests/credits_test.py` (credits and notices),
   `tests/plugins.test.js`, `tests/plugins.sh`, `tests/plugins/live.mjs` (plugins), `tests/browsers/check.mjs` (the browser check),
   `tests/stress.test.js`, `tests/browsers/stress.mjs` (the stress test),

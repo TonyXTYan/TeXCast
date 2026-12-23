@@ -15,3 +15,4 @@ DefMacro("\\tcSetTransition{}", "");
 DefMacro("\\tcDefineRole{}{}", "");
 DefMacro("\\tcDefineRegion{}{}{}{}{}", "");
 DefMacro("\\tcPart{}", "");
+DefMacro("\\tcUseScript{}", "");

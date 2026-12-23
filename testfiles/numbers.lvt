@@ -1,0 +1,12 @@
+% Numbers for the manifest: those that JSON cannot read are rewritten, all others stay as typed.
+\input{regression-test.tex}\relax
+\documentclass{article}
+\usepackage{texcast}
+\makeatletter
+\begin{document}
+\START
+\def\half{.5}
+\TEST{rewritten}{\@for\n:={.5,-.5,+5,+.5,-+.5,5.,5.e3,05,00.5,-007,\half}\do{\TYPE{[\n] [\texcast@num\n]}}}
+\TEST{left alone}{\@for\n:={0,0.5,0.0,-0,0.50,10,100.05,3e8,-1.5E-3,abc,40mm,}\do{\TYPE{[\n] [\texcast@num\n]}}}
+\TEST{in a row}{\TYPE{\texcast@num{.5}\texcast@num{}\texcast@num{ .25 },\texcast@num{1}}}
+\END
