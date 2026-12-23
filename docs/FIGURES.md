@@ -90,7 +90,7 @@ The slide:
 ```
 
 - `script=` is the file (or files, in braces) that registers the component. `width=` and `height=` are its size in mm.
-- `params={..}` are its values on step 1, and `at=` changes them, as for a moving object. A value needs a digit before the point: `0.3`.
+- `params={..}` are its values on step 1, and `at=` changes them, as for a moving object.
 - `types={..}` says how a value moves. `number` is the default; `color` is six hex digits, mixed evenly to the eye; `log` moves evenly in
   the logarithm; `speed` is a fraction of the speed of light, and moves evenly in rapidity; `discrete` switches
   when the change is over, and `switch` when it starts. Text switches by itself.
@@ -181,3 +181,28 @@ TeXCast.component('bands', {
 A backdrop goes on running from slide to slide while the next slide has one of the same kind, and glides to its new
 values. `carry=<name>` does the same for any component, and `carry=none` stops it. `carry time=` is how long the glide
 takes. The decks: [Live backdrops](../examples/backdrop/backdrop.tex), and [Motion and controls](../examples/tween/tween.tex).
+
+## A script for one item
+
+`script=` on an item calls a JavaScript function on each step of its slide, for what a preset cannot do. The function is
+in a file that `\tcUseScript` loads. Here the slide shakes when a wrong answer comes in:
+
+<!-- sketch -->
+```latex
+\tcUseScript{shake.js}   % in the preamble; the file is beside the document
+..
+\Put[in=body,align=center,id=wrong,script=shake,from=2]{$2+2=5$}
+```
+
+```js
+// shake.js
+TeXCast.scripts.shake = (slide, step, item) => {
+  if (step === item.from) slide.animate({transform: ['none', 'translateX(-1%)', 'translateX(1%)', 'none']}, 300);
+};
+```
+
+`slide` is the slide's element in the page, `step` counts from 1, and `item` holds the item's `anim` (its `id=`), `from` and `until`. The function
+is called whenever a step shows, also going back. The item needs an `id=`, and its preset goes on working. The presenter window's pictures of the slides call it too,
+so before it plays a sound, look for `mirror` in `location.search`.
+
+The file is copied into the HTML, and PDFs do not use it. Like a component's script, it runs in the deck's own page, so use only scripts you trust.

@@ -30,12 +30,9 @@ Built:
 
 - Animation presets, tweened values, morphs, and components drawn by a script (decisions 12 to 18, 27).
 - Manim's animations as `\tcPlay`, and formula morphs symbol by symbol (decisions 59 to 62).
+- Scripts for a single item (`script=`, `\tcUseScript`, decision 71).
 - PDF through LuaLaTeX as the reference output.
 - A real talk: the [special relativity showcase](https://tonyxtyan.github.io/demo_TeXCast_SRKit/showcase/showcase.html).
-
-Left:
-
-- Scripts for a single item (`script=`): a deck can name one, but has no direct way to load it.
 
 ## v0.4: HTML
 

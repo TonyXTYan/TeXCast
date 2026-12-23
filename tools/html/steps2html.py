@@ -10,7 +10,8 @@ says which slide and step each page shows. Each page becomes an SVG (pdftocairo,
 Poppler, run as an external program); the steps of a slide are stacked, and the player
 cross-fades from one step to the next. Version 0.1 animates whole steps: per-object
 motion is on the roadmap. Objects with an id are listed on their slide (data-anims), and
-an object with script=<name> calls window.TeXCast.scripts[name](slideElement, step).
+an object with script=<name> calls window.TeXCast.scripts[name](slideElement, step, object); the files that
+define those functions (\\tcUseScript, the "script" records) are copied into the page before the components' own.
 Live embeds (\tcEmbed) are listed on their slide (data-embeds); the player puts each page
 in a frame over its still while the slide is on screen.
 Tweened things (texcast-tween.sty) are listed on their slide (data-tweens). A slide with a
@@ -123,6 +124,16 @@ def read_bar(path):
             if line.startswith('{"bar"'):
                 bar = json.loads(line)['bar']
     return bar
+
+
+def read_scripts(path):
+    """The files that \\tcUseScript loads, each once, in the order the deck gives them."""
+    out = []
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            if line.startswith('{"script"'):
+                out += [s for s in map(str.strip, json.loads(line)['script'].split(',')) if s and s not in out]
+    return list(dict.fromkeys(out))
 
 
 def read_keeps(path):
@@ -519,9 +530,15 @@ def main():
         motion = script(f.read())
     with open(os.path.join(HERE, 'theme.js'), encoding='utf-8') as f:
         motion += script(f.read())
-    # tween.js, the component registry, then each component script once, then the player
+    # tween.js, the registries, then the deck's scripts and each component script once, then the player
     pre = ''
-    files = []
+    files = read_scripts(manifest)
+    for f in files:
+        if not os.path.isfile(os.path.join(a.srcdir, f)):
+            sys.exit(f'steps2html: \\tcUseScript: there is no file {f} in {os.path.abspath(a.srcdir)}')
+    unmet = sorted({r['script'] for name in order for r in anims.get(name, []) if r.get('script')})
+    if unmet and not files and not any(t.get('script') for ts in tweens.values() for t in ts):
+        print(f'steps2html: no script is loaded for script={", ".join(unmet)} (\\tcUseScript loads one)', file=sys.stderr)
     for name in order:
         for t in tweens.get(name, []):
             for f in str(t.get('script', '')).split(','):
@@ -532,6 +549,7 @@ def main():
         with open(os.path.join(HERE, 'tween.js'), encoding='utf-8') as f:
             pre += script(f.read())
         pre += script('window.TeXCast=window.TeXCast||{};TeXCast.components=TeXCast.components||{};'
+                      'TeXCast.scripts=TeXCast.scripts||{};'
                       'TeXCast.component=function(n,c){TeXCast.components[n]=c;};')
         for f in files:
             with open(os.path.join(a.srcdir, f), encoding='utf-8') as g:

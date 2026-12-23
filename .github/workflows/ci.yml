@@ -41,6 +41,8 @@ jobs:
         run: sh tests/html.sh
       - name: Slides whose objects share an id
         run: sh tests/ids.sh
+      - name: Numbers, handouts, scripts and embeds
+        run: sh tests/options.sh
       - name: Plugin builds
         run: sh tests/plugins.sh
       - name: Web edition tests, with latexml-oxide and with LaTeXML, then a paper or thesis in each class

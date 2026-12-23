@@ -6,6 +6,12 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features and fixes; existing documents build and look the same.
 
+- New: `\tcUseScript{<files>}` loads the scripts that `script=` on `\tcAnim` and `\tcPut` names. Before, only the file of a component could define one. Decision 71.
+- Fixed: a number such as `.5`, `5.`, `+5` or `05` (in `at=`, `duration=`, `params=`, `\tcLabel`, `\tcControl`, captions and morphs) stopped the HTML and the
+  stills of components. Decision 72.
+- Fixed: `mode=handout`, and `\TeXCastMode`, gave a page for each step. They now make the same handout as Beamer's `handout` option, one page a slide. Decision 72.
+- Fixed: `\tcEmbed[until=..]` took the still away after that step, but the live page stayed to the end of the slide in HTML. It now goes too.
+- New `tests/options.sh` and `tests/browsers/options.mjs` for these four.
 - Documentation: every guide compared with the code. New: which keys the plain player has, the files that `-f` and papers write, what cannot
   be combined on one item, what films need, and how to give two values different times on one step. Corrected: `mode=handout`, `script=`, `-T`
   and `\SlideRef` did not do what the guides said. The roadmap separates what is built from what is left, and decisions that a later one

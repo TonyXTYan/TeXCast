@@ -5,7 +5,7 @@ name: Browsers
 on:
   push:
     branches: [main, 'claude/dev/**']
-    paths: ['tools/check/**', 'tools/stress/**', 'tools/html/**', 'tools/web/**', 'tools/texcast', 'tools/pages/latexml-oxide.sh', 'tex/**', 'tests/browsers/**', 'tests/ids.sh', 'tests/ids/**', '.github/workflows/browsers.yml']
+    paths: ['tools/check/**', 'tools/stress/**', 'tools/html/**', 'tools/web/**', 'tools/texcast', 'tools/pages/latexml-oxide.sh', 'tex/**', 'tests/browsers/**', 'tests/ids.sh', 'tests/ids/**', 'tests/options.sh', 'tests/options/**', '.github/workflows/browsers.yml']
   workflow_dispatch:
 concurrency:
   group: browsers-${{ github.ref }}
@@ -35,6 +35,10 @@ jobs:
         run: |
           sh tests/ids.sh build/ids
           mkdir -p build/site/ids && cp build/ids/ids.html build/site/ids/
+      - name: Build the deck with a script of its own and a page that ends
+        run: |
+          sh tests/options.sh build/options
+          mkdir -p build/site/options && cp build/options/options.html build/site/options/
       - uses: actions/upload-artifact@v4
         with:
           name: browser-check
@@ -84,6 +88,8 @@ jobs:
         run: node tests/browsers/stress.mjs build/site/stress build/shots ${{ matrix.engine }}
       - name: Slides that share names
         run: node tests/browsers/ids.mjs build/site/ids build/shots ${{ matrix.engine }}
+      - name: Scripts of items, and pages that end
+        run: node tests/browsers/options.mjs build/site/options build/shots ${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

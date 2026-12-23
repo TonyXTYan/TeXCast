@@ -289,5 +289,5 @@
   \ifx\texcast@p@morphby\texcast@t@symbols\else\ifx\texcast@p@morphby\texcast@t@object\else
     \PackageError{texcast}{morph by=\texcast@p@morphby: use symbols or object}{}\fi\fi}
 \newcommand\texcast@morphjson{\ifx\texcast@p@morphby\texcast@t@symbols "by":"symbols",%
-  \ifx\texcast@p@morpharc\@empty\else"arc":\texcast@p@morpharc,\fi\fi}
+  \ifx\texcast@p@morpharc\@empty\else"arc":\texcast@num\texcast@p@morpharc,\fi\fi}
 \endinput

@@ -3,7 +3,7 @@
 Every command and option of the package, taken from its code; a test (`tests/docs_test.py`) fails when one is missing here.
 Lengths are millimetres on the 160 × 90 mm slide, and times are seconds, unless it says otherwise. `<..>` stands for
 something to fill in. An option written with no value is a switch. Put a value that holds a comma or an equals sign in braces.
-Write a digit before the decimal point: `0.5`, not `.5`, which stops the HTML and the stills of components.
+A number may be written `0.5` or `.5`.
 
 - [Loading the package](#loading-the-package): options, short names
 - [Slides and decks](#slides-and-decks)
@@ -36,8 +36,8 @@ The build script's options are in [Building and options](BUILDING.md), the keys 
 | `slides-dir=` | the folder where `\tcSlide` finds slides (default `slides`) |
 | `deck-preamble=` | in a paper or thesis: a file with the macros that its [figure deck](PAPERS.md#the-animated-figures-of-a-paper) needs |
 
-Leave `mode=` at `auto`. With Beamer the pages come from the class, so a handout is `\documentclass[handout]{beamer}` or
-`tools/texcast -m handout`; `mode=handout` alone still gives a page for each step.
+Leave `mode=` at `auto`, and build the handout beside the slides with `tools/texcast -m handout`. `mode=handout` makes the document itself a
+handout, the same as `\documentclass[handout]{beamer}`: a page for each slide, as it ends.
 
 ### `\TeXCastSetup`
 
@@ -175,7 +175,12 @@ A region called `caption`, if you define one, is where [captions](#tccaption) go
 | `until=` | the last step (default: to the end) |
 | `preset=` | `appear` (default): shown, keeping its space when hidden. `only`: takes no space when hidden. `fade`: shown, and dimmed from `until` on. `highlight`: always shown, marked from `from` to `until` |
 | `id=` | a name, for the manifest and scripts |
-| `script=` | with `id=`: on each step the HTML deck also calls `TeXCast.scripts[<name>](slide, step, item)`, which the script file of a [component](FIGURES.md#components-figures-drawn-by-a-script) in the deck has to define. The preset goes on working |
+| `script=` | with `id=`: on each step of its slide the HTML deck also calls `TeXCast.scripts[<name>](slide, step, item)`, from a file that [`\tcUseScript`](#tcusescript) loads. The preset goes on working |
+
+### `\tcUseScript`
+
+`\tcUseScript{<files>}` loads the JavaScript files that define what `script=` names: a comma list, relative to the document. In the preamble,
+or in the file of the slide that needs them. Only HTML uses them. [Guide](FIGURES.md#a-script-for-one-item)
 
 ### `\tcFrom`
 
@@ -313,7 +318,7 @@ component means the latest one on the slide. Short: `\Control`. [Guide](FIGURES.
 |---|---|
 | `url=` | the page (needed); may be relative to the HTML file. Plain characters only: no `#`, `%` or `&` |
 | `link=` | what the still links to in PDFs (default `url`) |
-| `from=` | the first step it shows on (1). The page then stays to the end of the slide |
+| `from=`, `until=` | the first and last step it shows on (1, and to the end of the slide) |
 | `title=` | its name for screen readers (`Live figure`) |
 | `id=` | its name |
 | any `\tcPut` option | where |

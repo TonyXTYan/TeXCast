@@ -1,0 +1,14 @@
+% A handout: with mode=handout as here, and with the class option, by tests/options.sh.
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short,mode=handout]{texcast}
+\begin{document}
+\begin{tcslide}[steps=3]{TeXCast}
+  \Put[in=body,align=west,from=2]{second}
+  \Put[in=body,align=east,until=1]{gone}
+  \Caption{caption one}
+  \Caption{caption two}
+\end{tcslide}
+\begin{frame}{Beamer}
+  \uncover<2->{later} \only<beamer>{on screen} \only<handout>{on paper}
+\end{frame}
+\end{document}

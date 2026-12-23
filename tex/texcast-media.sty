@@ -60,7 +60,7 @@
 %                       (put an address that contains "=" in braces: url={page.html?n=2})
 %   link=<address>      the page that the still links to in PDFs (default: url); give a
 %                       full address here when url is relative
-%   from=<step>         first step on which it shows (default 1)
+%   from=, until=       the first and last step on which it shows (default 1, and to the end)
 %   title=<text>        a short name for screen readers (default: Live figure)
 %   id=<name>           its name (default tc-embed-<n>)
 %   any \tcPut key      where to put it (in=, align=, col=, ..)
@@ -69,7 +69,7 @@
 \texcast@idcounter{texcastembed}
 \pgfkeys{/texcast/embed/.is family,/texcast/embed/.cd,
   url/.store in=\texcast@e@url, link/.store in=\texcast@e@link, from/.store in=\texcast@e@from,
-  title/.store in=\texcast@e@title, id/.store in=\texcast@e@id,
+  until/.store in=\texcast@e@until, title/.store in=\texcast@e@title, id/.store in=\texcast@e@id,
   .unknown/.code={\texcast@passputkey{#1}}}
 % \texcast@mmof\macro{<length in pt>}: the length in mm, to 0.01 mm
 \newcommand\texcast@mmof[2]{\pgfmathtruncatemacro\texcast@tmpa{round((#2)/2.845274*100)}%
@@ -77,7 +77,7 @@
   \count@=\texcast@tmpa\divide\count@ 100
   \edef#1{\texcast@tmpb\the\count@.\ifnum\numexpr\texcast@tmpa-100*\count@<10 0\fi\the\numexpr\texcast@tmpa-100*\count@\relax}}
 \NewDocumentCommand\tcEmbed{O{} +m}{\begingroup
-  \def\texcast@e@url{}\def\texcast@e@link{}\def\texcast@e@from{1}\def\texcast@e@title{Live figure}%
+  \def\texcast@e@url{}\def\texcast@e@link{}\def\texcast@e@from{1}\def\texcast@e@until{}\def\texcast@e@title{Live figure}%
   \def\texcast@e@id{}\def\texcast@m@put{}%
   \pgfkeys{/texcast/embed/.cd,#1}%
   \ifx\texcast@e@url\@empty\PackageError{texcast}{\string\tcEmbed\space needs url=}{Give the address of the page to embed.}\fi
@@ -85,7 +85,7 @@
   \texcast@nextid{texcastembed}%
   \ifx\texcast@e@id\@empty\edef\texcast@e@id{tc-embed-\texcast@idnum}\fi
   \edef\texcast@tmpa{\noexpand\tcPut[\unexpanded\expandafter{\texcast@m@put},id=\texcast@e@id
-    \ifnum\texcast@e@from>1 ,from=\texcast@e@from\fi]}%
+    \ifnum\texcast@e@from>1 ,from=\texcast@e@from\fi\ifx\texcast@e@until\@empty\else,until=\texcast@e@until\fi]}%
   \texcast@tmpa{\texcast@embedlink{#2}}%
   \texcast@iffirststep{%
     \pgfpointanchor{\texcast@e@id}{south west}\pgfgetlastxy\texcast@xa\texcast@ya
@@ -94,6 +94,7 @@
     \texcast@mmof\texcast@e@w{\texcast@xb-\texcast@xa}\texcast@mmof\texcast@e@h{\texcast@yb-\texcast@ya}%
     \texcast@writenow{{"embed":"\texcast@str\texcast@e@id","slide":"\texcast@str\tcSlideName",%
       "url":"\texcast@str\texcast@e@url","title":"\texcast@str\texcast@e@title","from":\texcast@e@from,%
+      \ifx\texcast@e@until\@empty\else"until":\texcast@e@until,\fi
       "x":\texcast@jx{\texcast@e@x},"y":\texcast@jy{\texcast@e@y},"w":\texcast@e@w,"h":\texcast@e@h,%
       "canvas":\texcast@jcanvas}}}%
   \endgroup}

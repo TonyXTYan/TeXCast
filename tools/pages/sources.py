@@ -53,8 +53,9 @@ if manifest.exists():
             for p in sorted((home / 'plugins' / rec['plugin']).glob('*')):
                 if p.is_file() and p not in files and p not in scripts:
                     scripts.append(p.resolve())
-        if rec.get('script'):
-            p = (home / rec['script']).resolve()
+        # the scripts of components, and those that \tcUseScript loads (a comma list)
+        for s in filter(None, map(str.strip, rec.get('script', '').split(','))):
+            p = (home / s).resolve()
             if p.is_file() and p not in scripts:
                 scripts.append(p)
 # each figure's script right after its file, as the gallery lists them

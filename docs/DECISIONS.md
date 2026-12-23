@@ -67,7 +67,8 @@ A PDF cannot run a web page, so `\tcEmbed` always has a still, and PDFs link the
 to the page (`link=`, so the HTML can use a relative `url=`). The HTML player loads the
 page in a frame over the still only while its slide is on screen and removes it when the
 slide is left: a page that animates never runs in the background, at the cost of
-restarting when the slide is shown again. The frame has no sandbox, because an embed is
+restarting when the slide is shown again. With `until=` it is removed after that step, as
+its still is. The frame has no sandbox, because an embed is
 a page the author chose, like a link, and many interactive pages need scripts and their
 own storage. The embed's place is written to the manifest in canvas millimetres, so the
 player needs no knowledge of the layout. Keys typed inside an embed go to the page;
@@ -982,3 +983,24 @@ as red text, a misspelled component name would have reached the PDF of a build t
 
 Holding the page's clock, as films do (decision 69), would be exact. It needs a conversation with Chrome for each still, and a still needs one
 moment, not all of them.
+
+## 71. Scripts for items are loaded by a command, not by a path in `script=`
+
+`script=` on `\tcAnim` and `\tcPut` names a function, and nothing loaded the file that defines it, except by accident when a component on some
+slide used that file. Three ways were open. `script=` could take a path, as it does on `\tcComponent`, but decks already give a name there, and one
+file may hold functions for many items. A second option, `script file=`, would repeat the path on each of them. So `\tcUseScript{<files>}` loads
+files for the deck, as `\tcUsePlugin` does for plugins. It also works inside a slide's own file, so that a slide used in several decks, or in a paper,
+brings its script along. Each file goes into the page once, before the components' scripts. A file that is missing stops the HTML build, and a `script=` in a deck that loads no script
+at all gets a note, since nothing would happen on the slide.
+
+It has no short name: a new one could collide with a command that an existing document defines after loading TeXCast.
+
+## 72. `mode=handout` is Beamer's handout, and numbers are rewritten only when JSON cannot read them
+
+`mode=handout` changed what TeXCast drew and left the number of pages to Beamer, which gave the same final state once for each step. Beamer's `handout`
+class option is one line: it sets the mode that `<..|handout:..>` is compared with. `mode=handout` now sets the same, so
+overlays outside TeXCast's own slides follow too. `tests/options.sh` holds the two handouts to the same pictures, in case a later Beamer does more.
+
+LaTeX and TikZ read `.5`, `5.`, `+5` and `05`, and JSON does not. Reading the manifest leniently would take a change in each of its readers, ours and
+other people's, so the package writes such a number the way JSON wants it. One that JSON can read is left exactly as it was typed, so that the manifests of
+existing documents do not change.

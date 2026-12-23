@@ -1,7 +1,7 @@
 /* TeXCast player. LPPL 1.3c or later (see LICENSE).
    Keys: right, space, page down = next step; left, page up = back; home, end.
    The URL hash #<slide>.<step> is kept up to date, so a link opens on that step.
-   Live embeds (data-embeds) are loaded when their step shows and removed when the slide
+   Live embeds (data-embeds) are loaded when their step shows and removed after their last step (until) or when the slide
    is left, so a page that animates never runs in the background. Keys typed inside an
    embed go to it; click outside it to step on.
    Tweens (data-tweens): stepping forward or back by one step moves every tweened value
@@ -140,7 +140,7 @@
     const list=JSON.parse(el.dataset.embeds||'[]');
     list.forEach(e=>{
       let f=el.querySelector('iframe[data-embed="'+CSS.escape(e.embed)+'"]');
-      if(step<e.from){if(f)f.remove();return;}
+      if(step<e.from||(e.until!=null&&step>e.until)){if(f)f.remove();return;}
       if(f)return;
       f=document.createElement('iframe');f.dataset.embed=e.embed;f.title=e.title||'Live figure';
       f.src=e.url;f.setAttribute('allow','fullscreen');f.setAttribute('referrerpolicy','no-referrer');
