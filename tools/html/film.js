@@ -86,9 +86,10 @@ function clock() {
       const el = D.slides[D.pos.slide], st = el._tc, mo = el._tcm;
       return !!(document.querySelector('.tc-leaving,.tc-ghosts') || st && (st.raf || st.graf) || mo && mo.raf || T.play && T.play.busy && T.play.busy()
         || [...F.anims.values()].some(m => m && isFinite(m.end))); };
-    // a page opened at a later slide moves there from the first, and fades its step in; a film starts with that step there,
-    // and only the animations that belong to it still to play
-    F.begin = () => { if (document.querySelector('.tc-leaving')) { const D = window.TeXCast.deck, {slide, step} = D.pos, st = D.slides[slide]._tc; if (st) st.glide = {};
+    // a page opened at a later step moves there from the deck's first, and fades it in; a film starts with that step there,
+    // and only the animations that belong to it still to play. Showing the same step again ends any such move, and played
+    // animations are then told that the slide is new
+    F.begin = () => { const D = window.TeXCast && window.TeXCast.deck; if (D) { const {slide, step} = D.pos, st = D.slides[slide]._tc; if (st) st.glide = {};
         D.show(slide, step); dispatchEvent(new CustomEvent('texcast:show', {detail: {slide, step, from: {slide: -1, step: 1}, instant: false}})); }
       F.adopt(); for (const [a, m] of F.anims) if (m && a.transitionProperty) { a.finish(); F.anims.delete(a); } };
     F.slides = () => window.TeXCast && TeXCast.deck ? TeXCast.deck.slides.map((el, i) => ({id: el.id, number: el.dataset.number || String(i + 1), steps: TeXCast.deck.steps(i)})) : null;

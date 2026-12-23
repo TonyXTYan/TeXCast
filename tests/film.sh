@@ -41,6 +41,8 @@ node "$root/tools/html/film.js" "$tmp/a/film.html" "$tmp/part.gif" steps=blue.2+
 if [ "$(shape "$tmp/part.gif")" = "gif,320,180,10/1" ]; then ok "steps, size and speed can be chosen"; else bad "steps, size and speed can be chosen: $(shape "$tmp/part.gif")"; fi
 if ffmpeg -v error -i "$tmp/part.gif" -frames:v 1 -f rawvideo -pix_fmt rgb24 - | python3 -I -c 'import sys; d=sys.stdin.buffer.read(); p=d[3*(10*320+10):][:3]; q=d[3*(90*320+260):][:3]
 assert p[2]>150 and min(p)>60 and max(q)<30, (p,q)'; then ok "it starts at blue.2 with the box moved, in dark mode"; else bad "it starts at blue.2 with the box moved, in dark mode"; fi
+sh "$root/tools/texcast" -A gif,steps=slide-1.2,width=640,hold=0.6 -o "$tmp/d" "$root/examples/morph/morph.tex" >"$tmp/d.txt" 2>&1 || { cat "$tmp/d.txt"; exit 1; }
+if [ "$(ffmpeg -v error -i "$tmp/d/morph.gif" -f framemd5 - | grep -v '^#' | sed 's/.*, *//' | sort -u | wc -l)" = 1 ]; then ok "a film that starts at the first slide's step 2 has no move into it"; else bad "a film that starts at the first slide's step 2 has no move into it"; fi
 node "$root/tools/html/film.js" "$tmp/a/film.html" "$tmp/each.gif" each steps=red+blue.1 width=320 hold=0.1 >/dev/null
 if [ -s "$tmp/each-red.gif" ] && [ -s "$tmp/each-blue.gif" ] && [ ! -e "$tmp/each.gif" ]; then ok "each: one film for each slide"; else bad "each: one film for each slide"; fi
 
