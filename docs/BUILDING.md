@@ -88,8 +88,8 @@ After the formats, separated by commas, come any of these.
 | `prores` | the MOV in ProRes 422: for an editor that will cut and compress it again. It takes tens of megabytes for a few seconds |
 
 A GIF has 256 colours and grows quickly: with every second, and most of all where the whole slide moves, as a starry sky does. An MP4 of the same
-is sharper, at a quarter of the size or less. Put it on a web page with
-`<video src="talk.mp4" autoplay loop muted playsinline></video>`, and it plays by itself like a GIF. For a smaller GIF, film fewer
+is sharper, at a quarter of the size or less. On a web page, a `<video>` with the attributes
+`autoplay loop muted playsinline` plays it by itself, like a GIF. For a smaller GIF, film fewer
 steps, then make it narrower, then lower `fps=`.
 
 This needs Chrome or Chromium, Node.js and [ffmpeg](https://ffmpeg.org/). No frame is late or lost on a slow computer, since the page's clock waits
