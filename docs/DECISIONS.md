@@ -977,5 +977,8 @@ So stills ask for reduced motion, as a reader can. A still shows a step as it en
 One that ignores it and moves for ever can still hang, so each try has a time limit, and the second try uses the real clock.
 The real clock alone would do too, but it takes a picture when the page has loaded, and a component that draws a little later would be caught halfway.
 
+An error on the page cannot be seen in a picture's exit code, so the page writes it to the console, and `stills.js` reads it there and stops the build. Drawn
+as red text, a misspelled component name would have reached the PDF of a build that passed.
+
 Holding the page's clock, as films do (decision 69), would be exact. It needs a conversation with Chrome for each still, and a still needs one
 moment, not all of them.

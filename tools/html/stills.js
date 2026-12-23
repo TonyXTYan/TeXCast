@@ -68,26 +68,33 @@ const el=document.getElementById('c');let inst=null;
 try{const c=TeXCast.components[${JSON.stringify(rec.component)}];
 if(!c)throw new Error('no component called '+${JSON.stringify(JSON.stringify(rec.component))});
 inst=c.mount(el,${JSON.stringify(params)},{width:${rec.w},height:${rec.h}});}
-catch(e){el.style.cssText+=';color:#b00;font:16px sans-serif';el.textContent='TeXCast still: '+e.message;}
+catch(e){console.error('TeXCast still: '+e.message);}
 ${tail || ''}</script></body></html>`;
 }
 // Chrome on one page, with a time limit. Its virtual clock gives a page three seconds to settle without waiting for them, but
 // while a page keeps asking for frames that clock can all but stop, and an animation timed by performance.now() then takes many
 // minutes. So a still asks for reduced motion (it shows a step as it ends), and a page that is not done in time is
 // drawn once more on the real clock.
-const LIMIT = +process.env.TEXCAST_CHROME_TIMEOUT || 60;   // seconds for one try
-let stuck = false;
+const LIMIT = process.env.TEXCAST_CHROME_TIMEOUT ? +process.env.TEXCAST_CHROME_TIMEOUT : 60;   // seconds for one try
+let stuck = false;   // Chrome hung twice on one page: there is no point in asking it for the rest
 function runChrome(chrome, html, W, H, args) {
-  if (stuck) throw new Error('not drawn, because Chrome did not finish an earlier still');
-  const run = clock => cp.execFileSync(chrome, ['--headless=new', '--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-    '--hide-scrollbars', '--force-device-scale-factor=1', '--force-prefers-reduced-motion', `--window-size=${W},${H}`, clock,
-    ...args, 'file://' + html], {stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20, timeout: LIMIT * 1000, killSignal: 'SIGKILL'});
-  try { return run('--virtual-time-budget=3000'); } catch (e) { if (e.code !== 'ETIMEDOUT') throw e; }
-  console.error(`stills: Chrome did not finish a still in ${LIMIT} s; trying once more on the real clock`);
-  try { return run('--timeout=3000'); } catch (e) {
-    if (e.code !== 'ETIMEDOUT') throw e;
-    stuck = true; throw new Error(`Chrome did not finish in ${LIMIT} s, twice (TEXCAST_CHROME_TIMEOUT sets the seconds)`);
+  const run = clock => {
+    const r = cp.spawnSync(chrome, ['--headless=new', '--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+      '--hide-scrollbars', '--force-device-scale-factor=1', '--force-prefers-reduced-motion', '--enable-logging=stderr', `--window-size=${W},${H}`, clock,
+      ...args, 'file://' + html], {stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20, timeout: LIMIT * 1000, killSignal: 'SIGKILL'});
+    if (r.error) { if (r.error.code === 'ETIMEDOUT') return null; throw r.error; }
+    const said = String(r.stderr), wrong = said.match(/"TeXCast still: ([^\n]*?)", source:/);   // what chromePage reports
+    if (wrong) throw new Error(wrong[1]);
+    if (r.status !== 0) throw new Error(`Chrome stopped (${r.signal || r.status}) ${said.trim().split('\n').pop()}`);
+    return r.stdout;
+  };
+  let out = run('--virtual-time-budget=3000');
+  if (out === null) {
+    console.error(`stills: Chrome did not finish in ${LIMIT} s; trying once more on the real clock`);
+    out = run('--timeout=3000');
   }
+  if (out === null) { stuck = true; throw new Error(`Chrome did not finish in ${LIMIT} s, twice, so no more stills are drawn (TEXCAST_CHROME_TIMEOUT sets the seconds)`); }
+  return out;
 }
 // the points a component mounted in Chrome reports, once it has settled (for \tcLabel)
 function chromePoints(chrome, rec, params, srcdir) {
@@ -116,20 +123,21 @@ function chromeStill(chrome, rec, params, srcdir, outPng) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'texcast-still-'));
   const html = path.join(tmp, 'still.html');
   fs.writeFileSync(html, page);
-  try { runChrome(chrome, html, W, H, [`--screenshot=${outPng}`]); } finally { fs.rmSync(tmp, {recursive: true, force: true}); }
+  try { runChrome(chrome, html, W, H, [`--screenshot=${outPng}`]); } catch (e) { fs.rmSync(outPng, {force: true}); throw e; } finally { fs.rmSync(tmp, {recursive: true, force: true}); }
   const b64 = fs.readFileSync(outPng).toString('base64');
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${rec.w}mm" height="${rec.h}mm" viewBox="0 0 ${W} ${H}"><image width="${W}" height="${H}" xlink:href="data:image/png;base64,${b64}"/></svg>`;
 }
 
 function main() {
   const [manifest, srcdir, outdir] = process.argv.slice(2);
+  if (!(LIMIT > 0 && LIMIT <= 86400)) { console.error(`stills: TEXCAST_CHROME_TIMEOUT is a number of seconds, not ${process.env.TEXCAST_CHROME_TIMEOUT}`); process.exit(2); }
   if (!outdir) { console.error('usage: node stills.js DECK.texcast.jsonl SOURCE-DIR OUT-DIR'); process.exit(2); }
   fs.mkdirSync(outdir, {recursive: true});
   const recs = readManifest(manifest);
   const tweens = recs.filter(r => 'tween' in r);
   let made = 0, kept = 0, failed = 0, nochrome = 0, chrome;
   const pinned = new Set(tweens.filter(r => r.kind === 'label').map(r => r.component));   // components that labels name
-  for (const rec of tweens.filter(r => r.kind === 'component')) {
+  each: for (const rec of tweens.filter(r => r.kind === 'component')) {
     const wantPoints = pinned.has(rec.tween);
     const {comps, browserOnly} = loadComponents(scriptsOf(rec), srcdir);
     const comp = comps[rec.component] || (browserOnly ? {mount() {}} : null);
@@ -165,7 +173,7 @@ function main() {
             fs.writeFileSync(keyFile, key);
             made++; continue;
           } else { console.error(`stills: "${rec.component}" has neither svg() nor mount()`); failed++; continue; }
-        } catch (e) { console.error(`stills: ${name}: ${e.message}`); failed++; continue; }
+        } catch (e) { console.error(`stills: ${name}: ${e.message}`); failed++; if (stuck) break each; continue; }
         if (fs.existsSync(pdfFile) && fs.existsSync(svgFile) && fs.readFileSync(svgFile, 'utf8') === svg) { kept++; continue; }
         fs.writeFileSync(svgFile, svg);
         cp.execFileSync('rsvg-convert', ['-f', 'pdf', '-o', pdfFile, svgFile]);

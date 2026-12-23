@@ -125,6 +125,7 @@ TeXCast.component('field', {
 
 The stills of such a component are made in Chrome, when `tools/texcast` finds one. They ask for reduced motion, so a component that looks at
 `prefers-reduced-motion` is drawn as its step ends. A still that takes longer than a minute is tried once more, and then the build fails.
+A component that writes on a canvas with a web font should draw again when that font has loaded (`document.fonts.ready`), or its still can show another font.
 
 A figure may be drawn once while its slide is still hidden, and some browsers then show WebGL as a black frame. Ask for the picture to be kept,
 `getContext('webgl2', {preserveDrawingBuffer: true})`, and draw again when an `IntersectionObserver` sees the canvas.
