@@ -3,6 +3,7 @@
 Every command and option of the package, taken from its code; a test (`tests/docs_test.py`) fails when one is missing here.
 Lengths are millimetres on the 160 × 90 mm slide, and times are seconds, unless it says otherwise. `<..>` stands for
 something to fill in. An option written with no value is a switch. Put a value that holds a comma or an equals sign in braces.
+Write a digit before the decimal point: `0.5`, not `.5`, which stops the HTML and the stills of components.
 
 - [Loading the package](#loading-the-package): options, short names
 - [Slides and decks](#slides-and-decks)
@@ -30,7 +31,7 @@ The build script's options are in [Building and options](BUILDING.md), the keys 
 | Option | |
 |---|---|
 | `short` | also define the short names below, where they are free |
-| `mode=` | `slides`, `handout`, `print` or `auto` (default: from the class) |
+| `mode=` | `slides`, `handout`, `print` or `auto` (default: from the class). Leave it at `auto`: with Beamer the pages come from the class, so a handout is `\documentclass[handout]{beamer}` or `tools/texcast -m handout`, and `mode=handout` alone still gives a page a step |
 | `style=` | the [style](SLIDES.md#styles): reads `texcast-style-<name>.tex` (default `default`) |
 | `slides-dir=` | the folder where `\tcSlide` finds slides (default `slides`) |
 | `deck-preamble=` | in a paper or thesis: a file with the macros that its [figure deck](PAPERS.md#the-animated-figures-of-a-paper) needs |
@@ -70,7 +71,7 @@ With `short`, these work too. One that is already taken (by the class or another
 | `status-text=` | the same in words, beside the mark |
 | `transition=` | how HTML moves onto it: `fade` (default), `push`, `zoom`, `morph` or `none` |
 | `dark=` | `invert` (default) or `keep` its colours in the HTML deck's dark mode |
-| `size={<w>}{<h>}` | a figure of this size, not a slide: no title or footer, printed at that size. [Guide](PAPERS.md#figures-at-their-printed-size) |
+| `size={<w>}{<h>}` | a figure of this size, not a slide: no title or footer, printed at that size. The regions `body`, `figure` and `page` are all of it, `column` its right 40%. [Guide](PAPERS.md#figures-at-their-printed-size) |
 | `deck-size=` | with `size=`, on a deck page: `true` (default) at its own size, or `fit` the page |
 
 ### `\tcSlide`
@@ -79,7 +80,7 @@ With `short`, these work too. One that is already taken (by the class or another
 
 ### `\tcSlideRef`
 
-`\tcSlideRef{<name>}`: the number of a slide. Short: `\SlideRef`.
+`\tcSlideRef{<name>}`: the number of a slide, as text. For a link, `\hyperlink{<name>}{\tcSlideRef{<name>}}`. Short: `\SlideRef`.
 
 ### `\tcDeckParts`
 
@@ -125,14 +126,18 @@ When, and how it moves:
 |---|---|
 | `from=`, `until=` | the first and last step it shows on |
 | `preset=` | `appear`, `only`, `fade` or `highlight`, as for [`\tcAnim`](#tcanim) |
-| `script=` | a script of the HTML player to run for it instead of the preset |
-| `at={<step>}{<values>}` | [move it](FIGURES.md#moving-an-object) on that step: `x`, `y`, `rotate`, `scale`, `opacity`, with `ease=` and `duration=` |
+| `script=` | as for [`\tcAnim`](#tcanim); it also needs `from=`, `until=` or `preset=` |
+| `at={<step>}{<values>}` | [move it](FIGURES.md#moving-an-object) on that step: `x`, `y`, `rotate`, `scale`, `opacity`, with `ease=` (`ease-in-out`) and `duration=` (1) |
 | `morph=` | one version of an object that [morphs](FIGURES.md#morphs) into the next with the same name |
 | `morph time=` | how long the glide into this version takes (0.6) |
 | `morph by=` | `object` (default) or `symbols`: [symbol by symbol](ANIMATIONS.md#symbol-morphs) |
 | `morph arc=` | with `symbols`: along arcs of this many degrees |
 | `hidden` | unseen until a `\tcPlay` shows it (needs `id=`) |
-| `dark=` | `keep`: its colours stay in dark mode, for a QR code or a photo |
+| `dark=` | `keep`: its colours stay in dark mode, for a QR code or a photo that stays in place |
+
+An item moves in one way: by `at=`, by `morph=` or by a `\tcPlay`, and one that a `\tcPlay` names takes no `from=`, `until=` or `preset=`
+either: `FadeIn` and `FadeOut` do that. A version with `morph=` is placed in a region, not with `below=` and the
+like.
 
 ### `\tcColumn`
 
@@ -167,7 +172,7 @@ A region called `caption`, if you define one, is where [captions](#tccaption) go
 | `until=` | the last step (default: to the end) |
 | `preset=` | `appear` (default): shown, keeping its space when hidden. `only`: takes no space when hidden. `fade`: shown, and dimmed from `until` on. `highlight`: always shown, marked from `from` to `until` |
 | `id=` | a name, for the manifest and scripts |
-| `script=` | a script of the HTML player to run for it instead of the preset |
+| `script=` | with `id=`: on each step the HTML deck also calls `TeXCast.scripts[<name>](slide, step, item)`, which the script file of a [component](FIGURES.md#components-figures-drawn-by-a-script) in the deck has to define. The preset goes on working |
 
 ### `\tcFrom`
 
@@ -238,7 +243,7 @@ Other options belong to one animation and are in [its row of the table](ANIMATIO
 | `width=`, `height=` | its size (needed) |
 | `params={..}` | starting values |
 | `types={..}` | how each value moves: `number` (default), `speed`, `log`, `color`, `discrete`, `switch` |
-| `at={<step>}{<values>}` | new values on that step, with `ease=` and `duration=` |
+| `at={<step>}{<values>}` | new values on that step, with `ease=` (`ease-in-out`) and `duration=` (1). [Two for one step](FIGURES.md#moving-an-object) can take different times |
 | `id=` | its name, for `\tcControl` and `\tcLabel` |
 | `behind` | a backdrop, under the slide's title and text |
 | `carry=` | keep it running into the next slide's component of the same kind and `carry` name; `none` stops a backdrop from doing so |
@@ -247,7 +252,8 @@ Other options belong to one animation and are in [its row of the table](ANIMATIO
 
 ### `\tcLabel`
 
-`\tcLabel[<options>]{<component>}{<point>}{<content>}`: a label on a point that the component's script reports. Short: `\Label`.
+`\tcLabel[<options>]{<component>}{<point>}{<content>}`: a label on a point that the component's script reports. It comes after the
+component; an empty component means the latest one on the slide. Short: `\Label`.
 [Guide](FIGURES.md#labels-typeset-by-latex)
 
 | Option | |
@@ -258,8 +264,8 @@ Other options belong to one animation and are in [its row of the table](ANIMATIO
 
 ### `\tcControl`
 
-`\tcControl[<options>]{<component>}{<parameter>}`: a slider or buttons for one parameter. An empty component means the latest one on
-the slide. Short: `\Control`. [Guide](FIGURES.md#sliders-and-buttons)
+`\tcControl[<options>]{<component>}{<parameter>}`: a slider or buttons for one parameter. It comes after the component; an empty
+component means the latest one on the slide. Short: `\Control`. [Guide](FIGURES.md#sliders-and-buttons)
 
 | Option | |
 |---|---|
@@ -302,10 +308,10 @@ the slide. Short: `\Control`. [Guide](FIGURES.md#sliders-and-buttons)
 
 | Option | |
 |---|---|
-| `url=` | the page (needed); may be relative to the HTML file |
+| `url=` | the page (needed); may be relative to the HTML file. Plain characters only: no `#`, `%` or `&` |
 | `link=` | what the still links to in PDFs (default `url`) |
-| `from=` | the first step it shows on (1) |
-| `title=` | its name for screen readers |
+| `from=` | the first step it shows on (1). The page then stays to the end of the slide |
+| `title=` | its name for screen readers (`Live figure`) |
 | `id=` | its name |
 | any `\tcPut` option | where |
 
@@ -339,7 +345,7 @@ The CHSH Game plugin adds `\tcChshJoin`, `\tcChshGame`, `\tcChshQR` and `\tcChsh
 
 ### `\tcNote`
 
-`\tcNote[from=<step>]{<text>}`: a speaker note, in plain text. Only in HTML built with `-N`. Short: `\Note`.
+`\tcNote[from=<step>]{<text>}`: a speaker note, in plain text without `#`. Only in HTML built with `-N`. Short: `\Note`.
 [Guide](PRESENTING.md#speaker-notes)
 
 ### `\tcCaption`
@@ -351,7 +357,7 @@ The CHSH Game plugin adds `\tcChshJoin`, `\tcChshGame`, `\tcChshQR` and `\tcChsh
 |---|---|
 | `step=` | the step it starts on (default: the one after the caption before) |
 | `say=` | the words for the voiceover (default the caption's) |
-| `audio=` | a recording of it |
+| `audio=` | a recording of it: mp3, m4a, ogg or wav |
 | `wait=` | how long guided mode stays when the voiceover is off (default: the time to read it) |
 
 ### `\tcSetCaptions`

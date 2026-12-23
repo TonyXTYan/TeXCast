@@ -26,7 +26,7 @@ tools/texcast [options] FILE.tex
 
 | Option | Does |
 |---|---|
-| `-m MODE` | `slides`, `handout`, `print`, or `all` (slides and handout). Default: `slides` for a Beamer document, else `print` |
+| `-m MODE` | `slides`, `handout`, or `all` (both), for a Beamer document. Any other class has one mode, `print`. Default: `slides` for Beamer, else `print` |
 | `-H` | also write animated HTML. For a paper or thesis, that of its figures ([Papers](PAPERS.md#the-animated-figures-of-a-paper)) |
 | `-P` | HTML with the presenting add-on: remotes, overview, filmstrip, presenter window, menu ([Presenting](PRESENTING.md)) |
 | `-N` | the same with your speaker notes in it. Leave this off for copies that others will see |
@@ -36,10 +36,10 @@ tools/texcast [options] FILE.tex
 | `-W` | web edition of a paper, thesis or book ([Web editions](PAPERS.md#web-editions)) |
 | `-A LIST` | film the deck as it plays: any of `gif`, `mp4`, `mov` and `webm`, then [settings](#a-gif-or-a-video) |
 | `-o DIR` | output folder. Default: `build/` beside the file |
-| `-f NAMES` | only these slides, a comma list of slide names |
+| `-f NAMES` | only these slides, a comma list of slide names. The files are called `talk-part`, so the whole deck's stay |
 | `-e ENGINE` | `lualatex` (default) or `pdflatex` |
 | `-S` | strict: fail when something does not fit, or the still of a component is missing |
-| `-T N` | N pages in between two steps in the slides PDF, for whatever moves with `at=` |
+| `-T N` | N pages in between every two steps of the slides PDF, on which whatever moves with `at=` is part of the way |
 | `-h` | the short help |
 
 `-P`, `-N`, `-G`, `-L` and `-A` include `-H`.
@@ -53,8 +53,18 @@ For `talk.tex`, in the output folder:
 | `talk.pdf`, `talk-handout.pdf` | slides and handout |
 | `talk.html` | the animated deck. One file; only live web pages (`\Embed`) stay beside it |
 | `talk.gif`, `talk.mp4`, `talk.mov`, `talk.webm` | the films that `-A` asks for |
-| `talk.texcast.jsonl` | the manifest: one line of JSON for each slide, page and moving thing, for other tools |
+| `talk.texcast.jsonl` | the manifest: one line of JSON for each slide, page and moving thing, for other tools. The handout has its own |
+| `talk-part.*` | the same files from a build with `-f` |
 | `aux/` | LaTeX's own files and logs. `aux/talk/talk.log` is the log to read when a build fails |
+
+For a paper, thesis or book, `paper.tex`:
+
+| File | |
+|---|---|
+| `paper.pdf` | the document, its figures in their final state |
+| `paper-figures.html`, `paper-figures.pdf` | with `-H`: its figures as a looping deck |
+| `paper.html` | with `-W`: the web edition. It opens `paper.pdf` beside it, so keep the two together |
+| `paper-figures-<name>.gif`, .. | with `-A`: a film of each figure |
 
 ## A GIF or a video
 
@@ -112,7 +122,7 @@ After a build it prints the lines of the log that need a look:
 |---|---|
 | `fit: slide 3 (sky) page 7: column needs 71.3 mm, limit 65.2 mm` | something is larger than its region or grid cell. Shorten it, wrap it with `width=`, or use another region |
 | `ref: no slide called sky` | a `\SlideRef` or `\Part` names something that is not there |
-| `component: ..` | the still of a component is not made yet |
+| `component: ..`, `play: ..` | the still of a component, or the picture of an object that `\tcPlay` moved, is not made yet |
 | `FAILED  talk (log: ..)` | LaTeX stopped. The first error follows, and the log has the rest |
 
 ## Environment variables
@@ -145,7 +155,7 @@ Your own tooling can set a few things from outside, before the document is read,
 
 | Definition | Same as |
 |---|---|
-| `\TeXCastMode` | the `mode=` package option |
+| `\TeXCastMode` | the [`mode=`](COMMANDS.md#loading-the-package) package option. It does not make a handout: Beamer's `handout` option does |
 | `\TeXCastOnly` | `-f` |
 | `\TeXCastSamples` | `-T` |
 | `\TeXCastComponentDir` | the folder of the components' stills (default `texcast-stills`) |

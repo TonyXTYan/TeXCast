@@ -22,12 +22,31 @@ code in the frozen file named in `\DeclareRelease`.
 
 ## Tests
 
-Both must pass before a pull request is merged and before every release:
+All of these must pass before a pull request is merged and before every release. GitHub runs them for every pull request. On your own
+computer, run the first two, and then those for what you changed:
 
 ```sh
-l3build check
-sh tests/examples.sh
+l3build check                      # the package: unit tests in testfiles/
+sh tests/examples.sh               # every example, in every mode
+for t in play tween motion player plugins stress film; do node tests/$t.test.js; done   # the scripts, one file each
+python3 -I tests/docs_test.py      # the guides against the code (--site: also build them and their examples)
+python3 -I tests/credits_test.py   # everything TeXCast uses is credited
+python3 -I tests/gallery_test.py --site   # the gallery
+sh tests/html.sh                   # the HTML player, with and without the presenting add-on
+sh tests/ids.sh                    # slides whose objects share an id
+sh tests/plugins.sh                # decks with plugins
+sh tests/web.sh                    # web editions (TEXCAST_CONVERTER chooses the converter)
+sh tests/compat/readers.sh DEST    # a web edition in each journal and thesis class
 ```
+
+These run in workflows of their own, when something they test has changed:
+
+| Workflow | Runs | Needs |
+|---|---|---|
+| Browsers | `tests/browsers/check.mjs`, `stress.mjs` and `ids.mjs`: Chromium, Firefox and WebKit ([Browser check](docs/BROWSER-CHECK.md#in-automatic-tests)) | Playwright |
+| Film | `sh tests/film.sh`: films a deck and measures its pictures | Chrome, ffmpeg |
+| Plugins | `tests/plugins/live.mjs`: the CHSH Game plugin with a game on the test machine | Chrome |
+| Compatibility | `sh tests/compat/run.sh`: figures in each class, with both engines ([Compatibility](docs/COMPATIBILITY.md)) | the classes |
 
 When a change is meant to alter a test result, update the reference with
 `l3build save <test>` or `sh tests/examples.sh --save`, and explain why in the pull request.

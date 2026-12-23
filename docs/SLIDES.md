@@ -65,7 +65,8 @@ number is never typed.
 \end{document}
 ```
 
-`\SlideRef{sunset}` gives a slide's number, `B1` here. `slides-dir=` in `\usepackage` names another folder.
+`\SlideRef{sunset}` gives a slide's number, `B1` here. It is only the number: `\hyperlink{sunset}{\SlideRef{sunset}}`
+makes it a link. `slides-dir=` in `\usepackage` names another folder.
 While you work on one slide, `tools/texcast -f rayleigh deck.tex` builds only that one.
 
 The whole of this deck: [Why the sky is blue](../examples/sample-deck/deck.tex).
@@ -133,7 +134,7 @@ The presets are `appear` (keeps its space while hidden), `only` (takes none), `f
 ```
 
 **The final state** is what handouts and print show: what is left when every step has run. Something with an `until`
-is gone by then (`appear`, `only`), dimmed (`fade`) or plain (`highlight`).
+is gone by then (`appear`, `only`), dimmed (`fade`) or plain (`highlight`). A `highlight` with no `until` stays marked.
 
 These come and go. To move something, draw it, or turn it into something else, see [Animations](ANIMATIONS.md) and
 [Moving and live figures](FIGURES.md).

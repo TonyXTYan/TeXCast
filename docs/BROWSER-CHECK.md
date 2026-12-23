@@ -19,7 +19,7 @@ Full screen, the presenter window and sound need a press in most browsers. The c
 give it. If the browser wants another, the heading says how many things are left to try, and each has a **Try it** button.
 
 The table of frames shows how smoothly three scenes ran. "Smooth" is as many frames as the screen shows, up to 60 a second, and no
-long wait; "slow" is under 24. A slow result is never a failure: it changes with the battery and with what else is open.
+long wait; "slow" is under 24, and "fair" is in between. A slow result is never a failure: it changes with the battery and with what else is open.
 
 **Copy the results** gives you the list as text, with the browser's name, for a note or a bug report.
 

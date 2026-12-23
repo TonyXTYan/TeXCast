@@ -9,8 +9,8 @@ A figure can move in four ways. Use the first that does what you need:
 | [turn one version of an object into another](#morphs) | `morph=` on `\Put` |
 | [draw a figure from numbers that change](#components-figures-drawn-by-a-script) | `\Component`, a script of your own |
 
-All of them move in the HTML deck. PDFs show each step as it stands, from the same source. `tools/texcast -T 3` adds three
-in-between pages for each change made with `at=`, for a PDF that moves a little too.
+All of them move in the HTML deck. PDFs show each step as it stands, from the same source. `tools/texcast -T 3` puts three pages in
+between every two steps, on which whatever moves with `at=` is part of the way, for a PDF that moves a little too.
 
 ## Moving an object
 
@@ -30,6 +30,8 @@ The values are `x` and `y` (mm), `rotate` (degrees, anticlockwise), `scale` and 
 unless given) and `ease=` is `linear`, `ease-in`, `ease-out` or `ease-in-out` (the default). A moving object is drawn over the
 rest of the slide in HTML.
 
+To give two values different times on one step, write `at=` twice: `at={2}{x=90,duration=3}, at={2}{opacity=0.4,duration=0.5}`.
+
 ## Morphs
 
 Give versions of an object the same `morph=` name and show each on its own steps. The HTML deck glides one into the next,
@@ -45,6 +47,8 @@ in place and size:
 
 `morph time=` is how long the glide takes (0.6 s). With `morph by=symbols` a formula rearranges symbol by symbol:
 [Symbol morphs](ANIMATIONS.md#symbol-morphs). With `transition=morph` it also works from one slide to the next.
+
+A version is placed in a region (`in=`), not next to another item, and takes `morph=` or `at=`, not both.
 
 ## Components: figures drawn by a script
 
@@ -86,7 +90,7 @@ The slide:
 ```
 
 - `script=` is the file (or files, in braces) that registers the component. `width=` and `height=` are its size in mm.
-- `params={..}` are its values on step 1, and `at=` changes them, as for a moving object.
+- `params={..}` are its values on step 1, and `at=` changes them, as for a moving object. A value needs a digit before the point: `0.3`.
 - `types={..}` says how a value moves. `number` is the default; `color` is six hex digits, mixed evenly to the eye; `log` moves evenly in
   the logarithm; `speed` is a fraction of the speed of light, and moves evenly in rapidity; `discrete` switches
   when the change is over, and `switch` when it starts. Text switches by itself.
@@ -94,7 +98,7 @@ The slide:
 ### Labels typeset by LaTeX
 
 `\Label{<component>}{<point>}{<content>}` puts a label on a point that the script reports with `anchors`, as the `$m$` above.
-It follows the point as the figure moves. A third number in a point is its opacity, so a script can fade a label out.
+It goes after its component in the source, and follows the point as the figure moves. A third number in a point is its opacity, so a script can fade a label out.
 
 ### Scripts that need a browser
 
@@ -127,7 +131,7 @@ A component's script runs in the deck's own page, so use only scripts you trust.
 
 ## Sliders and buttons
 
-`\Control{<component>}{<parameter>}` puts a control for one parameter on the slide. It works in the HTML deck, and the next step
+`\Control{<component>}{<parameter>}`, after the component, puts a control for one parameter on the slide. It works in the HTML deck, and the next step
 glides the value back to the slide's own. PDFs show it as it starts.
 
 <!-- live -->

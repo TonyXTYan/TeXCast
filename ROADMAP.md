@@ -3,7 +3,10 @@
 A plan, not a promise. Versions follow the rules in [CONTRIBUTING.md](CONTRIBUTING.md):
 minor and patch releases never break existing documents.
 
-## v0.1: scaffold (current)
+The version is still 0.1.0. Much of what was planned for later versions is already built on `main`, so each one below says what is
+built and what is left. The [changelog](CHANGELOG.md) has the details.
+
+## v0.1: scaffold (2026-12-13)
 
 - Repository, LPPL 1.3c licence, versioning rules and LaTeX release dates for rollback.
 - Regression tests (`l3build check`) and example builds (`tests/examples.sh`) on a made-up sample.
@@ -12,46 +15,52 @@ minor and patch releases never break existing documents.
 
 ## v0.2: layout
 
-- Grid, columns, and `align` / `width` keys, settled and documented.
-- Works on top of Beamer, `article` and REVTeX.
+Built:
+
+- Grid, columns, and `align` / `width` keys, documented in [Slides and layout](docs/SLIDES.md).
+- Works on top of Beamer, `article`, REVTeX and the usual thesis classes ([Compatibility](docs/COMPATIBILITY.md)).
+
+Left:
+
+- Settle the layout keys, so that they no longer change.
 
 ## v0.3: animation and a real talk
 
-- Animation presets plus per-animation script overrides.
-- Built (decisions 59 to 62): Manim's animations as `\tcPlay`, and formula morphs symbol by symbol.
+Built:
+
+- Animation presets, tweened values, morphs, and components drawn by a script (decisions 12 to 18, 27).
+- Manim's animations as `\tcPlay`, and formula morphs symbol by symbol (decisions 59 to 62).
 - PDF through LuaLaTeX as the reference output.
-- First real talk deck built with TeXCast.
+- A real talk: the [special relativity showcase](https://tonyxtyan.github.io/demo_TeXCast_SRKit/showcase/showcase.html).
+
+Left:
+
+- Scripts for a single item (`script=`): a deck can name one, but has no direct way to load it.
 
 ## v0.4: HTML
 
-- Built (decision 64): HTML through latexml-oxide, for papers, theses and books.
-- Tests that build every sample both ways (PDF and HTML).
-- Alt text for figures and slides (slides: each step's text, read from the PDF, is in the page).
-- Built (decision 47): web editions of papers, theses and books (`tools/texcast -W`), with the
-  styles and reader preferences below; kaobook's margin layout; memoir, KOMA-Script and
-  classicthesis too. Next: the kaobook manual and textbook readers built here too.
-- Planned, now built as web editions: HTML styles and reader preferences for papers and theses.
-  - A kaobook-style layout: a content column with a margin column beside it.
-  - Reader preferences in the page: dark mode, which side the margin goes on, and figures
-    inline as placed in the LaTeX or overridden (for example moved to the margin).
-  - Figures drawn at their printed size by default; the reader can change the size in the
-    page's view settings.
-  - Click or tap a figure to zoom into it.
-- Figures that animate in place in a paper's or thesis's HTML (built in the web editions:
-  each figure plays its steps in place, with Play, step and enlarge buttons).
-  - By default each figure loops by itself, like a GIF, with no click needed (decision 44).
-  - A figure built to be stepped through (sub-figures a, b, c, d, or moving between parts to
-    explain it) steps only when the reader clicks or taps. Authors build those only when the
-    figure can't be explained without them.
-  - One setting in the page's view settings turns all animation on or off.
-  - Until then, `tools/texcast -H` on a paper builds its figure deck: the paper's figures as
-    a beamer deck, with HTML where each figure loops (decision 43).
+Built:
+
+- Web editions of papers, theses and books (`tools/texcast -W`, decisions 47 and 64), with kaobook's margin layout, memoir, KOMA-Script
+  and classicthesis.
+- In the page: dark mode, text size, the side the margin goes on, figures at their printed size or as wide as the column, and one setting
+  that turns all animation on or off.
+- Figures that play in place, by themselves, with buttons to pause, step and enlarge.
+- A paper's figures as a looping deck (`-H`, decisions 43 and 44), and as GIFs and videos (`-A`, decision 69).
+- The text of each slide step in the page, and a text for each figure of a web edition, for screen readers.
+
+Left:
+
+- The kaobook manual and the relativity textbook in the gallery, built here like the other documents.
+- Figures moved to the margin, or back, by the reader.
+- A figure that steps only when the reader clicks or taps, for the few that cannot be explained by a loop.
+- Tests that compare the PDF and the HTML of every sample.
 
 ## v0.5: fast feedback
 
 - Watch mode with a browser preview.
 - Click a slide to jump to its source.
-- Compile caching so one changed slide rebuilds quickly.
+- Compile caching so one changed slide rebuilds quickly. (`-f` already builds only the slides you name.)
 
 ## v1.0: stable
 

@@ -11,14 +11,16 @@ tools/texcast -N deck.tex   # the same, plus your speaker notes (keep this one t
 Before a talk, open the [browser check](https://tonyxtyan.github.io/TeXCast/check/) on the computer you will present from: one click tells you
 whether all of this works there ([Browser check](BROWSER-CHECK.md)).
 
-The add-on is opt-in. Without `-P` or `-N` the HTML is exactly the plain player.
+The add-on is opt-in. Without `-P` or `-N` the HTML is exactly the plain player, which has these keys: → Space PgDn and ← PgUp to
+step, Home and End, I for dark mode, and E for the explore panel. The keys of guided mode, of loops and of plugins (K, V, L and C) work in
+both. The rest needs the add-on.
 
 ## Keys
 
 | Key | Does |
 | --- | --- |
 | → ↓ Space PgDn Enter | next step |
-| ← ↑ PgUp Backspace | previous step |
+| ← ↑ PgUp Backspace | previous step (Tab and Shift+Tab also step) |
 | Shift (or Ctrl, Alt, Cmd) with a move | the same move with no fade |
 | Home · End | first slide · last main slide (End again: last backup slide) |
 | `[` · `]` | previous · next slide |
@@ -32,8 +34,12 @@ The add-on is opt-in. Without `-P` or `-N` the HTML is exactly the plain player.
 | A | fades on or off |
 | I | dark mode on or off (by default it follows the device) |
 | T · H | progress bar · slide and step number |
-| R | reset these views |
+| R | reset these views, and the slide's controls to its own values |
+| E | the explore panel, on slides with [controls](FIGURES.md#sliders-and-buttons): all of them in a list |
 | C | the plugin panel, in decks with plugins ([`PLUGINS.md`](PLUGINS.md)) |
+| K · V | play the deck by itself · voiceover, in a build with [`-G`](#captions-and-guided-mode) |
+| L | stop or start the loop, in a build with `-L` |
+| Esc | closes what is open: a panel, the notes, the overview, a black screen |
 | ? | help; clicking a row does what its key does |
 
 Clicks: the right two thirds of the screen step on, the left third steps back. On touch
@@ -42,7 +48,8 @@ screens, tap the same way or swipe sideways. Right-click or long-press opens a m
 
 **Remotes.** Keys are read in several ways (`key`, older key names, `code`, `keyCode`), so
 most presentation clickers work: page keys, arrow keys, media and volume keys. A held key
-moves at most every 0.4 s, so a stuck button does not race through the deck.
+moves at most every 0.4 s, so a stuck button does not race through the deck. While you present, the pointer hides
+after two seconds, and the screen stays on where the browser allows it.
 
 ## Dark mode
 
@@ -73,7 +80,7 @@ The names are `prev`, `next`, `play` and `voice` (guided mode), `dark`, `motion`
 build. Viewers choose for themselves with `?controls=prev,next` (or `none`; `?controls=default`
 goes back to the deck's choice), kept in the browser for TeXCast decks on that site, or from the
 presenting add-on's menu. Keys work whichever buttons show: I for dark mode, K and V in guided
-mode.
+mode. A looping build (`-L`) always has its Play and Pause button, bottom right.
 
 ## Captions and guided mode
 
@@ -101,7 +108,7 @@ tools/texcast -G deck.tex       # or -P -G, with the presenting add-on
 ```
 
 K (or the Play button, where it is shown) plays the deck by itself: each step stays as long
-as its caption takes to read (or `wait=` seconds), a step with no caption 4 s, and it stops at
+as its caption takes to read (or `wait=` seconds) and never less than its animations take, a step with neither 4 s, and it stops at
 the end. Stepping by hand while it plays goes on from there; K again pauses. The **voiceover**
 is off until the viewer turns it on (V, or the Voice button), on every visit. With it on, each
 caption is heard when it first shows and the deck waits for it: its recording when it has one
@@ -153,8 +160,8 @@ you publish (built with `-H` or `-P`) never carries them.
 ## Links
 
 Links in the slides PDF stay clickable in the HTML, with or without `-P`: web and mail
-links open in a new tab, links inside the deck (`\hyperlink`, slide references) jump to
-that slide and step, and relative links to other files open in the same tab. A link made
+links open in a new tab, links inside the deck (`\hyperlink{why-blue}{..}`, by the slide's name) jump to
+that slide, and relative links to other files open in the same tab. A link made
 with `\tcDeckLink{../02-next/lesson}{Next lesson}` opens the other deck's PDF from the PDF
 and its HTML from the HTML. A link shows only on the steps whose page has it. Reading
 links needs the Python package `pypdf`; without it the build warns and the HTML has no
@@ -162,8 +169,8 @@ links. Other addresses (`javascript:`, `file:`, absolute paths) are dropped.
 
 ## Address options
 
-- `#why-blue.2`, `#3.2` or `#B1`: open on that slide and step.
-- `?static`: start with fades off.
+- `#why-blue.2`: open on that slide and step. With the presenting add-on, `#why-blue`, `#3.2` and `#B1` work too.
+- `?static`: start with fades off (with the add-on).
 - `?motion=on`, `?motion=off`, `?motion=auto`: animate, or not, whatever the system's
   reduced-motion setting says; `auto` follows the system again. The choice is kept in the
   browser for TeXCast decks on that site, and works without the add-on too. Under reduced
