@@ -58,7 +58,7 @@ check('every LaTeX class and package has a credit',
 
 # programs: what the workflows install or fetch
 TOOLS = {'texlive': 'TeX Live', 'tex-gyre': 'TeX Gyre', 'latexmk': 'latexmk', 'poppler-utils': 'Poppler', 'librsvg2-bin': 'librsvg',
-         'python3-pypdf': 'pypdf', 'latexml': 'LaTeXML', 'pandoc': 'Pandoc', 'imagemagick': 'ImageMagick', 'zbar-tools': 'ZBar',
+         'python3-pypdf': 'pypdf', 'latexml': 'LaTeXML', 'pandoc': 'Pandoc', 'imagemagick': 'ImageMagick', 'ffmpeg': 'FFmpeg', 'zbar-tools': 'ZBar',
          'playwright': 'Playwright', 'playwright-core': 'Playwright', 'actions': 'GitHub Actions'}
 workflows = '\n'.join(read(f).replace('\\\n', ' ') for f in files if f.startswith('.github/workflows/'))
 tools = set()

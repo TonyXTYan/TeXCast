@@ -43,7 +43,14 @@ want = [max(0, W * (1 - bezier(min(1, k * DT / .7))) - edge) for k in range(1, 1
 check('the push is where it should be on each picture', all(abs(a - b) <= 2 for a, b in zip(red[start:start + 18], want)),
       [(a, round(b, 1)) for a, b in zip(red[start:start + 18], want)])
 
-box = [next((x for x, p in enumerate(row(gif, n, H // 2)) if min(p) > 200), None) for n in range(start + 18, N)]
+
+
+def left(line):                                          # where the box begins: a pixel of white at the border is not it
+    white = [min(p) > 200 for p in line]
+    return next((x for x in range(W - 8) if all(white[x:x + 8])), None)
+
+
+box = [left(row(gif, n, H // 2)) for n in range(start + 18, N)]
 first = next(k for k in range(1, len(box)) if box[k] != box[0])
 check('the step stays 0.4 s once the push is over', first + 18 == 19 + 10, first)
 want = [box[0] + 480 * min(1, k * DT) for k in range(1, 26)]

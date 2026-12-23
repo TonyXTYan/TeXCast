@@ -23,6 +23,7 @@ These are inside TeXCast, and inside the HTML of every deck that uses them. Thei
 | [Manim](https://www.manim.community/) | 3Blue1Brown (Grant Sanderson) and the Manim Community Developers | MIT | [`\tcPlay`](ANIMATIONS.md) takes the names, options and default values of Manim's animations. The speed curves, the timing rules and the wave of `ApplyWave` in [`play.js`](../tools/html/play.js) are adapted from its code. What draws them is written for TeXCast. |
 | [Easing equations](https://robertpenner.com/easing/) | Robert Penner | MIT or BSD | The back, elastic and bounce curves in the same file. |
 | [OKLab](https://bottosson.github.io/posts/oklab/) | Björn Ottosson | public domain, or MIT | The colour space in which colours change from one step to the next, and its matrices, in [`tween.js`](../tools/html/tween.js). |
+| [mulberry32](https://gist.github.com/tommyettinger/46a874533244883189143505d203312c) | Tommy Ettinger | public domain (CC0) | The random numbers that a deck sees while it is filmed, in [`film.js`](../tools/html/film.js). It is in no deck. |
 
 ## Other people's work on this site
 
@@ -73,6 +74,8 @@ TeXCast uses these and does not contain them. You install them yourself, or the 
 | [pypdf](https://github.com/py-pdf/pypdf) | Mathieu Fenniak, Martin Thoma and contributors | BSD | Reads links from the PDF |
 | [Pandoc](https://pandoc.org/) | John MacFarlane and contributors | GPL | Builds these documentation pages |
 | [Python](https://www.python.org/), [Node.js](https://nodejs.org/) | Their communities | PSF, MIT | Run the tools |
+| [FFmpeg](https://ffmpeg.org/), with [x264](https://www.videolan.org/developers/x264.html) | The FFmpeg developers; VideoLAN and the x264 authors | LGPL or GPL | Puts the pictures of a film together (`-A`) |
+| [Chromium](https://www.chromium.org/), or Google Chrome | The Chromium authors | BSD | Draws the slides of a film, and components that need a browser |
 | [Playwright](https://playwright.dev/) | Microsoft | Apache 2.0 | Runs the tests in Chromium, Firefox and WebKit |
 | [ImageMagick](https://imagemagick.org/) | ImageMagick Studio | ImageMagick licence | Compares pictures in the tests |
 | [ZBar](https://github.com/mchehab/zbar) | Jeff Brown, Mauro Carvalho Chehab and others | LGPL | Reads the QR codes back in the tests |
@@ -104,6 +107,8 @@ Nothing is copied from these. They showed what TeXCast should do.
   [Tufte-LaTeX](https://ctan.org/pkg/tufte-latex) classes and Edward Tufte's books. TeXCast's `kaobook.css` is written anew.
 - **Following a live game from a slide**: the CHSH Game plugin speaks the [Socket.IO protocol](https://github.com/socketio/socket.io-protocol)
   through a small client of its own. The game is named after John Clauser, Michael Horne, Abner Shimony and Richard Holt.
+- **Filming a page by holding its clock** (`-A`): [timecut](https://github.com/tungs/timecut) and timesnap, by the GitHub user tungs, do this for
+  scripts' animations. TeXCast's `film.js` is written anew, and holds the browser's own transitions too.
 - **The black holes in the stress test**, drawn by our own code. The merger's sky in four colours with a grid follows the pictures of
   [Andy Bohn and others](https://arxiv.org/abs/1410.7775) (2015); its two holes are added together as
   [Richard Matzner, Mijan Huq and Deirdre Shoemaker](https://arxiv.org/abs/gr-qc/9805023) did (1998), on Philip Peters' orbit (1964). The spinning hole is

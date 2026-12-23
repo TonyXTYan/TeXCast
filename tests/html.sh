@@ -261,4 +261,7 @@ if pdftotext "$tmp/play/paper/out/paper.pdf" - | grep -q first && has "$F.html" 
 if command -v node >/dev/null 2>&1; then
   for f in play.js plays.js player.js present.js motion.js theme.js guide.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi
+# a partial build (-f) still draws what moves: the pages of the objects have no slide name of their own
+sh "$root/tools/texcast" -H -f slide-1 -o "$tmp/part" "$root/examples/morph/morph.tex" >"$tmp/log-part.txt" 2>&1 || { cat "$tmp/log-part.txt"; exit 1; }
+if [ "$(grep -o 'class="layer"' "$tmp/part/morph-part.html" | wc -l)" -eq 5 ]; then ok "a partial build keeps its moving objects"; else bad "a partial build keeps its moving objects"; fi
 [ $fail = 0 ] && echo "All HTML tests passed." || { echo "HTML tests failed."; exit 1; }

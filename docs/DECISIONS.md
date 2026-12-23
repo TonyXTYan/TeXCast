@@ -905,3 +905,26 @@ change, and [CONTRIBUTING.md](../CONTRIBUTING.md#other-peoples-work) says what t
 
 A web edition carries only a line in its `<head>` that names TeXCast and the converter. LaTeXML asks to be acknowledged where it is used, and this
 does it without putting our names on the page of somebody's paper.
+
+## 69. A film is taken from the HTML player, with the page's clock held
+
+A GIF could be made from the PDF's pages, but those have no slide changes, morphs or animations, which are what a GIF is for. Drawing
+the motion a second time for films would sooner or later show something else than the deck does. So `tools/texcast -A` films the player itself, in a headless
+Chrome.
+
+Recording the screen in real time drops frames as soon as a slide is heavy, and more of them on a slow machine. Instead `film.js` takes over the page's
+clocks before its scripts run (`performance.now`, `Date`, timers, `requestAnimationFrame`) and pauses the browser's own transitions and
+animations. It moves them all on by one frame, takes a picture, and repeats. The player is not changed for this and does not know, so a deck built with
+an older TeXCast can be filmed too. `tests/film.sh` measures the pictures: in each one a push, a tween and three bars on
+three different clocks have to be where they belong at that time.
+
+A step is filmed until it stops moving, then for `hold=` seconds. A figure that runs for ever does not count as moving, or no film of a talk with a live
+sky would end. Slides are laid out in a window of 1280 by 720 whatever the size asked for, so a small film shows the same slide and
+not another layout.
+
+Chrome is spoken to directly, through the pipe it offers for this. Puppeteer or Playwright would do the same, but each is a package to install and
+to keep up with its browser, for the six commands that a film needs. Chrome was already used for some stills (decision 17). ffmpeg makes the files: it is packaged
+everywhere, and its two passes give a GIF one palette made from all of its pictures.
+
+The settings follow the format in one option, `-A gif,steps=light,width=640`. As options of their own they would take six more letters, and mean nothing
+without `-A`. MP4 comes from the same pictures at no extra work, and suits a web page better: it is smaller and has all colours.
