@@ -1,0 +1,8 @@
+{"what": "Colours at points of each step of ids.tex: x and y in mm from the lower left corner of the 160 x 90 mm slide",
+ "one.1": [[5, 10, "CC0000"], [20, 10, "FFFFFF"]], "one.2": [[20, 10, "CC0000"], [40, 10, "FFFFFF"]],
+ "two.1": [[40, 10, "0000CC"], [60, 10, "FFFFFF"]], "two.2": [[60, 10, "0000CC"], [75, 10, "FFFFFF"]],
+ "three.1": [[20, 10, "00AA00"], [35, 10, "FFFFFF"]],
+ "four.1": [[10, 10, "CC8800"], [30, 10, "FFFFFF"]], "four.2": [[30, 10, "CC8800"], [50, 10, "FFFFFF"]],
+ "five.1": [[50, 10, "880088"], [70, 10, "FFFFFF"]], "five.2": [[75, 10, "880088"], [90, 10, "FFFFFF"]],
+ "six.1": [[5, 85, "CC0000"], [45, 85, "FFFFFF"], [5, 5, "0000CC"]], "six.2": [[45, 85, "CC0000"], [5, 85, "FFFFFF"], [5, 5, "0000CC"]],
+ "seven.1": [[5, 85, "009900"], [85, 85, "FFFFFF"], [145, 15, "0000CC"]], "seven.2": [[85, 85, "009900"], [5, 85, "FFFFFF"], [145, 15, "0000CC"]]}

@@ -5,7 +5,7 @@ name: Browsers
 on:
   push:
     branches: [main, 'claude/dev/**']
-    paths: ['tools/check/**', 'tools/stress/**', 'tools/html/**', 'tools/web/**', 'tools/texcast', 'tools/pages/latexml-oxide.sh', 'tex/**', 'tests/browsers/**', '.github/workflows/browsers.yml']
+    paths: ['tools/check/**', 'tools/stress/**', 'tools/html/**', 'tools/web/**', 'tools/texcast', 'tools/pages/latexml-oxide.sh', 'tex/**', 'tests/browsers/**', 'tests/ids.sh', 'tests/ids/**', '.github/workflows/browsers.yml']
   workflow_dispatch:
 concurrency:
   group: browsers-${{ github.ref }}
@@ -31,6 +31,10 @@ jobs:
         run: sh tools/check/build.sh build/site/check
       - name: Build the stress test
         run: sh tools/stress/build.sh build/site/stress
+      - name: Build the deck whose slides share names, and look at its PDFs
+        run: |
+          sh tests/ids.sh build/ids
+          mkdir -p build/site/ids && cp build/ids/ids.html build/site/ids/
       - uses: actions/upload-artifact@v4
         with:
           name: browser-check
@@ -78,6 +82,8 @@ jobs:
         run: node tests/browsers/check.mjs build/site/check build/shots ${{ matrix.engine }}
       - name: Run the stress test
         run: node tests/browsers/stress.mjs build/site/stress build/shots ${{ matrix.engine }}
+      - name: Slides that share names
+        run: node tests/browsers/ids.mjs build/site/ids build/shots ${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

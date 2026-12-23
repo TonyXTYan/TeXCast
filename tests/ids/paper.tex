@@ -1,0 +1,8 @@
+% The same in a paper: two figures whose components share an id=, and the first of them taken again (tests/ids.sh).
+\documentclass{article}
+\usepackage[short]{texcast}
+\begin{document}
+\begin{figure}\tcSlide{f1}\end{figure}
+\begin{figure}\tcSlide{f2}\end{figure}
+\begin{figure}\tcSlide{f1}\end{figure}
+\end{document}

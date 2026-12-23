@@ -18,6 +18,9 @@
    box is {width, height} in mm. svg returns an SVG string that fills the box. mount draws
    into the element el and returns {update(params), destroy()}.
 
+   A still is called <id>-<step>, or <still>-<step> when the manifest gives the component a still name of its own,
+   as it does when another slide has a component of the same id.
+
    Points for labels (\tcLabel): for a component that a label names, each still also gets
    <name>.points.tex, the points the component reports on that step, for LaTeX to place the
    labels: from anchors(params, box) on a component with svg(), or from the anchors() of what
@@ -123,7 +126,7 @@ function main() {
     const n = +rec.samples || 0, box = {width: rec.w, height: rec.h};
     for (let s = 1; s <= rec.steps; s++) {
       for (let j = 0; j <= (s < rec.steps ? n : 0); j++) {
-        const name = `${rec.tween}-${s}${j ? '-' + j : ''}`;
+        const name = `${rec.still || rec.tween}-${s}${j ? '-' + j : ''}`;
         const params = Tween.values(rec.tracks, s + j / (n + 1), D);
         const svgFile = path.join(outdir, name + '.svg'), pdfFile = path.join(outdir, name + '.pdf');
         const ptsFile = path.join(outdir, name + '.points.tex');

@@ -1,0 +1,36 @@
+% Figures on different slides that share an id= (tests/ids.sh). Each must show its own picture in the PDF, the handout and the HTML.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\newcommand\tile[4][]{\Component[in=page,align=south west,script=ids.js,width=80,height=20,id=fig,#1,
+  params={hue=#2,size=#3},types={hue=discrete},at={2}{size=#4}]{tile}}
+\begin{document}
+\begin{tcslide}[steps=2,layout=plain,name=one]{}
+  \tile{CC0000}{10}{30}\Label{fig}{tip}{red}
+\end{tcslide}
+\begin{tcslide}[steps=2,layout=plain,name=two]{}
+  \tile{0000CC}{50}{70}\Label{fig}{tip}{blue}
+\end{tcslide}
+% another figure, with fewer steps
+\begin{tcslide}[steps=1,layout=plain,name=three]{}
+  \Component[in=page,align=south west,script=ids.js,width=80,height=20,id=fig,params={hue=00AA00,size=8},types={hue=discrete}]{disc}
+\end{tcslide}
+% the same figure on purpose: it runs on from slide to slide, and its values glide
+\begin{tcslide}[steps=2,layout=plain,name=four]{}
+  \tile[carry=kept]{CC8800}{20}{40}
+\end{tcslide}
+\begin{tcslide}[steps=2,layout=plain,name=five]{}
+  \tile[carry=kept]{880088}{60}{80}
+\end{tcslide}
+% objects that share a name too: moved, played, and morphed from one slide to the next
+\begin{tcslide}[steps=2,layout=plain,name=six]{}
+  \Put[in=page,align=north west,id=dot]{\tikz\fill[red!80!black](0,0)rectangle(10mm,10mm);}
+  \Put[in=page,align=south west,id=box,morph=box]{\tikz\fill[blue!80!black](0,0)rectangle(10mm,10mm);}
+  \Play[step=2,shift={40,0}]{Animate}{dot}
+\end{tcslide}
+\begin{tcslide}[steps=2,layout=plain,name=seven,transition=morph]{}
+  \Put[in=page,align=north west,id=dot]{\tikz\fill[green!60!black](0,0)rectangle(10mm,10mm);}
+  \Put[in=page,align=south east,id=box,morph=box]{\tikz\fill[blue!80!black](0,0)rectangle(20mm,20mm);}
+  \Play[step=2,shift={80,0}]{Animate}{dot}
+\end{tcslide}
+\end{document}
