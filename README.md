@@ -188,7 +188,7 @@ are all welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Acknowledgements
 
-TeXCast is built on other people's work. We would like to acknowledge them, and we thank
+We would like to acknowledge and thank:
 
 - the [LaTeX](https://www.latex-project.org/) Project, and Till Tantau and those who carry on [Beamer](https://ctan.org/pkg/beamer) and
   [TikZ](https://ctan.org/pkg/pgf), which set and draw every slide;
@@ -202,8 +202,7 @@ TeXCast is built on other people's work. We would like to acknowledge them, and 
 - the developers of [Poppler](https://poppler.freedesktop.org/), [latexmk](https://ctan.org/pkg/latexmk),
   [librsvg](https://gitlab.gnome.org/GNOME/librsvg) and [Pandoc](https://pandoc.org/), which the build scripts run.
 
-**[Credits](docs/CREDITS.md)** thanks everyone by name, with licences and what is used, adapted or only an inspiration. None of them
-endorses TeXCast.
+**[Credits](docs/CREDITS.md)** thanks everyone by name, with licences and what is used, adapted or only an inspiration.
 
 ## Licence
 
