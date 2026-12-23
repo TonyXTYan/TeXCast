@@ -58,7 +58,8 @@
 %   any \tcPut key       in=, align=, from=, until=, ..
 % A component's script may also take a drag or the device's tilt: see tools/html/player.js.
 % Still files are looked for in \TeXCastComponentDir (default texcast-stills), named
-% <id>-<step>.pdf and, for sampled pages, <id>-<step>-<k>.pdf.
+% <id>-<step>.pdf and, for sampled pages, <id>-<step>-<k>.pdf. When a later component has the same id=
+% (on another slide), its files are <id>-tc<n>-<step>.pdf, <n> being the component's number in the document.
 %
 % ---------------------------------------------------------------- key steps
 \pgfkeys{/texcast/tweenkey/.is family,/texcast/tweenkey/.cd,
@@ -278,6 +279,11 @@
   \texcast@nextid{texcastcomponent}%
   \edef\texcast@c@id{tc-component-\texcast@idnum}%
   \pgfkeys{/texcast/component/.cd,#1}%
+  % the name of its stills: its id, unless a component before it, on another slide, took that name
+  \@ifundefined{texcast@cown@\texcast@c@id}{\expandafter\xdef\csname texcast@cown@\texcast@c@id\endcsname{\texcast@idnum}}{}%
+  \expandafter\ifnum\csname texcast@cown@\texcast@c@id\endcsname=\texcast@idnum\relax\let\texcast@c@file\texcast@c@id
+  \else\edef\texcast@c@file{\texcast@c@id-tc\texcast@idnum}\fi
+  \expandafter\xdef\csname texcast@cfile@\texcast@c@id\endcsname{\texcast@c@file}%
   \ifx\texcast@c@w\@empty\PackageError{texcast}{\string\tcComponent\space needs width= and height=}{Give its size in mm.}\fi
   \expandafter\texcast@readkeys\expandafter{\texcast@c@keys}{}%
   % parameters that only have a starting value still go to the manifest
@@ -306,7 +312,7 @@
   \xdef\texcast@lastcomp{\texcast@c@id}\xdef\texcast@lastcompslide{\tcSlideName}%
   % which still: this step (the last one in handouts and print), and the sampled page after it
   \edef\texcast@s{\tcThisStep}\ifnum\texcast@s=99 \edef\texcast@s{\ifdefined\texcast@s@steps\texcast@s@steps\else1\fi}\fi
-  \edef\texcast@still{\TeXCastComponentDir/\texcast@c@id-\texcast@s\ifnum\texcast@thissub>0 -\texcast@thissub\fi}%
+  \edef\texcast@still{\TeXCastComponentDir/\texcast@c@file-\texcast@s\ifnum\texcast@thissub>0 -\texcast@thissub\fi}%
   \iftexcast@layers\edef\texcast@tmpb{\hbox to \texcast@c@w mm{\vrule width 0pt height \texcast@c@h mm\hfil}}%
   \else\IfFileExists{\texcast@still.pdf}
     {\edef\texcast@tmpb{\noexpand\includegraphics[width=\texcast@c@w mm,height=\texcast@c@h mm]{\texcast@still}}}
@@ -331,6 +337,7 @@
       "until":\ifx\texcast@c@until\@empty null\else\texcast@c@until\fi,%
       "x":\texcast@jx{\texcast@ex},"y":\texcast@jy{\texcast@ey},"w":\texcast@ew,"h":\texcast@eh,"canvas":\texcast@jcanvas,%
       \ifx\texcast@c@behind\@empty\else"behind":true,"background":"\texcast@chex",\fi
+      \ifx\texcast@c@file\texcast@c@id\else"still":"\texcast@str\texcast@c@file",\fi
       \ifx\texcast@c@carry\@empty\else"carry":"\texcast@str\texcast@c@carry",\fi
       \ifx\texcast@c@carrytime\@empty\else"carrytime":\texcast@c@carrytime,\fi
       "tracks":{\texcast@json}}}%
@@ -395,7 +402,8 @@
     \ifx\texcast@l@until\@empty\else\ifnum\texcast@s>\texcast@l@until\relax\def\texcast@l@on{0}\fi\fi
     \ifnum\texcast@l@on=1
       \def\texcast@l@x{}%
-      \edef\texcast@tmpa{\TeXCastComponentDir/\texcast@l@target-\texcast@s\ifnum\texcast@thissub>0 -\texcast@thissub\fi.points.tex}%
+      \edef\texcast@l@file{\@ifundefined{texcast@cfile@\texcast@l@target}{\texcast@l@target}{\csname texcast@cfile@\texcast@l@target\endcsname}}%
+      \edef\texcast@tmpa{\TeXCastComponentDir/\texcast@l@file-\texcast@s\ifnum\texcast@thissub>0 -\texcast@thissub\fi.points.tex}%
       \IfFileExists{\texcast@tmpa}{\makeatletter\input{\texcast@tmpa}}{}%
       \ifx\texcast@l@x\@empty
         \texcast@log{component}{slide \tcSlideNumber\space(\tcSlideName): no point `\texcast@l@point' of
