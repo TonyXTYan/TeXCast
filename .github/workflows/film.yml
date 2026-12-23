@@ -1,5 +1,5 @@
 name: Film
-# GIFs and MP4s of decks (tools/texcast -A, tools/html/film.js, docs/BUILDING.md): the tests, in the runner's Chrome.
+# GIFs and videos of decks (tools/texcast -A, tools/html/film.js, docs/BUILDING.md): the tests, in the runner's Chrome.
 # By hand, it films any deck that is on the web: give the page's address, and settings such as steps=light.2-4 width=640.
 # The films are kept as the run's "films" artifact.
 on:
@@ -13,7 +13,7 @@ on:
       settings:
         description: "steps=light+scatter.2-4 hold=1 width=640 fps=25 dark=on each"
       formats:
-        description: "gif, mp4 or both"
+        description: "any of gif mp4 mov webm"
         default: gif mp4
 concurrency:
   group: film-${{ github.event_name == 'push' && github.ref || github.run_id }}
@@ -60,4 +60,17 @@ jobs:
       - name: Films, in the log for a reader without the artifact
         if: always()
         run: |
-          for f in build/films/*; do [ -f "$f" ] || continue; echo "FILM $(basename "$f") $(sha256sum <"$f" | cut -c1-64)"; base64 -w 100000 "$f" | sed "s/^/PART $(basename "$f") /"; done
+          for f in build/films/*; do case $f in *.mov) continue;; esac; [ -f "$f" ] || continue; echo "FILM $(basename "$f") $(sha256sum <"$f" | cut -c1-64)"; base64 -w 100000 "$f" | sed "s/^/PART $(basename "$f") /"; done
+  mac:   # QuickTime Player, Keynote and Final Cut play with AVFoundation: ask it to open the films
+    if: ${{ !inputs.page }}
+    needs: film
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: films
+          path: build/films
+      - name: Open the films
+        run: swift tests/film/plays.swift build/films/film.mp4 build/films/film.mov build/films/prores.mov

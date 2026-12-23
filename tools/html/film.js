@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* film.js: film an animated deck, as a GIF or an MP4 (tools/texcast -A).
+/* film.js: film an animated deck, as a GIF or a video: MP4, MOV or WebM (tools/texcast -A).
    Part of TeXCast. LPPL 1.3c or later (see LICENSE). Decision 69.
 
-     node film.js DECK.html OUT.gif [OUT.mp4 ..] [SETTING=VALUE ..]
+     node film.js DECK.html OUT.gif [OUT.mp4 OUT.mov OUT.webm ..] [SETTING=VALUE ..]
 
    DECK.html is any HTML deck of TeXCast's, a file or an address. It is opened in a headless Chrome (CHROME,
    google-chrome, chromium, or Chrome on a Mac) and played step by step, as a speaker would click through it.
@@ -10,10 +10,11 @@
      steps=   what to film, joined by +: a slide (light), one step of it (light.2) or some (light.2-4), by the
               slide's name or number. Default: every slide but the backups
      hold=    seconds to stay on each step once it has stopped moving (1.5)
-     width=   of the picture, in pixels (800 for a GIF, 1280 for an MP4); the height is 9/16 of it
+     width=   of the picture, in pixels (800 for a GIF, 1280 for MP4 and WebM, 1920 for MOV); the height is 9/16 of it
      fps=     pictures a second (25)
      dark=on  film it in dark mode
      each     one film for each slide: OUT-<slide>.gif
+     prores   the MOV in ProRes 422, for editing, instead of H.264
 
    Time in the page is ours, not the clock's: performance.now, Date, setTimeout, setInterval, requestAnimationFrame
    and the browser's own animations and transitions stand still while a picture is taken and then all move on by one
@@ -26,9 +27,9 @@ const W = 1280, H = 720;           // the window the deck is laid out in, as on 
 const MOVES_AT_MOST = 60;          // seconds: a step that still moves then is taken to go on for ever
 
 // ---- settings
-const FORMATS = {gif: 800, mp4: 1280};   // and their usual widths
+const FORMATS = {gif: 800, mp4: 1280, mov: 1920, webm: 1280};   // and their usual widths
 function settings(args) {
-  const s = {steps: null, hold: 1.5, width: null, fps: 25, dark: false, each: false};
+  const s = {steps: null, hold: 1.5, width: null, fps: 25, dark: false, each: false, prores: false};
   for (const a of args) {
     const m = /^(\w+)(?:=(.*))?$/s.exec(a), k = m && m[1], v = m && m[2], num = (lo, hi) => {
       const x = +v; if (!v || !(x >= lo && x <= hi)) throw new Error(`${k}= is a number from ${lo} to ${hi}, not "${v || ''}"`); return x; };
@@ -38,7 +39,8 @@ function settings(args) {
     else if (k === 'width') s.width = 32 * Math.max(1, Math.round(num(32, 3840) / 32));   // so that 9/16 of it is even
     else if (k === 'dark') s.dark = v !== 'off';
     else if (k === 'each') s.each = v !== 'off';
-    else throw new Error(`no setting "${a}": there are steps=, hold=, width=, fps=, dark= and each`);
+    else if (k === 'prores') s.prores = v !== 'off';
+    else throw new Error(`no setting "${a}": there are steps=, hold=, width=, fps=, dark=, each and prores`);
   }
   return s;
 }
@@ -183,20 +185,25 @@ function encode(dir, out, s) {
     const palette = path.join(dir, 'palette.png');
     ffmpeg([...from, '-vf', `${size},palettegen=stats_mode=full`, palette]);
     ffmpeg([...from, '-i', palette, '-lavfi', `${size}[a];[a][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`, '-loop', '0', out]);
-  } else ffmpeg([...from, '-vf', `${size}:out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-tune', 'animation',
-    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', out]);
+  } else {   // a MOV goes on into Keynote or an editor, which compresses it again: more bits than for an MP4
+    const prores = kind === 'mov' && s.prores, codec = prores ? ['-c:v', 'prores_ks', '-profile:v', '2'] : kind === 'webm' ? ['-c:v', 'libvpx-vp9', '-crf', '30', '-b:v', '0', '-row-mt', '1', '-cpu-used', '2']
+      : ['-c:v', 'libx264', '-preset', 'slow', '-crf', kind === 'mov' ? '14' : '20', '-tune', 'animation'];
+    ffmpeg([...from, '-vf', `${size}:out_color_matrix=bt709:out_range=tv,format=${prores ? 'yuv422p10le' : 'yuv420p'}`, ...codec,
+      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', ...(kind === 'webm' ? [] : ['-movflags', '+faststart']), '-an', out]);
+  }
   return {w, h};
 }
 
 async function main(args) {
-  const isOut = a => !/^\w+=/.test(a) && /\.(gif|mp4)$/i.test(a), outs = args.slice(1).filter(isOut);
-  if (args.length < 2 || !outs.length) { console.error('usage: node film.js DECK.html OUT.gif [OUT.mp4 ..] [steps= hold= width= fps= dark=on each]'); return 2; }
+  const isOut = a => !/^\w+=/.test(a) && /\.(gif|mp4|mov|webm)$/i.test(a), outs = args.slice(1).filter(isOut);
+  if (args.length < 2 || !outs.length) { console.error('usage: node film.js DECK.html OUT.gif [OUT.mp4 OUT.mov OUT.webm ..] [steps= hold= width= fps= dark=on each prores]'); return 2; }
   const s = settings(args.slice(1).filter(a => !isOut(a))), chrome = findChrome();
   const url = /^https?:\/\//.test(args[0]) ? args[0] : pathToFileURL(path.resolve(args[0])).href;
+  if (s.prores && !outs.some(o => /\.mov$/i.test(o))) throw new Error('prores is for a MOV: film one too');
   if (!chrome) throw new Error('filming needs Chrome or Chromium: install it, or say where it is with CHROME');
   if (cp.spawnSync('ffmpeg', ['-version'], {stdio: 'ignore'}).status !== 0) throw new Error('filming needs ffmpeg');
   if (url.startsWith('file:') && !fs.existsSync(args[0])) throw new Error(`no file ${args[0]}`);
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'texcast-film-')), scale = Math.max(1, ...outs.map(o => (s.width || 0) / W));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'texcast-film-')), scale = Math.max(1, ...outs.map(o => (s.width || FORMATS[path.extname(o).slice(1).toLowerCase()]) / W));
   const browser = openBrowser(chrome, tmp);
   try {
     const first = await openPage(browser, address(url, s), 1, s.dark), slides = await first.ask('__film.slides()'); await first.close();
@@ -214,4 +221,4 @@ async function main(args) {
   return 0;
 }
 if (require.main === module) main(process.argv.slice(2)).then(c => process.exit(c), e => { console.error('FAILED  ' + e.message); process.exit(1); });
-else module.exports = {settings, plan, clock, FORMATS};
+else module.exports = {settings, plan, clock, findChrome, openBrowser};

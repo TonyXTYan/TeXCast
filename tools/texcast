@@ -23,8 +23,8 @@ usage: texcast [options] FILE.tex
             to read on screen, with the PDF beside it, contents, View settings (theme, text
             size, figure size, layout) and each \tcSlide figure live in its place, from the
             figure deck (tools/web/edition.py). Needs latexml-oxide or LaTeXML, and Poppler
-  -A LIST   also a film of the deck as it plays, with its transitions and animations: gif, mp4 or
-            both (implies -H). Settings may follow, as in  -A gif,mp4,steps=light+scatter.2-4,hold=1,width=640
+  -A LIST   also a film of the deck as it plays, with its transitions and animations: any of gif, mp4,
+            mov, webm (implies -H). Settings may follow, as in  -A gif,mp4,steps=light+scatter.2-4,hold=1
             (tools/html/film.js lists them). For a paper or thesis, one film of each figure.
             Needs Chrome or Chromium, Node.js and ffmpeg
   -o DIR    output folder (default: build/ beside FILE)
@@ -81,10 +81,10 @@ if [ -z "$beamer" ]; then
   [ -n "$html" ] && echo "note    $base is not a beamer document: its HTML is made from its figure deck, the figures it takes with \\tcSlide as a beamer deck (see docs/COMPATIBILITY.md)"
   html= present= notes= guide=
 fi
-case ,$film, in ,,|*,gif,*|*,mp4,*) ;; *) echo "FAILED  -A takes gif, mp4 or both, then any settings, not $film" >&2; exit 2;; esac
+case ,$film, in ,,|*,gif,*|*,mp4,*|*,mov,*|*,webm,*) ;; *) echo "FAILED  -A takes any of gif, mp4, mov, webm, then settings, not $film" >&2; exit 2;; esac
 filmdeck() { # DECK (a path without its ending): film DECK.html as -A asks
   _d=$1; shift; _ifs=$IFS; IFS=,; set -f
-  for _w in $film; do case $_w in gif|mp4) set -- "$@" "$_d.$_w";; ?*) set -- "$@" "$_w";; esac; done
+  for _w in $film; do case $_w in gif|mp4|mov|webm) set -- "$@" "$_d.$_w";; ?*) set -- "$@" "$_w";; esac; done
   set +f; IFS=$_ifs
   command -v node >/dev/null || { echo "FAILED  -A needs Node.js"; return 1; }
   node "$here/html/film.js" "$_d.html" "$@"

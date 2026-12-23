@@ -7,8 +7,8 @@ const {settings, plan, clock} = require('../tools/html/film.js');
 let n = 0; const test = (name, f) => { try { f(); console.log('ok    ' + name); } catch (e) { n++; console.log('FAIL  ' + name + '\n' + e.stack); } };
 
 test('settings: the defaults, the values, and what is wrong is said', () => {
-  assert.deepStrictEqual(settings([]), {steps: null, hold: 1.5, width: null, fps: 25, dark: false, each: false});
-  assert.deepStrictEqual(settings(['steps=a+b.2', 'hold=0', 'width=640', 'fps=12.5', 'dark=on', 'each']), {steps: 'a+b.2', hold: 0, width: 640, fps: 12.5, dark: true, each: true});
+  assert.deepStrictEqual(settings([]), {steps: null, hold: 1.5, width: null, fps: 25, dark: false, each: false, prores: false});
+  assert.deepStrictEqual(settings(['steps=a+b.2', 'hold=0', 'width=640', 'fps=12.5', 'dark=on', 'each', 'prores']), {steps: 'a+b.2', hold: 0, width: 640, fps: 12.5, dark: true, each: true, prores: true});
   assert.strictEqual(settings(['width=500']).width, 512);   // 9/16 of it is a whole, even number
   for (const bad of ['zoom=2', 'fps=0', 'fps=', 'hold=x', 'width=9']) assert.throws(() => settings([bad]), /setting|is a number/);
 });

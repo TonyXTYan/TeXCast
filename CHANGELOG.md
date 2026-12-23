@@ -6,7 +6,7 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features only; existing documents build and look the same.
 
-- GIFs and videos: `tools/texcast -A gif,mp4` films a deck as it plays, with its slide changes, morphs, played animations and live figures, and
+- GIFs and videos: `tools/texcast -A gif,mp4,mov,webm` films a deck as it plays, with its slide changes, morphs, played animations and live figures, and
   makes a film of each figure of a paper. Settings choose the steps, size, speed and theme. New `tools/html/film.js`, which also films
   a deck that is already built or on the web, and a Film workflow that does so on GitHub. Decision 69.
 - Fixed: a partial build (`-f`) of a slide with `\tcPlay` failed, and one with moving objects lost them in the HTML.

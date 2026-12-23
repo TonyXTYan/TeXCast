@@ -26,7 +26,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `html/present.js`, `html/present.css`: presenting add-on for the HTML player
 - `pages/gallery.py`: install the example gallery, render print views and format source downloads
 - `html/loop.js`: looping add-on for the HTML player (figures that play by themselves)
-- `html/film.js`: films an HTML deck as a GIF or an MP4 (`texcast -A`)
+- `html/film.js`: films an HTML deck as a GIF, MP4, MOV or WebM (`texcast -A`)
 - `html/guide.js`: guided mode for the HTML player (the deck plays itself, with a voiceover)
 - `html/plugins.py`, `html/plugins.js`, `html/plugins.css`, `html/plugin-frame.js`,
   `html/plugin-frame.css`: plugins: putting them in the page, running them, and the inside of their frame

@@ -13,15 +13,21 @@ ok() { echo "ok    $1"; }
 bad() { echo "FAIL  $1"; fail=1; }
 shape() { ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=codec_name,width,height,r_frame_rate -of csv=p=0 "$1"; }
 
-# the deck, as a GIF and an MP4 in one go
-sh "$root/tools/texcast" -A gif,mp4,width=640,hold=0.4 -o "$tmp/a" "$root/tests/film/film.tex" >"$tmp/a.txt" 2>&1 || { cat "$tmp/a.txt"; exit 1; }
+# the deck, in every format in one go
+sh "$root/tools/texcast" -A gif,mp4,mov,webm,width=640,hold=0.4 -o "$tmp/a" "$root/tests/film/film.tex" >"$tmp/a.txt" 2>&1 || { cat "$tmp/a.txt"; exit 1; }
 sed 's/^/      /' "$tmp/a.txt"
-cp "$tmp/a/film.gif" "$tmp/a/film.mp4" "$films/"
+for f in gif mp4 mov webm; do cp "$tmp/a/film.$f" "$films/"; done
 if [ "$(shape "$tmp/a/film.gif")" = "gif,640,360,25/1" ]; then ok "the GIF is 640 x 360 at 25 pictures a second"; else bad "the GIF's shape: $(shape "$tmp/a/film.gif")"; fi
 if [ "$(shape "$tmp/a/film.mp4")" = "h264,640,360,25/1" ]; then ok "the MP4 has the same shape"; else bad "the MP4's shape: $(shape "$tmp/a/film.mp4")"; fi
+if [ "$(shape "$tmp/a/film.mov")" = "h264,640,360,25/1" ]; then ok "the MOV is H.264"; else bad "the MOV's shape: $(shape "$tmp/a/film.mov")"; fi
+if [ "$(shape "$tmp/a/film.webm")" = "vp9,640,360,25/1" ]; then ok "the WebM is VP9"; else bad "the WebM's shape: $(shape "$tmp/a/film.webm")"; fi
+node "$root/tools/html/film.js" "$tmp/a/film.html" "$films/prores.mov" prores width=640 hold=0.4 >/dev/null
+if [ "$(shape "$films/prores.mov")" = "prores,640,360,25/1" ]; then ok "a MOV can be ProRes"; else bad "a MOV can be ProRes: $(shape "$films/prores.mov")"; fi
 if grep -q NETSCAPE2.0 "$tmp/a/film.gif"; then ok "the GIF plays over and over"; else bad "the GIF plays over and over"; fi
-for f in gif mp4; do ffmpeg -v error -i "$tmp/a/film.$f" -f rawvideo -pix_fmt rgb24 "$tmp/$f.rgb"; done
-if python3 -I "$root/tests/film/measure.py" "$tmp/gif.rgb" "$tmp/mp4.rgb"; then :; else fail=1; fi
+for f in gif mp4 mov webm; do ffmpeg -v error -i "$tmp/a/film.$f" -f rawvideo -pix_fmt rgb24 "$tmp/$f.rgb"; done
+ffmpeg -v error -i "$films/prores.mov" -f rawvideo -pix_fmt rgb24 "$tmp/prores.rgb"
+if python3 -I "$root/tests/film/measure.py" "$tmp/gif.rgb" "$tmp/mp4.rgb" "$tmp/mov.rgb" "$tmp/webm.rgb" "$tmp/prores.rgb"; then :; else fail=1; fi
+if node "$root/tests/film/plays.js" "$films/film.mp4" "$films/film.mov" "$films/film.webm"; then :; else fail=1; fi
 
 # the same film each time
 node "$root/tools/html/film.js" "$tmp/a/film.html" "$tmp/again.gif" width=640 hold=0.4 >/dev/null
@@ -61,7 +67,8 @@ says() { # name, words, command..
 says "an unknown slide is named, with those there are" 'no slide "green".*red, blue, bars' node "$root/tools/html/film.js" "$tmp/a/film.html" "$tmp/x.gif" steps=green
 echo '<p>hello</p>' >"$tmp/page.html"
 says "a page that is no deck is told" "is not an HTML deck" node "$root/tools/html/film.js" "$tmp/page.html" "$tmp/x.gif"
-says "a format that there is not is told" "takes gif, mp4 or both" sh "$root/tools/texcast" -A webm "$root/tests/film/film.tex"
+says "a format that there is not is told" "takes any of gif, mp4, mov, webm" sh "$root/tools/texcast" -A avi "$root/tests/film/film.tex"
 mkdir "$tmp/bin"; ln -s "$(command -v sh)" "$tmp/bin/sh"
-[ -d "/Applications/Google Chrome.app" ] || says "no Chrome: what to install is told" "needs Chrome or Chromium" env -u CHROME PATH="$tmp/bin" "$(command -v node)" "$root/tools/html/film.js" "$tmp/a/film.html" "$tmp/x.gif"
+[ -d "/Applications/Google Chrome.app" ] || says "prores without a MOV is told" "prores is for a MOV" node "$root/tools/html/film.js" "$tmp/a/film.html" "$tmp/x.mp4" prores
+says "no Chrome: what to install is told" "needs Chrome or Chromium" env -u CHROME PATH="$tmp/bin" "$(command -v node)" "$root/tools/html/film.js" "$tmp/a/film.html" "$tmp/x.gif"
 exit $fail

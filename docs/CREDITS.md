@@ -74,7 +74,7 @@ TeXCast uses these and does not contain them. You install them yourself, or the 
 | [pypdf](https://github.com/py-pdf/pypdf) | Mathieu Fenniak, Martin Thoma and contributors | BSD | Reads links from the PDF |
 | [Pandoc](https://pandoc.org/) | John MacFarlane and contributors | GPL | Builds these documentation pages |
 | [Python](https://www.python.org/), [Node.js](https://nodejs.org/) | Their communities | PSF, MIT | Run the tools |
-| [FFmpeg](https://ffmpeg.org/), with [x264](https://www.videolan.org/developers/x264.html) | The FFmpeg developers; VideoLAN and the x264 authors | LGPL or GPL | Puts the pictures of a film together (`-A`) |
+| [FFmpeg](https://ffmpeg.org/), with [x264](https://www.videolan.org/developers/x264.html) and [libvpx](https://www.webmproject.org/) | The FFmpeg developers; VideoLAN and the x264 authors; the WebM project | LGPL or GPL; libvpx BSD | Puts the pictures of a film together (`-A`) |
 | [Chromium](https://www.chromium.org/), or Google Chrome | The Chromium authors | BSD | Draws the slides of a film, and components that need a browser |
 | [Playwright](https://playwright.dev/) | Microsoft | Apache 2.0 | Runs the tests in Chromium, Firefox and WebKit |
 | [ImageMagick](https://imagemagick.org/) | ImageMagick Studio | ImageMagick licence | Compares pictures in the tests |

@@ -118,7 +118,7 @@ with `latexmk -lualatex`.
   margin notes, margin figures and chapter contents. KOMA-Script,
   memoir and classicthesis work too, with [latexml-oxide](docs/PAPERS.md#choosing-the-converter), the converter it prefers;
   LaTeXML does for the rest. The gallery's book, theses, journal and article are built this way from `examples/`. See decisions 47 and 64.
-- **GIFs and videos**: `tools/texcast -A gif,mp4 talk.tex` films the deck as it plays, every transition and animation
+- **GIFs and videos**: `tools/texcast -A gif,mp4 talk.tex` (or `mov`, `webm`) films the deck as it plays, every transition and animation
   included, for places where HTML cannot go. See [docs/BUILDING.md](docs/BUILDING.md#a-gif-or-a-video) and decision 69.
 - **Links between decks**: `\tcDeckLink{../02-next/lesson}{Next lesson}` links to the other
   deck's PDF in the PDF and to its HTML in the HTML, so a series of talks or lessons links

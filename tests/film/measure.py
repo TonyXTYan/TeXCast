@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure the film of tests/film/film.tex, 640 x 360 at 25 pictures a second with hold=0.4 (tests/film.sh).
 
-    python3 -I measure.py GIF.rgb MP4.rgb      (raw rgb24 pictures, from ffmpeg)
+    python3 -I measure.py GIF.rgb MP4.rgb ..      (raw rgb24 pictures, from ffmpeg; the GIF is measured, the videos compared with it)
 
 Each picture has to show what is there at its time: how far the push has got, where the box is, how long the bars are.
 Part of TeXCast. LPPL 1.3c or later (see LICENSE).
@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 W, H, DT = 640, 360, 0.04
-gif, mp4 = (Path(p).read_bytes() for p in sys.argv[1:3])
+gif, *videos = (Path(p).read_bytes() for p in sys.argv[1:])
 N = len(gif) // (3 * W * H)
 fail = 0
 
@@ -61,7 +61,8 @@ bars = start + 18 + first + 25 + 10                      # the box has stopped, 
 got = [[sum(max(p) < 60 for p in row(gif, n, int(H * y))) for y in (.2, .5, .8)] for n in range(bars, N)]
 check('three clocks agree on each picture: frames, CSS animations and timers', len(got) >= 11 and
       all(abs(w - W * (k + 1) / 50) <= 2 for k, ws in enumerate(got) for w in ws), got)
-check('the MP4 has the same pictures', len(mp4) == len(gif) and
-      all(sum(abs(a - b) for p, q in zip(row(gif, n, y)[::9], row(mp4, n, y)[::9]) for a, b in zip(p, q)) < 14 * 3 * 72
-          for n in range(0, N, 4) for y in (30, 180)), [len(mp4), len(gif)])
+for path, film in zip(sys.argv[2:], videos):
+    check(f'the {Path(path).stem} has the same pictures', len(film) == len(gif) and
+          all(sum(abs(a - b) for p, q in zip(row(gif, n, y)[::9], row(film, n, y)[::9]) for a, b in zip(p, q)) < 14 * 3 * 72
+              for n in range(0, N, 4) for y in (30, 180)), [len(film), len(gif)])
 sys.exit(fail)

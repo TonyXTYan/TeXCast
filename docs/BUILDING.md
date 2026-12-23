@@ -34,7 +34,7 @@ tools/texcast [options] FILE.tex
 | `-L` | loop: each slide's steps play over and over, with a button and the L key to stop and start them |
 | `-C LIST` | the on-screen buttons, over what the deck sets: a comma list of `prev`, `next`, `play`, `voice`, `dark`, `motion`, `explore`, or `none` |
 | `-W` | web edition of a paper, thesis or book ([Web editions](PAPERS.md#web-editions)) |
-| `-A LIST` | film the deck as it plays: `gif`, `mp4` or both, then any [settings](#a-gif-or-a-video) |
+| `-A LIST` | film the deck as it plays: any of `gif`, `mp4`, `mov` and `webm`, then [settings](#a-gif-or-a-video) |
 | `-o DIR` | output folder. Default: `build/` beside the file |
 | `-f NAMES` | only these slides, a comma list of slide names |
 | `-e ENGINE` | `lualatex` (default) or `pdflatex` |
@@ -52,7 +52,7 @@ For `talk.tex`, in the output folder:
 |---|---|
 | `talk.pdf`, `talk-handout.pdf` | slides and handout |
 | `talk.html` | the animated deck. One file; only live web pages (`\Embed`) stay beside it |
-| `talk.gif`, `talk.mp4` | the films that `-A` asks for |
+| `talk.gif`, `talk.mp4`, `talk.mov`, `talk.webm` | the films that `-A` asks for |
 | `talk.texcast.jsonl` | the manifest: one line of JSON for each slide, page and moving thing, for other tools |
 | `aux/` | LaTeX's own files and logs. `aux/talk/talk.log` is the log to read when a build fails |
 
@@ -66,16 +66,26 @@ tools/texcast -A gif,mp4,steps=light+scatter.2-4,width=640 talk.tex   # a slide 
 ```
 
 It plays the HTML deck as a speaker would, from step to step, and films it: slide changes, morphs, played animations, and
-figures that your own scripts draw. After `gif`, `mp4` or both, separated by commas, come any of these.
+figures that your own scripts draw. All the formats you name are made from the same pictures.
+
+| Format | For | Holds |
+|---|---|---|
+| `gif` | a README, a chat, anywhere that takes a picture | 256 colours |
+| `mp4` | web pages, messages, slides in other programs: everything plays it | H.264 |
+| `mov` | Keynote, iMovie and other editors, larger and with more bits | H.264, or ProRes 422 with `prores` |
+| `webm` | web pages, often a little smaller than MP4 | VP9 |
+
+After the formats, separated by commas, come any of these.
 
 | Setting | |
 |---|---|
 | `steps=` | what to film, joined by `+`: a slide (`light`), one step of it (`light.2`) or some (`light.2-4`), by the slide's name or number. Default: every slide but the backups |
 | `hold=` | seconds to stay on each step once it has stopped moving (1.5) |
-| `width=` | in pixels. Default: 800 for a GIF and 1280 for an MP4. The height is 9/16 of it |
+| `width=` | in pixels. Default: 800 for a GIF, 1280 for MP4 and WebM, 1920 for MOV. The height is 9/16 of it |
 | `fps=` | pictures a second, up to 50 (25) |
 | `dark=on` | film it in [dark mode](PRESENTING.md#dark-mode) |
 | `each` | one film for each slide, `talk-light.gif`. A paper's or thesis's figures are always filmed one by one |
+| `prores` | the MOV in ProRes 422: for an editor that will cut and compress it again. It takes tens of megabytes for a few seconds |
 
 A GIF has 256 colours and grows quickly: with every second, and most of all where the whole slide moves, as a starry sky does. An MP4 of the same
 is sharper, at a quarter of the size or less. Put it on a web page with

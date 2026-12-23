@@ -927,4 +927,8 @@ to keep up with its browser, for the six commands that a film needs. Chrome was 
 everywhere, and its two passes give a GIF one palette made from all of its pictures.
 
 The settings follow the format in one option, `-A gif,steps=light,width=640`. As options of their own they would take six more letters, and mean nothing
-without `-A`. MP4 comes from the same pictures at no extra work, and suits a web page better: it is smaller and has all colours.
+without `-A`.
+
+MP4, MOV and WebM come from the same pictures, so they cost only their encoding. A MOV holds H.264 too, like the MP4, though with more bits and at 1920 pixels:
+every Mac program opens it, and a talk stays a file of megabytes. ProRes 422 is what an editor would rather have, but it is some thirty times
+larger, so it is asked for by name (`prores`).
