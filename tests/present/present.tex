@@ -1,0 +1,22 @@
+% Slides, notes and a plugin for tests/browsers/present.mjs: the presenter window, and keys that a plugin passes on.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\UsePlugin{anykey}
+\begin{document}
+\begin{tcslide}[steps=2,name=one]{One}
+  \Put[in=body,align=west]{first}
+  \Put[in=body,align=east,from=2]{second}
+  \Note{A note for the speaker.}
+\end{tcslide}
+\begin{tcslide}[steps=2,name=plugin]{A plugin}
+  \Plugin[in=body,align=center]{anykey}{\tikz\node[draw,minimum width=80mm,minimum height=40mm]{any key};}
+\end{tcslide}
+\begin{tcslide}[steps=2,name=after]{After it}
+  \Put[in=body,align=west]{third}
+  \Put[in=body,align=east,from=2]{fourth}
+\end{tcslide}
+\begin{tcslide}[name=last]{Last}
+  \Put[in=body,align=center]{the end}
+\end{tcslide}
+\end{document}

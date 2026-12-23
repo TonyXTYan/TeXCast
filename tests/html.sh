@@ -259,7 +259,7 @@ F=$tmp/play/paper/out/paper-figures
 if pdftotext "$tmp/play/paper/out/paper.pdf" - | grep -q first && has "$F.html" 'tc-plays' \
   && pdftotext -f 2 -l 2 "$F.pdf" - | grep -q first && ! pdftotext -f 3 -l 3 "$F.pdf" - | grep -q first; then ok "a paper's figure deck plays, its print figure does not"; else bad "a paper's figure deck plays, its print figure does not"; fi
 if command -v node >/dev/null 2>&1; then
-  for f in play.js plays.js player.js present.js motion.js theme.js guide.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
+  for f in play.js plays.js player.js pair.js present.js motion.js theme.js guide.js; do if node --check "$root/tools/html/$f"; then ok "$f parses"; else bad "$f parses"; fi; done
 fi
 # a partial build (-f) still draws what moves: the pages of the objects have no slide name of their own
 sh "$root/tools/texcast" -H -f slide-1 -o "$tmp/part" "$root/examples/morph/morph.tex" >"$tmp/log-part.txt" 2>&1 || { cat "$tmp/log-part.txt"; exit 1; }

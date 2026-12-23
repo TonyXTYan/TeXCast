@@ -28,6 +28,7 @@ jobs:
           node tests/tween.test.js
           node tests/motion.test.js
           node tests/player.test.js
+          node tests/pair.test.js
           node tests/plugins.test.js
           node tests/stress.test.js
           node tests/film.test.js

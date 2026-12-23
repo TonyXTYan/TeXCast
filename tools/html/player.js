@@ -543,7 +543,11 @@
   function next(instant){const n=stepsOf(s);if(k<n-1)show(s,k+1,1,instant);else if(s<slides.length-1)show(s+1,0,1,instant);}
   function prev(instant){if(k>0)show(s,k-1,1,instant);else if(s>0)show(s-1,stepsOf(s-1)-1,1,instant);}
   // for add-ons: slide i counts from 0, step from 1
-  TeXCast.deck={slides,get pos(){return{slide:s,step:k+1};},steps:stepsOf,
+  // the keyboard comes back from a page in a frame (a plugin, an embed) to the slides. blur() is enough but for WebKit, where a frame
+  // keeps the keyboard until something on this page takes it
+  function keysBack(){const a=document.activeElement,b=document.body;if(!a||a.tagName!=='IFRAME')return;a.blur();
+    if(document.activeElement!==a)return;b.tabIndex=-1;b.focus({preventScroll:true});b.blur();b.removeAttribute('tabindex');}
+  TeXCast.deck={slides,keysBack,get pos(){return{slide:s,step:k+1};},steps:stepsOf,
     show:(i,step,instant)=>show(i,step-1,1,instant),next,prev,layersAt,
     find:id=>slides.findIndex(x=>x.id===id),grabbed:0,justGrabbed,
     explore:on=>openExplore(on==null?!exOn:on),resetControls:()=>unset(slides[s],true),

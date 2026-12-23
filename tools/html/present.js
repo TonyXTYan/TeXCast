@@ -1,6 +1,6 @@
 /* TeXCast "present" add-on for the HTML player. LPPL 1.3c or later (see LICENSE).
    Built in with `steps2html.py --present` (`tools/texcast -P`); without it the player is unchanged.
-   Runs after player.js and drives it through window.TeXCast.deck.
+   Runs after player.js and pair.js, and drives the player through window.TeXCast.deck.
 
    Moving   → ↓ Space PgDn Enter: next step · ← ↑ PgUp Backspace: previous step
             the same with Shift, Ctrl, Alt or Cmd: no fade · Home / End · [ ]: previous / next slide
@@ -14,8 +14,8 @@
             ?static: start with fades off · ?dark=on|off|auto: dark mode (theme.js; default: follow the device)
             ?motion=on|off|auto: animate or not whatever the system's reduced-motion setting says (motion.js);
             under reduced motion, A turns animations on (saved) and reloads at the same step
-            ?presenter: this page is the presenter window; ?mirror: a frame of it, showing what the slides
-            window shows, live (the presenter window makes two: now, and the next step standing still)
+            ?presenter=<id>: this page is the presenter window of the slides with that id (pair.js); ?mirror=<id>: a frame
+            of it, showing what the slides window shows, live (it makes two: now, and the next step standing still)
    Events   'texcast:present' on window, detail {blank, static}, after each change of those. */
 (function(){
   'use strict';
@@ -27,7 +27,7 @@
   const backup = i => /^B/i.test(LBL[i]);
   const notesEl = document.getElementById('tc-notes');
   const NOTES = notesEl ? JSON.parse(notesEl.textContent) : null;   // {slide id: [{from, text}]}
-  const CHAN = 'texcast-present ' + location.pathname + ' ' + N;
+  const PAIR = TC.pair, FRAMES = 'texcast-mirror ' + PAIR.id;   // the other window (pair.js), and the presenter window's own frames
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
   const el = (tag, attrs, parent, html) => { const e = document.createElement(tag);
@@ -82,16 +82,6 @@
     if (i >= 0) return [i, clamp(+m[2] || 1, 1, D.steps(i))];
     return find(h);
   }
-  // the other window: BroadcastChannel where it works, else postMessage (file:// pages, some frames)
-  function link(peer, on) {
-    let bc = null, via = null;
-    try { bc = new BroadcastChannel(CHAN); bc.onmessage = e => { if (!e.data || e.data.chan !== CHAN) return; via = via || 'bc'; if (via === 'bc') on(e.data, null); }; } catch (e) { bc = null; }
-    addEventListener('message', e => { const d = e.data; if (!d || d.chan !== CHAN || e.source === window) return;
-      const w = peer(); if (w && e.source !== w) return; via = via || 'pm'; if (via === 'pm') on(d, e.source); });
-    return msg => { msg.chan = CHAN;
-      if (bc && via !== 'pm') try { bc.postMessage(msg); } catch (e) {}
-      if (via !== 'bc') { const w = peer(); if (w) try { w.postMessage(msg, '*'); } catch (e) {} } };
-  }
   // for other add-ons (plugins.js): a message between the slides window and the presenter window, sent with
   // TeXCast.present.tell(m) and heard as 'texcast:addon' on window; what the slides window says also
   // reaches the presenter window's live view of the slide
@@ -117,8 +107,8 @@
   function barToggle(names, what) { const on = barOn(names), l = BAR.list.filter(n => !names.includes(n));
     BAR.set(on ? l : l.concat(names)); toast(`${what} ${on ? 'hidden' : 'shown'}`); }
 
-  if (Q.has('presenter')) return presenter();
-  if (Q.has('mirror')) return mirror();
+  if (PAIR.role === 'presenter') return presenter();
+  if (PAIR.role === 'mirror') return mirror();
 
   // ================================================================== the deck window
   const root = document.documentElement, body = document.body;
@@ -157,7 +147,9 @@
     if (atMainEnd || p.slide > lastMain) go(N - 1, D.steps(N - 1)); else go(lastMain, D.steps(lastMain)); }
   function slideJump(d) { const p = D.pos;
     if (d < 0) go(p.step > 1 ? p.slide : p.slide - 1, 1); else if (p.slide + 1 < N) go(p.slide + 1, 1); else toast('Last slide of the deck'); }
-  function setBlank(c) { blankC = c && blankC !== c ? c : null; blank.className = blankC || ''; announce(); sendState(); }
+  function setBlank(c) { blankC = c && blankC !== c ? c : null; blank.className = blankC || '';
+    if (blankC) D.keysBack();   // from a page under the blank
+    announce(); sendState(); }
 
   // ---- links from the PDF: shown on the steps whose pages carry them
   function showLinks(i, k) { S[i].querySelectorAll('.tc-link').forEach(a => { a.hidden = !(' ' + a.dataset.steps + ' ').includes(' ' + k + ' '); }); }
@@ -298,10 +290,12 @@
   // ---- speaker notes here (N) and the presenter window (P)
   function drawNotes() { const p = D.pos; notesBox.innerHTML = notesHTML(p.slide, p.step); const n = notesBox.querySelector('.now'); if (n) notesBox.scrollTop = n.offsetTop - 30; }
   function openNotes(on) { notesBox.classList.toggle('show', on); if (on) drawNotes(); }
-  let pw = null, bcLive = 0;
-  const sendP = link(() => pw && !pw.closed ? pw : null, d => {
-    if (d.type === 'hello') { bcLive = Date.now(); lastInstant = true; return sendState(); }
-    if (d.type === 'addon') { bcLive = Date.now(); addon(d.m); return; }
+  let pw = null, heardAt = 0;   // the presenter window, and when it last said something
+  const there = () => pw && !pw.closed ? pw : null;
+  const sendP = PAIR.link(N, there, (d, w) => {
+    heardAt = Date.now(); if (w) pw = w;   // (after a reload of the slides, their presenter window makes itself known)
+    if (d.type === 'hello') { lastInstant = true; return sendState(); }
+    if (d.type === 'addon') { addon(d.m); return; }
     if (d.type !== 'cmd') return;
     if (d.cmd === 'next') next(d.instant); else if (d.cmd === 'back') back(d.instant);
     else if (d.cmd === 'go') go(d.i, d.k); else if (d.cmd === 'black') setBlank('black'); else if (d.cmd === 'white') setBlank('white');
@@ -310,17 +304,15 @@
   function sendState() { const p = D.pos; sendP({type: 'state', i: p.slide, k: p.step, blank: blankC || '',
     instant: lastInstant || staticMode, user: D.user ? D.user(p.slide) : {}}); lastInstant = false; }
   addEventListener('texcast:show', e => { lastInstant = !!e.detail.instant; }, true);
-  addEventListener('texcast:param', () => { if (pw && !pw.closed || bcLive) sendState(); });
-  addEventListener('texcast:drag', e => { if (pw && !pw.closed || bcLive) sendP({type: 'drag', d: e.detail}); });
+  addEventListener('texcast:param', () => { if (there() || heardAt) sendState(); });
+  addEventListener('texcast:drag', e => { if (there() || heardAt) sendP({type: 'drag', d: e.detail}); });
   function presenterWindow() {
-    if (pw && !pw.closed) { pw.focus(); return; }
-    const u = new URL(location.href); u.searchParams.set('presenter', ''); u.hash = '';
-    try { pw = open(u.href, 'texcast-presenter', 'width=1200,height=760'); } catch (e) { pw = null; }
+    if (there()) { pw.focus(); return; }
+    const u = new URL(location.href); u.searchParams.set('presenter', PAIR.id); u.hash = '';
+    try { pw = open(u.href, 'texcast-presenter-' + PAIR.id, 'width=1200,height=760'); } catch (e) { pw = null; }
     if (!pw) { openNotes(true); toast('No presenter window here (pop-ups blocked?): notes shown on this screen', 3000); return; }
-    let heard = false; const t0 = Date.now();
-    const chk = setInterval(() => { if (heard || Date.now() - t0 > 5000) { clearInterval(chk); if (!heard) { openNotes(true); toast('The presenter window did not connect: notes shown here', 3000); } } }, 250);
-    addEventListener('message', function h(e) { if (e.data && e.data.chan === CHAN) { heard = true; removeEventListener('message', h); } });
-    try { const bc = new BroadcastChannel(CHAN); bc.onmessage = () => { heard = true; bc.close(); }; } catch (e) {}
+    const t0 = Date.now();
+    const chk = setInterval(() => { const heard = heardAt >= t0; if (heard || Date.now() - t0 > 5000) { clearInterval(chk); if (!heard) { openNotes(true); toast('The presenter window did not connect: notes shown here', 3000); } } }, 250);
   }
 
   // ---- number entry: digits (B for backups, '.' for a step) then Enter; lapses after 5 s
@@ -449,6 +441,16 @@
     ev.preventDefault(); startPresenting();
   }
   document.addEventListener('keydown', onKey);
+  // a key that a plugin passes on (plugins.js has checked that it is one that moves the slides). It is a wish and not a key press: it
+  // steps the slides, or with Escape closes what lies over them, and reaches no other key's work, no menu and no blank screen (decision 74)
+  function pluginKey(k, mod, repeat) {
+    if (blankC) return;
+    if (k === 'Escape') { if (!repeat) onKey({key: k, preventDefault() {}, repeat: false}); return; }
+    if (menuOn || help.classList.contains('show') || grid.classList.contains('show')) return;
+    if (repeat) { if (Date.now() - lastRep < REPEAT_MS) return; lastRep = Date.now(); }
+    if (NEXT.includes(k)) next(mod); else if (BACK.includes(k)) back(mod); else if (k === 'Home') go(0, 1); else if (k === 'End') end();
+    startPresenting();
+  }
 
   // ---- mouse: right two thirds next, left third back; a drag, a link or a panel does not move
   const NOTAP = 'a,button,input,select,textarea,label,iframe,.component,[contenteditable],.tc-panel,.tc-ctl,.tc-overlay,#tc-strip,#tc-menu';
@@ -507,8 +509,8 @@
   // a #<number>.<step> hash (#3.2, #B1) also opens there; the player itself reads #<name>.<step>
   { const f = fromHash(), p = D.pos; if (f && (f[0] !== p.slide || f[1] !== p.step)) go(f[0], f[1]); }
   const p0 = D.pos; showLinks(p0.slide, p0.step); status();
-  const tell = m => { if (pw && !pw.closed || bcLive) sendP({type: 'addon', m}); };
-  TC.present = {tell, next, back, go, find, setBlank, openGrid, openStrip, openHelp, openNotes, get static() { return staticMode; }};
+  const tell = m => { if (there() || heardAt) sendP({type: 'addon', m}); };
+  TC.present = {tell, pluginKey, next, back, go, find, setBlank, openGrid, openStrip, openHelp, openNotes, get static() { return staticMode; }};
 
   // ================================================================== the presenter window
   function presenter() {
@@ -523,15 +525,15 @@
     // the current and next views are the deck itself, in frames of its own (?mirror): what the room sees,
     // live (glides, morphs, transitions, components, control values, drags); the next one stands still at its step
     const mirrorURL = still => { const u = new URL(location.href); u.searchParams.delete('presenter');
-      u.searchParams.set('mirror', ''); if (still) u.searchParams.set('static', ''); else u.searchParams.delete('static'); u.hash = ''; return u.href; };
+      u.searchParams.set('mirror', PAIR.id); if (still) u.searchParams.set('static', ''); else u.searchParams.delete('static'); u.hash = ''; return u.href; };
     const fr = {};
     for (const [w, still] of [['cur', false], ['nxt', true]]) {
       const box = q('.frame.' + w), f = el('iframe', {src: mirrorURL(still), title: w === 'cur' ? 'Now' : 'Next', tabindex: '-1'}, box);
       el('div', {class: 'end', hidden: ''}, box, 'End of the deck');
       fr[w] = {f, want: null, ready: false};
     }
-    const post = w => { const x = fr[w]; if (x.ready && x.want) try { x.f.contentWindow.postMessage(Object.assign({chan: CHAN}, x.want), '*'); } catch (e) {} };
-    addEventListener('message', e => { const d = e.data; if (!d || d.chan !== CHAN || d.type !== 'mirror-ready') return;
+    const post = w => { const x = fr[w]; if (x.ready && x.want) try { x.f.contentWindow.postMessage(Object.assign({chan: FRAMES}, x.want), PAIR.to); } catch (e) {} };
+    addEventListener('message', e => { const d = e.data; if (!d || d.chan !== FRAMES || d.type !== 'mirror-ready') return;
       for (const w in fr) if (fr[w].f.contentWindow === e.source) { fr[w].ready = true; post(w); dispatchEvent(new CustomEvent('texcast:mirror-ready')); } });
     let user = {}, instant = true;
     function put(w, i, k, inst) {
@@ -542,10 +544,10 @@
     }
     let I = 0, K = 1, blankS = '', got = false, last = 0, t0 = null, held = null, size = 18, pbuf = '', lastB = 0, lastRep = 0;
     const elapsed = () => t0 == null ? 0 : ((held || Date.now()) - t0) / 1000;
-    const send = link(() => window.opener && !window.opener.closed ? window.opener : null, d => {
+    const send = PAIR.link(N, () => window.opener && !window.opener.closed ? window.opener : null, d => {
       last = Date.now();
-      if (d.type === 'drag' && fr.cur.ready) try { fr.cur.f.contentWindow.postMessage({chan: CHAN, type: 'mirror-drag', d: d.d}, '*'); } catch (e) {}
-      if (d.type === 'addon') { addon(d.m); if (fr.cur.ready) try { fr.cur.f.contentWindow.postMessage({chan: CHAN, type: 'mirror-addon', m: d.m}, '*'); } catch (e) {} return; }
+      if (d.type === 'drag' && fr.cur.ready) try { fr.cur.f.contentWindow.postMessage({chan: FRAMES, type: 'mirror-drag', d: d.d}, PAIR.to); } catch (e) {}
+      if (d.type === 'addon') { addon(d.m); if (fr.cur.ready) try { fr.cur.f.contentWindow.postMessage({chan: FRAMES, type: 'mirror-addon', m: d.m}, PAIR.to); } catch (e) {} return; }
       if (d.type !== 'state') return;
       if (got && t0 == null && (d.i !== I || d.k !== K)) t0 = Date.now();   // the timer starts with the first move
       got = true; I = clamp(d.i, 0, N - 1); K = clamp(d.k, 1, D.steps(I)); blankS = d.blank || '';
@@ -606,7 +608,7 @@
     const root = document.documentElement;
     root.classList.add('tc-mirror'); if (Q.has('static')) root.classList.add('tc-static');
     let at = null, inst = true;
-    addEventListener('message', e => { const d = e.data; if (!d || d.chan !== CHAN || e.source !== parent) return;
+    addEventListener('message', e => { const d = e.data; if (!d || d.chan !== FRAMES || e.source !== parent) return;
       if (d.type === 'mirror-drag') { if (D.drag) D.drag(d.d.id, d.d); return; }
       if (d.type === 'mirror-addon') { addon(d.m); return; }
       if (d.type !== 'mirror') return;
@@ -617,7 +619,7 @@
       }
       if (d.user && D.setUser) D.setUser(i, d.user);
     });
-    try { parent.postMessage({chan: CHAN, type: 'mirror-ready'}, '*'); } catch (e) {}
+    try { parent.postMessage({chan: FRAMES, type: 'mirror-ready'}, PAIR.to); } catch (e) {}
     TC.present = {mirror: true};
   }
 })();

@@ -25,7 +25,7 @@ Played animations (\\tcPlay) go on their slide as JSON (.tc-plays), with the par
 move, from --parts (svgparts.py); play.js draws them. So do the parts of symbol morphs (.tc-morphparts).
 Morph versions (\\tcPut[morph=..]) are layers too, listed on their slide (data-morphs); the
 player shows the version of each step and glides one into the next.
---present adds the presenting add-on (present.js, present.css): remote and keyboard keys, an
+--present adds the presenting add-on (present.js, pair.js, present.css): remote and keyboard keys, an
 overview grid, a filmstrip, black and white screens, full screen, a presenter window with the
 next step, a clock and a timer, a menu, touch gestures and a help overlay. --loop adds the
 looping add-on (loop.js): each slide's steps play over and over by themselves, with a button
@@ -561,12 +561,14 @@ def main():
     if a.present:
         with open(os.path.join(HERE, 'present.css'), encoding='utf-8') as f:
             css += f.read()
+        with open(os.path.join(HERE, 'pair.js'), encoding='utf-8') as f:
+            add = script(f.read())
         with open(os.path.join(HERE, 'present.js'), encoding='utf-8') as f:
-            add = f.read()
+            add += script(f.read())
         if a.notes:
             notes = json.dumps(read_notes(a.notes), ensure_ascii=False).replace('</', '<\\/')
             head += f'<script type="application/json" id="tc-notes">{notes}</script>'
-        tail = script(add)
+        tail = add
     addons = (['present'] if a.present else []) + (['loop'] if a.loop else []) + (['guide'] if a.guide else [])
     opts = []
     if addons:
