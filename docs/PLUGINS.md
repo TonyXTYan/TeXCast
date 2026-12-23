@@ -87,7 +87,9 @@ steps2html: 5 slides, ..., plugins: chsh-game (can connect to https://game.examp
 
 It can ask the player for only these things: to show a line of status, to offer up to eight host
 buttons, to feed the presenter window's picture, and to pass on the keys that step the deck (page
-keys, arrows, Space, Home, End, Escape), so a clicker still works after a click inside it.
+keys, arrows, Space, Home, End, Escape), so a clicker still works after a click inside it. The player checks these itself: it takes
+a key only from the plugin that has the keyboard, only from this list, and only to step the slides or, with Escape, to close what lies over
+them. While the screen is black or white it takes none, and the keyboard goes back to the slides.
 
 One limit to know: a browser cannot stop a frame from opening another address in itself, and an
 address can carry data out. A plugin that tries is shut down at once, but it could have sent away

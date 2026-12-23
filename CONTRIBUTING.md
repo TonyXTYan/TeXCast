@@ -28,7 +28,7 @@ computer, run the first two, and then those for what you changed:
 ```sh
 l3build check                      # the package: unit tests in testfiles/
 sh tests/examples.sh               # every example, in every mode
-for t in play tween motion player plugins stress film stills; do node tests/$t.test.js; done   # the scripts, one file each
+for t in play tween motion player pair plugins stress film stills; do node tests/$t.test.js; done   # the scripts, one file each
 python3 -I tests/docs_test.py      # the guides against the code (--site: also build them and their examples)
 python3 -I tests/credits_test.py   # everything TeXCast uses is credited
 python3 -I tests/gallery_test.py --site   # the gallery
@@ -44,7 +44,7 @@ These run in workflows of their own, when something they test has changed:
 
 | Workflow | Runs | Needs |
 |---|---|---|
-| Browsers | `tests/browsers/check.mjs`, `stress.mjs`, `ids.mjs` and `options.mjs`: Chromium, Firefox and WebKit ([Browser check](docs/BROWSER-CHECK.md#in-automatic-tests)) | Playwright |
+| Browsers | `tests/browsers/check.mjs`, `stress.mjs`, `ids.mjs`, `options.mjs` and `present.mjs`: Chromium, Firefox and WebKit ([Browser check](docs/BROWSER-CHECK.md#in-automatic-tests)) | Playwright |
 | Film | `sh tests/film.sh`: films a deck and measures its pictures | Chrome, ffmpeg |
 | Plugins | `tests/plugins/live.mjs`: the CHSH Game plugin with a game on the test machine | Chrome |
 | Compatibility | `sh tests/compat/run.sh`: figures in each class, with both engines ([Compatibility](docs/COMPATIBILITY.md)) | the classes |

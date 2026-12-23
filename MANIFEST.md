@@ -23,7 +23,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `html/stills.js`: PDF stills of components
 - `html/play.js`: played animations and symbol morphs (player and PDFs); `html/plays.js`: their PDF pictures;
   `html/svgparts.py`: takes an object's page apart into glyphs and lines
-- `html/present.js`, `html/present.css`: presenting add-on for the HTML player
+- `html/present.js`, `html/pair.js`, `html/present.css`: presenting add-on for the HTML player, and how its two windows find each other
 - `pages/gallery.py`: install the example gallery, render print views and format source downloads
 - `html/loop.js`: looping add-on for the HTML player (figures that play by themselves)
 - `html/film.js`: films an HTML deck as a GIF, MP4, MOV or WebM (`texcast -A`)
@@ -50,7 +50,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 ## Tests
 
 - `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`, `tests/play.test.js`,
-  `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/html.sh`, `tests/ids.sh`, `tests/browsers/ids.mjs`, `tests/options.sh`, `tests/browsers/options.mjs`, `tests/gallery_test.py`,
+  `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/pair.test.js`, `tests/present/`, `tests/browsers/present.mjs` (the presenter window), `tests/html.sh`, `tests/ids.sh`, `tests/browsers/ids.mjs`, `tests/options.sh`, `tests/browsers/options.mjs`, `tests/gallery_test.py`,
   `tests/docs_test.py` (the guides and the command list), `tests/credits_test.py` (credits and notices),
   `tests/plugins.test.js`, `tests/plugins.sh`, `tests/plugins/live.mjs` (plugins), `tests/browsers/check.mjs` (the browser check),
   `tests/stress.test.js`, `tests/browsers/stress.mjs` (the stress test),

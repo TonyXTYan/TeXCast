@@ -209,6 +209,8 @@ build time. The HTML stays one file and the build stays as fast as before.
 
 ## 23. The presenter window talks through the browser, not a server
 
+> **Changed** by decision 74: the two windows are paired by an id, and `postMessage` comes first.
+
 The presenter window is the same HTML file opened with `?presenter`. It talks to the
 slides window through `BroadcastChannel`, falling back to `postMessage` with its opener,
 so it also works from a file opened from disk. There is no server and nothing leaves the
@@ -1004,3 +1006,20 @@ overlays outside TeXCast's own slides follow too. `tests/options.sh` holds the t
 LaTeX and TikZ read `.5`, `5.`, `+5` and `05`, and JSON does not. Reading the manifest leniently would take a change in each of its readers, ours and
 other people's, so the package writes such a number the way JSON wants it. One that JSON can read is left exactly as it was typed, so that the manifests of
 existing documents do not change.
+
+## 74. The windows of a presentation are a pair, and a plugin's keys are wishes
+
+A deck can be open twice in one browser, and each copy is a presentation of its own. So each copy makes a random id of 128 bits when it opens and gives it to the presenter window it opens. Messages carry the id, and
+`postMessage` also tells which window sent one, so a window hears only the one it belongs to. The windows know each other from the moment one
+opens the other, and that works from a file too, so `postMessage` is now the first way and `BroadcastChannel`, with the id in its name, is left for browsers that
+keep the two apart. One way at a time also means that no message arrives twice.
+
+A speaker may reload the slides in the middle of a talk, and the presenter window has to go on. The slides therefore leave their id in `sessionStorage` when the
+page goes and take it out when it comes back. Leaving it there all the time would be simpler, but a browser copies that store when a tab is duplicated, and
+both tabs would then have one id. A presenter window opened by hand at `?presenter` has no id and stays unconnected; P is the way to open one.
+
+A plugin's frame passes on the keys that move the slides (decision 55). A page cannot see
+what happens inside the frame, so the player does its own checking: the key is in the list, the frame has the keyboard, and the key is
+carried out as a move, not as a key press that every other part of the player would hear as well. Escape closes what lies over the slides. A
+black screen is the speaker's, so a plugin's key does not end it. For that the keyboard has to leave the plugin when the screen turns black, or a clicker would do
+nothing; it also leaves when the plugin's slide does.

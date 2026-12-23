@@ -99,11 +99,25 @@
     if (m.type === 'ready') { if (!s.up) { s.up = true; sync(); } }
     else if (m.type === 'status') { s.state = WORDS.includes(m.state) ? m.state : ''; s.text = String(m.text || '').slice(0, 200); }
     else if (m.type === 'problem') { s.state = 'problem'; s.text = 'Problem: ' + String(m.text || '').slice(0, 200); console.error('TeXCast plugin ' + s.plugin + ':', m.text); }
-    else if (m.type === 'actions') s.actions = (Array.isArray(m.list) ? m.list : []).slice(0, 8).map(a => ({id: String(a.id).slice(0, 40), label: String(a.label).slice(0, 40), confirm: !!a.confirm}));
+    else if (m.type === 'actions') s.actions = (Array.isArray(m.list) ? m.list : []).filter(a => a && a.id != null).slice(0, 8).map(a => ({id: String(a.id).slice(0, 40), label: String(a.label).slice(0, 40), confirm: !!a.confirm}));
     else if (m.type === 'share') { s.shared = m.data; if (role === 'deck' && PR.tell) PR.tell({k: 'shared', key: s.key, data: m.data}); return; }
-    else if (m.type === 'key') { document.dispatchEvent(new KeyboardEvent('keydown', {key: String(m.key), shiftKey: !!m.shift, repeat: !!m.repeat, bubbles: true, cancelable: true})); return; }
+    else if (m.type === 'key') { key(s, m); return; }
     else return;
     changed();
+  }
+
+  // a key pressed inside a plugin (plugin-frame.js), so that a clicker still works after a click in there. The frame passes on only the
+  // keys that move the slides, but what comes out of a frame is the plugin's word: so the list is checked here, the frame must be the
+  // one that has the keyboard, and the key is acted on as a move and not pressed again on the page (decision 74)
+  const NEXT = ['PageDown', 'ArrowRight', 'ArrowDown', ' '], BACK = ['PageUp', 'ArrowLeft', 'ArrowUp'];
+  function key(s, m) {
+    const k = m.key; if (role !== 'deck' || document.activeElement !== s.frame || ![...NEXT, ...BACK, 'Home', 'End', 'Escape'].includes(k)) return;
+    if (k === 'Escape' && !panel.hidden) open(false);
+    else if (PR.pluginKey) PR.pluginKey(k, !!m.shift, !!m.repeat);
+    else if (k === 'ArrowDown' || k === 'ArrowUp') return;   // (the plain player leaves these alone)
+    else if (NEXT.includes(k)) D.next(); else if (BACK.includes(k)) D.prev();
+    else if (k === 'Home') D.show(0, 1, true); else if (k === 'End') D.show(S.length - 1, 1, true);
+    else if (D.explore) D.explore(false);
   }
 
   // the step on screen: put each running session at its place, hide the rest, offer the ones to start
@@ -114,7 +128,7 @@
       const v = now.find(v => v.session === s.key);
       if (role === 'deck' && v && !s.on && v.start === 'show' && !s.halted) { start(s); return; }
       if (!v) {
-        if (s.at) { s.at = null; s.frame.classList.remove('on', 'tc-glide'); post(s, {type: 'hide'}); }
+        if (s.at) { s.at = null; if (document.activeElement === s.frame) s.frame.blur(); s.frame.classList.remove('on', 'tc-glide'); post(s, {type: 'hide'}); }
         const p = VIEWS.flat().find(x => x.session === s.key);
         if (s.on && role === 'deck' && p.keep === 'slide' && !VIEWS[D.pos.slide].some(x => x.session === s.key)) stop(s);
         return;

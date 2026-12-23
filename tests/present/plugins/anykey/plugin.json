@@ -1,0 +1,8 @@
+{
+  "name": "anykey",
+  "title": "Any key",
+  "version": "1.0.0",
+  "api": 1,
+  "license": "LPPL-1.3c",
+  "scripts": ["anykey.js"]
+}

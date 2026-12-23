@@ -6,6 +6,10 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features and fixes; existing documents build and look the same.
 
+- The slides window and its presenter window are now a pair: two open copies of a deck each have their own and no longer move each other, and either window
+  can be reloaded. New `tools/html/pair.js`, `tests/pair.test.js`, `tests/browsers/present.mjs`. Decision 74.
+- The keys that a plugin passes on are checked by the player and act only as moves (and Escape as closing what is open). A black or white screen takes the
+  keyboard back from a plugin or an embedded page, so the next key works at once. Decision 74.
 - New: `\tcUseScript{<files>}` loads the scripts that `script=` on `\tcAnim` and `\tcPut` names. Before, only the file of a component could define one. Decision 71.
 - Fixed: a number such as `.5`, `5.`, `+5` or `05` (in `at=`, `duration=`, `params=`, `\tcLabel`, `\tcControl`, captions and morphs) stopped the HTML and the
   stills of components. Decision 72.

@@ -137,9 +137,12 @@ already glide from step to step (see `examples/morph`); `examples/guided` does b
 P opens a second window with the current step, the next step, your notes for this slide
 (the note for the current step is marked), a clock and a timer. The timer starts with the
 first move; click it to pause, press R in that window to restart it. `+` and `−` change the
-size of the notes. Keys pressed in the presenter window move the slides window. The two
-windows talk through `BroadcastChannel`, or `postMessage` where that is not available. If
-the window cannot open (pop-ups blocked) or does not connect, the notes open on the main
+size of the notes. Keys pressed in the presenter window move the slides window.
+
+The two windows belong together: each copy of a deck that you open has a presenter window of its own, and two
+copies never move each other. You can reload either window and go on. If you close the slides and open them again, press P
+there for a new presenter window; the old one says that it is not connected. The windows talk inside the browser, and nothing goes over
+the network. If the window cannot open (pop-ups blocked) or does not connect, the notes open on the main
 screen instead.
 
 ## Speaker notes
