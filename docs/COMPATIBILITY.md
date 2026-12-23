@@ -60,7 +60,7 @@ its figure deck as looping HTML and PDF, and, from an experiment before `-W`, th
 Ubuntu's LaTeXML with each figure shown live from the figure deck; and the beamer deck's PDFs
 and HTML) as the run's `compat-preview` artifact. Started by hand on a `claude/dev/<name>` branch it
 then runs `pages.yml`, which publishes the site with every current preview: this one at
-`dev/<name>/`, listed on the previews page `dev/` and in `previews.json` (decision 45). Its pages
+`dev/<name>/`, listed on the previews page `dev/` and in `previews.json` (decisions 45 and 73). Its pages
 ask search engines not to index them, and the preview stays until the branch is deleted.
 
 ## Adding a class

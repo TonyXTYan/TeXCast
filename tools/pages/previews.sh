@@ -5,6 +5,8 @@
 #
 # A preview is the newest unexpired Actions artifact whose name ends in "-preview" (the compatibility workflow's
 # is "compat-preview") from a branch named claude/dev/<name> that still exists. It goes to SITE/dev/<name>/.
+# A name with characters that do not belong in an address (another "/", "+", ..) has them turned into "-" and gets
+# the start of a hash of the branch's name after it, so two branches never share an address (decision 73).
 # Deleting the branch, or the artifact expiring, drops the preview at the next deploy. Needs gh, jq and unzip,
 # and a token that can read Actions artifacts. SITE/dev/index.html lists the previews and asks not to be
 # indexed; previews.json (schema 1, tools/pages/previews_manifest.py) lets an index of the account's sites
@@ -44,17 +46,30 @@ while :; do                                     # every unexpired artifact, a pa
 done
 sort -t "$(printf '\t')" -k4,4r -k1,1nr "$tmp/list" >"$tmp/artifacts"
 
+# where a branch's preview goes: its own name, or, when that has to be changed for an address, the changed name and a hash of the
+# branch's. It depends on nothing but the branch, so an address stays the same whichever other branches come and go
+address() {
+  short=${1#claude/dev/}
+  safe=$(printf '%s' "$short" | LC_ALL=C tr -c 'A-Za-z0-9._-' '-')
+  if [ "$safe" = "$short" ] && [ "$safe" != index.html ]; then printf '%s' "$safe"; return; fi   # (index.html is the list of previews)
+  printf '%s-%s' "$safe" "$(printf '%s' "$1" | git hash-object --stdin | cut -c1-8)"
+}
+text() { printf '%s' "$1" | sed 's/&/\&amp;/g;s/</\&lt;/g;s/>/\&gt;/g'; }
+
 set --
 rows=
+: >"$tmp/done"
 while IFS="$(printf '\t')" read -r id branch sha date; do
   grep -qxF "$branch" "$tmp/branches" || continue
-  name=$(printf '%s' "${branch#claude/dev/}" | tr -c 'A-Za-z0-9._-' '-')
-  [ -e "$site/dev/$name" ] && continue          # an older artifact from the same branch
+  grep -qxF "$branch" "$tmp/done" && continue    # an older artifact from the same branch
+  printf '%s\n' "$branch" >>"$tmp/done"
+  name=$(address "$branch")
+  if [ -e "$site/dev/$name" ]; then echo "previews: $branch and another branch both want dev/$name/" >&2; exit 1; fi
   gh api "repos/$repo/actions/artifacts/$id/zip" >"$tmp/a.zip"
   mkdir -p "$site/dev/$name" && unzip -q "$tmp/a.zip" -d "$site/dev/$name"
   echo "preview: $branch at $sha ($date) -> dev/$name/"
   set -- "$@" --preview "$branch" "dev/$name/" "$sha"
-  rows="$rows  <li><a href=\"$name/\">$name</a>: branch <code>$branch</code> at <code>$sha</code>, built $(printf '%s' "$date" | cut -c1-16 | tr T ' ') UTC</li>
+  rows="$rows  <li><a href=\"$name/\">$name</a>: branch <code>$(text "$branch")</code> at <code>$sha</code>, built $(printf '%s' "$date" | cut -c1-16 | tr T ' ') UTC</li>
 "
 done <"$tmp/artifacts"
 rm -rf "$tmp"

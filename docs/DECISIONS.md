@@ -1007,6 +1007,17 @@ LaTeX and TikZ read `.5`, `5.`, `+5` and `05`, and JSON does not. Reading the ma
 other people's, so the package writes such a number the way JSON wants it. One that JSON can read is left exactly as it was typed, so that the manifests of
 existing documents do not change.
 
+## 73. A branch preview's address comes from its branch alone
+
+A preview lies at `/dev/<name>/`, with the branch's name after `claude/dev/` (decision 45). Characters that do not belong in an address became `-`, so `a/b`, `a+b` and
+`a-b` shared one address, and only the newest of them was on the site. A name that is changed this way now ends in eight digits of a hash of the
+branch's full name: `a/b` is at `/dev/a-b-` and those digits.
+
+The digits could be added only when two branches do meet. Then a preview would move, and links to it break, when somebody starts another branch. An encoding that
+can be read back (`a%2Fb`) needs a second round of escaping in every link and in the folder's name, and `previews.json` already says which branch an
+address belongs to. Names that need no change keep the address they had. If two branches still wanted one address, the deploy stops and names it, and
+the site stays as it was.
+
 ## 74. The windows of a presentation are a pair, and a plugin's keys are wishes
 
 A deck can be open twice in one browser, and each copy is a presentation of its own. So each copy makes a random id of 128 bits when it opens and gives it to the presenter window it opens. Messages carry the id, and

@@ -36,6 +36,7 @@ sh tests/html.sh                   # the HTML player, with and without the prese
 sh tests/ids.sh                    # slides whose objects share an id
 sh tests/options.sh                # numbers, mode=handout, scripts and embeds
 sh tests/plugins.sh                # decks with plugins
+sh tests/previews.sh               # the addresses of branch previews on the site
 sh tests/web.sh                    # web editions (TEXCAST_CONVERTER chooses the converter)
 sh tests/compat/readers.sh DEST    # a web edition in each journal and thesis class
 ```
