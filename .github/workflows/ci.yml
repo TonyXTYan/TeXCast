@@ -30,6 +30,7 @@ jobs:
           node tests/player.test.js
           node tests/plugins.test.js
           node tests/stress.test.js
+          node tests/film.test.js
           python3 -I tests/docs_test.py
           python3 -I tests/credits_test.py
           python3 -I tests/gallery_test.py --site

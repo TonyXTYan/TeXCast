@@ -203,7 +203,8 @@
 \newcommand\texcast@figlayer[7]{% scale offx offy node-options x y content
   \ifdim#1pt=1pt \node[#4] at ({#5+#2},{#6+#3}) {#7};%
   \else\node[#4,scale=#1,transform shape] at ({#1*(#5+#2)},{#1*(#6+#3)}) {#7};\fi}
-\AtEndDocument{\iftexcast@layers\texcast@layerqueue\fi}
+% (\TeXCastOnly names slides, and these pages have no name: they are wanted whenever their slide was)
+\AtEndDocument{\iftexcast@layers\let\beamer@framerestriction\@undefined\texcast@layerqueue\fi}
 %
 % ---------------------------------------------------------------- morphs
 % \tcPut[morph=<name>, ..]{content}: one version of a morphing object. Put several versions,

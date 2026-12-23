@@ -56,6 +56,7 @@ tools/texcast -H paper.tex
 
 builds the paper, and also `paper-figures.html` and `paper-figures.pdf`: every figure that the paper takes with `\tcSlide`, as a deck in
 which each figure loops by itself. L stops and starts the loop. This is the thing to put on a website beside a paper.
+`-A gif` makes [a GIF of each figure](BUILDING.md#a-gif-or-a-video), and `-A mp4` or `-A mov` a video.
 
 Commands of your own that the figures use go in a file named by `deck-preamble=` in `\usepackage`, so that the figure deck
 knows them too. A figure written straight into the paper is left out, and the build says so.

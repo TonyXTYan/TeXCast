@@ -1,0 +1,76 @@
+name: Film
+# GIFs and videos of decks (tools/texcast -A, tools/html/film.js, docs/BUILDING.md): the tests, in the runner's Chrome.
+# By hand, it films any deck that is on the web: give the page's address, and settings such as steps=light.2-4 width=640.
+# The films are kept as the run's "films" artifact.
+on:
+  push:
+    branches: [main, 'claude/dev/**']
+    paths: ['tools/html/**', 'tools/texcast', 'tex/**', 'tests/film.sh', 'tests/film.test.js', 'tests/film/**', '.github/workflows/film.yml']
+  workflow_dispatch:
+    inputs:
+      page:
+        description: "Address of an HTML deck made with TeXCast (empty: run the tests)"
+      settings:
+        description: "steps=light+scatter.2-4 hold=1 width=640 fps=25 dark=on each"
+      formats:
+        description: "any of gif mp4 mov webm"
+        default: gif mp4
+concurrency:
+  group: film-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: TeX Live 2023, Poppler and librsvg (see VERSIONS.md)
+        if: ${{ !inputs.page }}
+        run: |
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin python3-pypdf
+      - name: Run the tests
+        if: ${{ !inputs.page }}
+        run: |
+          node tests/film.test.js
+          sh tests/film.sh build/films
+      - name: Film the page
+        if: ${{ inputs.page }}
+        env:
+          PAGE: ${{ inputs.page }}
+          SETTINGS: ${{ inputs.settings }}
+          FORMATS: ${{ inputs.formats }}
+        run: |
+          mkdir -p build/films
+          set -f
+          for f in $FORMATS; do set -- "$@" "build/films/film.$f"; done
+          node tools/html/film.js "$PAGE" "$@" $SETTINGS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: films
+          path: build/films
+          retention-days: 7
+      - name: Films, in the log for a reader without the artifact
+        if: always()
+        run: |
+          for f in build/films/*; do case $f in *.mov) continue;; esac; [ -f "$f" ] || continue; echo "FILM $(basename "$f") $(sha256sum <"$f" | cut -c1-64)"; base64 -w 100000 "$f" | sed "s/^/PART $(basename "$f") /"; done
+  mac:   # QuickTime Player, Keynote and Final Cut play with AVFoundation: ask it to open the films
+    if: ${{ !cancelled() && !inputs.page }}
+    needs: film
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: films
+          path: build/films
+      - name: Open the films
+        run: swift tests/film/plays.swift build/films/film.mp4 build/films/film.mov build/films/prores.mov

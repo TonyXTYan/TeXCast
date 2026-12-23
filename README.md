@@ -118,6 +118,8 @@ with `latexmk -lualatex`.
   margin notes, margin figures and chapter contents. KOMA-Script,
   memoir and classicthesis work too, with [latexml-oxide](docs/PAPERS.md#choosing-the-converter), the converter it prefers;
   LaTeXML does for the rest. The gallery's book, theses, journal and article are built this way from `examples/`. See decisions 47 and 64.
+- **GIFs and videos**: `tools/texcast -A gif,mp4 talk.tex` (or `mov`, `webm`) films the deck as it plays, every transition and animation
+  included, for places where HTML cannot go. See [docs/BUILDING.md](docs/BUILDING.md#a-gif-or-a-video) and decision 69.
 - **Links between decks**: `\tcDeckLink{../02-next/lesson}{Next lesson}` links to the other
   deck's PDF in the PDF and to its HTML in the HTML, so a series of talks or lessons links
   page to page. Links from the PDF now stay clickable in every HTML build (needs `pypdf`),
@@ -174,6 +176,8 @@ sh tests/examples.sh   # builds every example in every mode and checks the resul
 sh tests/html.sh       # the HTML player with and without the presenting add-on
 node tests/tween.test.js  # the tween maths shared by the player and the stills
 node tests/motion.test.js # the ?motion= setting
+node tests/film.test.js   # the clock and the settings of films (-A)
+sh tests/film.sh          # films a deck and measures its pictures (needs Chrome and ffmpeg)
 sh tests/compat/run.sh    # TeXCast figures in REVTeX, Optica, thesis classes and kaobook
 ```
 
