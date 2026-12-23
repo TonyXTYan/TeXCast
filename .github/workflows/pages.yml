@@ -72,7 +72,8 @@ jobs:
         run: |
           sleep 20
           bad=0; n=0
-          check() { code=$(curl -s --retry 3 -o /dev/null -w '%{http_code}' "$1"); n=$((n+1)); [ "$code" = 200 ] || { echo "$code $1"; bad=$((bad+1)); }; }
+          # (to a file: before a retry curl empties its output, which it cannot do with /dev/null, and stops with error 23)
+          check() { code=$(curl -s --retry 3 -o "$RUNNER_TEMP/page" -w '%{http_code}' "$1") || code="$code, curl error $?"; n=$((n+1)); [ "$code" = 200 ] || { echo "$code $1"; bad=$((bad+1)); }; }
           links() { curl -fsS "$1" | grep -o 'href="[^"#:]*"' | sed 's/^href="//;s/"$//' | sort -u; }
           for p in $(links "$URL"); do check "$URL$p"; done
           check "$URL"previews.json
