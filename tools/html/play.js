@@ -503,10 +503,13 @@
     if (o.stroke_width != null && (it.s || more.s)) more.sw = lerp(it.s ? it.sw : 0, x.num('stroke_width', .3) * x.S / Math.sqrt(Math.abs(q.m[0] * q.m[3] - q.m[1] * q.m[2]) || 1), u);
     if (o.opacity != null) more.o = lerp(it.o, x.num('opacity', 1), u);
     return Object.keys(more).length ? set(q, more) : q; };
-  const driven = (x, t) => { // shift, rotate, scale and opacity given as formulas in t
-    const F = x.keep('driven', () => { const o = {}; for (const k of ['x', 'y', 'rotate', 'scale', 'opacity']) if (x.o[k] != null) o[k] = real(x.o[k], ['t']); return o; }), v = (k, d) => F[k] ? F[k](t) : d, c = x.o.about ? x.point(x.o.about) : mid(x.bb());
-    const M = mul(move(v('x', 0) * x.S, -v('y', 0) * x.S), mul(about(c[0], c[1], turn(v('rotate', 0) * RAD)), about(c[0], c[1], scaling(Math.max(1e-4, v('scale', 1))))));
-    return x.items.map(it => { const q = moved(it, M); return F.opacity ? faded(q, clamp(v('opacity', 1), 0, 1)) : q; }); };
+  const driven = (x, t) => { // shift, rotate, scale and opacity given as formulas in t; with each, one part at a time, from its number and place
+    const each = yes(x.o.each, false), own = x.o.about ? x.point(x.o.about) : null, F = x.keep('driven', () => { const o = {}; for (const k of ['x', 'y', 'rotate', 'scale', 'opacity']) if (x.o[k] != null) o[k] = real(x.o[k], each ? ['t', 'k', 'n', 'x', 'y'] : ['t']); return o; });
+    const one = (its, c, ...a) => { const v = (k, d) => F[k] ? F[k](t, ...a) : d, M = mul(move(v('x', 0) * x.S, -v('y', 0) * x.S), mul(about(c[0], c[1], turn(v('rotate', 0) * RAD)), about(c[0], c[1], scaling(Math.max(1e-4, v('scale', 1)))))), o = F.opacity ? clamp(v('opacity', 1), 0, 1) : 1;
+      return its.map(it => { const q = moved(it, M); return F.opacity ? faded(q, o) : q; }); };
+    if (!each) return one(x.items, own || mid(x.bb()));
+    const at = x.keep('each', () => x.items.map(it => mid(box([it])))), n = x.items.length;
+    return x.items.flatMap((it, i) => one([it], own || at[i], i + 1, n, at[i][0] / x.S, (x.h - at[i][1]) / x.S)); };
   const sliver = (x, it, a, b, w) => { const g = partial(flat(it), a, b); return g.subs.length ? [line(x, g, x.o.color || mainColour(it), w == null ? (it.s ? wide(it) / x.S : .35) : w)] : []; };
   const flashOf = (x, tw, w) => x.items.filter(it => !it.raw).flatMap((it, i) => { const u = x.sub(i, x.items.length); if (u <= 0 || u >= 1) return []; const hi = lerp(0, 1 + tw, u); return sliver(x, it, Math.max(0, hi - tw), Math.min(1, hi), w == null ? (x.o.stroke_width != null ? x.num('stroke_width', .5) : null) : w); });
   const flow = (x, u) => { const F = x.keep('flow', () => [real(x.need('dx'), ['x', 'y']), real(x.need('dy'), ['x', 'y'])]), T = x.num('virtual_time', 1) * u, n = Math.max(1, Math.ceil(Math.abs(T) * 10)), h = T / n;
@@ -571,7 +574,7 @@
     PhaseFlow: {kind: 'change', ease: 'linear', opts: {dx: 1, dy: 1, virtual_time: 1, about: 1}, run: x => flow(x, x.e)},
     MoveAlongPath: {kind: 'change', opts: {path: 1, turn: 1}, run: x => { const g = x.keep('path', () => { const its = x.other(x.need('path')); return {subs: its.filter(it => !it.raw).slice(0, 1).flatMap(it => flat(it).subs)}; }), q = pointAt(g, x.e), c = mid(x.bb()); return x.items.map(it => moved(it, mul(move(q.p[0] - c[0], q.p[1] - c[1]), yes(x.o.turn, false) ? about(c[0], c[1], turn(q.a)) : ID))); }},
     MaintainPositionRelativeTo: {kind: 'change', late: 1, opts: {to: 1}, run: x => { const id = x.need('to'), a = x.keep('from', () => mid(box(x.was(id)))), b = mid(box(x.other(id))); return x.items.map(it => moved(it, move(b[0] - a[0], b[1] - a[1]))); }},
-    UpdateFromAlphaFunc: {kind: 'change', opts: {x: 1, y: 1, rotate: 1, scale: 1, opacity: 1, about: 1}, run: x => driven(x, x.e)},
+    UpdateFromAlphaFunc: {kind: 'change', opts: {x: 1, y: 1, rotate: 1, scale: 1, opacity: 1, about: 1, each: 1}, run: x => driven(x, x.e)},
     // ---- pointing something out
     Indicate: {kind: 'change', ease: 'there_and_back', opts: {scale_factor: 1, color: 1}, run: x => { const c = mid(x.bb()), k = lerp(1, x.num('scale_factor', 1.2), x.e), M = about(c[0], c[1], scaling(k)); return x.items.map(it => tinted(moved(it, M), accent(x), x.e)); }},
     Wiggle: {kind: 'change', time: 2, ease: 'linear', opts: {scale_value: 1, rotation_angle: 1, n_wiggles: 1, about: 1}, run: x => { const c = x.o.about ? x.point(x.o.about) : mid(x.bb()), b = thereAndBack(x.a), M = mul(about(c[0], c[1], turn(x.num('rotation_angle', 3.6) * RAD * b * Math.sin(x.num('n_wiggles', 6) * Math.PI * x.a))), about(c[0], c[1], scaling(lerp(1, x.num('scale_value', 1.1), b)))); return x.items.map(it => moved(it, M)); }, end: x => x.items},
@@ -599,7 +602,7 @@
       return x.items.filter(it => !it.raw).flatMap(it => { const out = []; if (t >= 1 && a < 1) out.push(line(x, flat(it), C[(i + n - 1) % n], w * (1 - a))); const g = partial(flat(it), rev ? 1 - a : 0, rev ? 1 : a); if (g.subs.length && a > 0) out.push(line(x, g, C[i], w)); return out; }); }},
     AlwaysRotate: {kind: 'always', opts: {rate: 1, about: 1}, run: x => turned(x, x.num('rate', 20) * RAD * x.T)},
     AlwaysShift: {kind: 'always', opts: {direction: 1, rate: 1}, run: x => { const d = x.dir('direction', [1, 0]), s = x.num('rate', 1) * x.S * x.T; return x.items.map(it => moved(it, move(d[0] * s, -d[1] * s))); }},
-    UpdateFromFunc: {kind: 'always', opts: {x: 1, y: 1, rotate: 1, scale: 1, opacity: 1, about: 1}, run: x => driven(x, x.T)},
+    UpdateFromFunc: {kind: 'always', opts: {x: 1, y: 1, rotate: 1, scale: 1, opacity: 1, about: 1, each: 1}, run: x => driven(x, x.T)},
     TracedPath: {kind: 'trace', time: 0, opts: {color: 1, stroke_width: 1, dissipating_time: 1}},
     // ---- on and off
     Add: {kind: 'intro', time: 0, opts: {}, run: x => x.items}, Remove: {kind: 'outro', time: 0, opts: {}, run: () => []}, Wait: {kind: 'wait', opts: {}},

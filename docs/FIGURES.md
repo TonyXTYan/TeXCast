@@ -120,6 +120,9 @@ TeXCast.component('field', {
 ```
 
 The stills of such a component are made in Chrome, when `tools/texcast` finds one.
+
+A figure may be drawn once while its slide is still hidden, and some browsers then show WebGL as a black frame. Ask for the picture to be kept,
+`getContext('webgl2', {preserveDrawingBuffer: true})`, and draw again when an `IntersectionObserver` sees the canvas.
 A component's script runs in the deck's own page, so use only scripts you trust.
 
 ## Sliders and buttons
