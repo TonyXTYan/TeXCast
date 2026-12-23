@@ -10,11 +10,11 @@
   const role = Q.has('presenter') ? 'presenter' : Q.has('mirror') ? 'mirror' : 'deck';
   const KEY = 'texcast-pair:' + location.pathname;
   const fresh = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
-  let used = false;   // another window has been heard
   // The slides keep their id over a reload, so that their presenter window goes on. It is stored only while the page is away: a tab
   // that is duplicated copies the store, and would share the id of the slides it was copied from.
   function kept() { try { const v = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); return /^[0-9a-f]{32}$/.test(v) ? v : null; } catch (e) { return null; } }
-  const id = role === 'deck' ? kept() || fresh() : Q.get(role) || '';
+  const old = role === 'deck' ? kept() : null, id = role === 'deck' ? old || fresh() : Q.get(role) || '';
+  let used = !!old;   // there is a presenter window: it has been heard, now or before a reload
   if (role === 'deck') {
     addEventListener('pagehide', () => { if (used) try { sessionStorage.setItem(KEY, id); } catch (e) {} });
     addEventListener('pageshow', e => { if (e.persisted) kept(); });

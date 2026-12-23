@@ -128,7 +128,7 @@
       const v = now.find(v => v.session === s.key);
       if (role === 'deck' && v && !s.on && v.start === 'show' && !s.halted) { start(s); return; }
       if (!v) {
-        if (s.at) { s.at = null; if (document.activeElement === s.frame) s.frame.blur(); s.frame.classList.remove('on', 'tc-glide'); post(s, {type: 'hide'}); }
+        if (s.at) { s.at = null; if (document.activeElement === s.frame) D.keysBack(); s.frame.classList.remove('on', 'tc-glide'); post(s, {type: 'hide'}); }
         const p = VIEWS.flat().find(x => x.session === s.key);
         if (s.on && role === 'deck' && p.keep === 'slide' && !VIEWS[D.pos.slide].some(x => x.session === s.key)) stop(s);
         return;

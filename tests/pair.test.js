@@ -42,7 +42,8 @@ for (const site of ['https:', 'file:']) {
   test(site + ' after a reload the slides know their presenter window, and it them', () => {
     const net = [], [s, p] = pair(net, {site}); p.send({type: 'hello'}); s.fire('pagehide'); net.splice(net.findIndex(c => c.onmessage && c.name.includes(s.pair.id)), 1);
     const again = page(net, {site, store: s.store}).join(null); assert.strictEqual(again.pair.id, s.pair.id);
-    p.join(again); p.send({type: 'hello'}); assert.strictEqual(flush(again), 'hello'); assert.strictEqual(s.store.size, 0, 'the id is stored only while the page is away');
+    again.fire('pagehide'); const twice = page(net, {site, store: s.store}).join(null); assert.strictEqual(twice.pair.id, s.pair.id, 'reloaded again before the presenter window has spoken');
+    p.join(twice); p.send({type: 'hello'}); assert.strictEqual(flush(twice), 'hello'); assert.strictEqual(s.store.size, 0, 'the id is stored only while the page is away');
   });
 }
 test('where the windows do not know each other, the site\'s channel joins them', () => {

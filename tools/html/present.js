@@ -148,7 +148,7 @@
   function slideJump(d) { const p = D.pos;
     if (d < 0) go(p.step > 1 ? p.slide : p.slide - 1, 1); else if (p.slide + 1 < N) go(p.slide + 1, 1); else toast('Last slide of the deck'); }
   function setBlank(c) { blankC = c && blankC !== c ? c : null; blank.className = blankC || '';
-    const a = document.activeElement; if (blankC && a && a.tagName === 'IFRAME') a.blur();   // the keys come back to the deck, not to a page under the blank
+    if (blankC) D.keysBack();   // from a page under the blank
     announce(); sendState(); }
 
   // ---- links from the PDF: shown on the steps whose pages carry them

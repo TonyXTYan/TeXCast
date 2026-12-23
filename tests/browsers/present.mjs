@@ -71,12 +71,12 @@ for (const n of engines) {
       await inside(); await T('it can pass on the keys that move the slides', async () => { for (const [k, want] of [['PageDown', '2.2'], ['PageUp', '2.1'], ['ArrowRight', '2.2'], ['ArrowLeft', '2.1'], [' ', '2.2']]) { await say(k); await at(p, want); }
         await say('End'); await at(p, '4.1'); await inside(); await say('Home'); await at(p, '1.1'); });
       await inside(); await T('and no other', async () => { const was = await state(); for (const k of [...'gobwfsdpnathreickvl?.,[]3', 'F5', 'Tab', 'Enter', 'Backspace', 'ContextMenu', 'constructor', '', null, 7, ['PageDown']]) { await say(k); await sleep(20); assert.strictEqual(await state(), was, 'after ' + JSON.stringify(k)); } await sleep(300); assert.strictEqual(await state(), was); assert.strictEqual(opened.length, 0); });
-      await T('nor any while the keyboard is elsewhere', async () => { await p.evaluate(() => document.activeElement.blur()); assert.ok(!await has()); await say('PageDown'); await sleep(200); assert.strictEqual(await pos(p), '2.1'); });
+      await T('nor any while the keyboard is elsewhere', async () => { await p.evaluate(() => TeXCast.deck.keysBack()); assert.ok(!await has()); await say('PageDown'); await sleep(200); assert.strictEqual(await pos(p), '2.1'); });
       if (add) {
         const cls = id => p.evaluate(id => document.getElementById(id).className, id);
         await inside(); await T('Escape pressed in it closes the notes', async () => { await p.evaluate(() => TeXCast.present.openNotes(true)); await p.keyboard.press('Escape'); assert.ok(await until(async () => !/show/.test(await cls('tc-notesbox')))); });
         await inside(); await T('a black screen stays until the speaker ends it', async () => { await p.evaluate(() => TeXCast.present.setBlank('black')); assert.ok(!await has(), 'the keyboard is back with the slides'); await f.evaluate(() => window.focus()); for (const k of ['PageDown', 'Escape', 'Home']) await say(k); await sleep(200);
-          assert.strictEqual(await cls('tc-blank'), 'black'); await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('PageDown'); assert.ok(await until(async () => !await cls('tc-blank'))); assert.strictEqual(await pos(p), '2.1'); });
+          assert.strictEqual(await cls('tc-blank'), 'black'); await p.evaluate(() => TeXCast.deck.keysBack()); await p.keyboard.press('PageDown'); assert.ok(await until(async () => !await cls('tc-blank'))); assert.strictEqual(await pos(p), '2.1'); });
       }
       await c.close();
     }
