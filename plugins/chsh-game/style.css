@@ -1,4 +1,4 @@
-/* The CHSH Game plugin. LPPL 1.3c or later (see LICENSE). Sizes in the slide's millimetres (--mm). */
+/* The CHSH Game plugin. Part of TeXCast. LPPL 1.3c or later (see LICENSE). Sizes in the slide's millimetres (--mm). */
 :root{--bar:#2a78d6;--early:#a9c8ee;}
 main{position:absolute;left:0;top:0;font-variant-numeric:tabular-nums;}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(2*var(--mm));}

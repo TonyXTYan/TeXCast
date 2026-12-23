@@ -26,8 +26,8 @@ is a whole deck. How plugins work: [`docs/PLUGINS.md`](../../docs/PLUGINS.md).
 | `rows=` | the most teams the dashboard lists (6) |
 
 - `\tcChshJoin[size=50]`: the code and the address under it on a white card, which dark mode leaves
-  as it is. `\tcChshQR[<mm>]` is the code alone, `\tcChshAddress` the address. LaTeX draws the code (package
-  `qrcode`), so it is in the PDF too and no other site is asked for it.
+  as it is. `\tcChshQR[<mm>]` is the code alone, `\tcChshAddress` the address. LaTeX draws the code (Anders
+  Hendrickson's package [`qrcode`](https://ctan.org/pkg/qrcode)), so it is in the PDF too and no other site is asked for it.
 - `\tcChshGame[view=dashboard, width=142, height=56]` or `view=counts` (46 × 20 mm), with any
   `\tcPlugin` key.
 

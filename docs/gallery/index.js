@@ -29,7 +29,8 @@ function filter() {
       !(a.textContent + ' ' + a.nextElementSibling.firstChild.textContent + ' ' + row.closest('section').querySelector('h2').textContent+' '+a.dataset.id).toLowerCase().includes(q);
     if (!row.hidden) count++;
   }
-  for (const s of library.querySelectorAll('section')) s.hidden = !s.querySelector('article:not([hidden])');
+  // sections with examples only: the credits have none, and stay
+  for (const s of library.querySelectorAll('section:has(article)')) s.hidden = !s.querySelector('article:not([hidden])');
   notice.hidden = !only && count > 0;
   notice.innerHTML = (count ? 'Saved examples.' : only && !saved.size ? 'No saved examples yet.' : 'No matches.') +
     ' <a href="#library">Show all</a>';
