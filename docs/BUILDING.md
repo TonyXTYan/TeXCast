@@ -78,7 +78,7 @@ figures that your own scripts draw. After `gif`, `mp4` or both, separated by com
 | `each` | one film for each slide, `talk-light.gif`. A paper's or thesis's figures are always filmed one by one |
 
 A GIF has 256 colours and grows quickly: with every second, and most of all where the whole slide moves, as a starry sky does. An MP4 of the same
-is often a tenth of the size and sharper. Put it on a web page with
+is sharper, at a quarter of the size or less. Put it on a web page with
 `<video src="talk.mp4" autoplay loop muted playsinline></video>`, and it plays by itself like a GIF. For a smaller GIF, film fewer
 steps, then make it narrower, then lower `fps=`.
 
