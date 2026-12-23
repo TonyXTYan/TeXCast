@@ -187,7 +187,7 @@ are all welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Acknowledgements
 
-TeXCast is built on other people's work. We would like to acknowledge them, and we thank
+We would like to acknowledge and thank:
 
 - the [LaTeX](https://www.latex-project.org/) Project, and Till Tantau and those who carry on [Beamer](https://ctan.org/pkg/beamer) and
   [TikZ](https://ctan.org/pkg/pgf), which set and draw every slide;

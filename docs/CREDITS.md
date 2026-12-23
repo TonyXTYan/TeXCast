@@ -1,7 +1,6 @@
 # Credits
 
-TeXCast is built on other people's work. We would like to acknowledge everyone on this page, and we thank them for
-making their work and sharing it. TeXCast would not exist without them.
+We would like to acknowledge and thank everyone on this page. TeXCast is built on their work.
 
 The page says whose work is part of TeXCast, what TeXCast runs on, and where its ideas come from. None of the people
 here is involved in TeXCast or endorses it, and mistakes in TeXCast are ours.
