@@ -31,10 +31,13 @@ The build script's options are in [Building and options](BUILDING.md), the keys 
 | Option | |
 |---|---|
 | `short` | also define the short names below, where they are free |
-| `mode=` | `slides`, `handout`, `print` or `auto` (default: from the class). Leave it at `auto`: with Beamer the pages come from the class, so a handout is `\documentclass[handout]{beamer}` or `tools/texcast -m handout`, and `mode=handout` alone still gives a page a step |
+| `mode=` | `slides`, `handout`, `print` or `auto` (default: from the class) |
 | `style=` | the [style](SLIDES.md#styles): reads `texcast-style-<name>.tex` (default `default`) |
 | `slides-dir=` | the folder where `\tcSlide` finds slides (default `slides`) |
 | `deck-preamble=` | in a paper or thesis: a file with the macros that its [figure deck](PAPERS.md#the-animated-figures-of-a-paper) needs |
+
+Leave `mode=` at `auto`. With Beamer the pages come from the class, so a handout is `\documentclass[handout]{beamer}` or
+`tools/texcast -m handout`; `mode=handout` alone still gives a page for each step.
 
 ### `\TeXCastSetup`
 
