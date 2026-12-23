@@ -14,6 +14,11 @@ pdftoppm -r 40 "$tmp/paper/paper.pdf" "$tmp/paper-page"
 pdftoppm -r 50.8 "$out/ids.pdf" "$tmp/slides"          # 2 pixels a mm
 pdftoppm -r 50.8 "$out/ids-handout.pdf" "$tmp/handout"
 for p in 1 2 3 4; do pdftotext -f $p -l $p -bbox "$out/ids.pdf" "$tmp/words-$p.html"; done
+if python3 -I -c 'import re,sys
+s=re.findall(r"<section class=\"slide[^>]*>",open(sys.argv[1]).read())
+assert len(s)==7 and all(re.search(r" data-number=\"%d\" data-transition=\"(fade|morph)\""%(i+1),x) for i,x in enumerate(s)) and "data-transition=\"morph\"" in s[6]' "$out/ids.html"; then
+  echo "ok    HTML: every slide has its number and its transition, those with a tcPlay too"
+else echo "FAIL  HTML: a slide has lost its number or its transition"; echo x >"$tmp/failed"; fi
 python3 -I - "$root/tests/ids/ids.json" "$tmp" <<'P'
 import json, re, sys
 from pathlib import Path
@@ -64,3 +69,4 @@ ok = [c for c in seen if c] == ['red', 'blue', 'red']
 print('ok    paper: each figure shows its own picture' if ok else f'FAIL  paper: the figures are {seen}')
 sys.exit(bad or not ok)
 P
+[ ! -e "$tmp/failed" ]
