@@ -965,3 +965,20 @@ without `-A`.
 MP4, MOV and WebM come from the same pictures, so they cost only their encoding. A MOV holds H.264 too, like the MP4, though with more bits and at 1920 pixels:
 every Mac program opens it, and a talk stays a file of megabytes. ProRes 422 is what an editor would rather have, but it is some thirty times
 larger, so it is asked for by name (`prores`).
+
+## 70. A still is drawn without its opening animation, and never waits for ever
+
+Stills that need a browser are pictures that Chrome takes from the command line, on a virtual clock (`--virtual-time-budget`): the page gets three
+seconds to settle and nobody waits for them. A panel of the SR Kit demo opens by turning for 0.9 seconds, timed with `performance.now()`. While a page keeps asking for
+frames that clock can all but stop: measured on GitHub's machines, it moved 0.1 seconds in 650 frames. About a third of that panel's
+pictures hung, some for 40 minutes, and each ended only when the clock had crept through the turn.
+
+So stills ask for reduced motion, as a reader can. A still shows a step as it ends, and a component that respects the setting goes there at once.
+One that ignores it and moves for ever can still hang, so each try has a time limit, and the second try uses the real clock.
+The real clock alone would do too, but it takes a picture when the page has loaded, and a component that draws a little later would be caught halfway.
+
+An error on the page cannot be seen in a picture's exit code, so the page writes it to the console, and `stills.js` reads it there and stops the build. Drawn
+as red text, a misspelled component name would have reached the PDF of a build that passed.
+
+Holding the page's clock, as films do (decision 69), would be exact. It needs a conversation with Chrome for each still, and a still needs one
+moment, not all of them.

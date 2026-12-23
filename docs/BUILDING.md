@@ -135,6 +135,7 @@ After a build it prints the lines of the log that need a look:
 | `TEXCAST_CONVERTER` | what turns the text into HTML for a web edition: `latexml-oxide` (used when it is installed) or `latexml` ([Choosing the converter](PAPERS.md#choosing-the-converter)) |
 | `TEXCAST_LATEXML_TIMEOUT` | seconds that converter may take (600) |
 | `CHROME` | the browser that draws components which need one, and that `-A` films in |
+| `TEXCAST_CHROME_TIMEOUT` | seconds that this browser may take for one try at a component's still (60) |
 
 ## Without the build script
 
