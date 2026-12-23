@@ -1,0 +1,58 @@
+name: Film
+# GIFs and MP4s of decks (tools/texcast -A, tools/html/film.js, docs/BUILDING.md): the tests, in the runner's Chrome.
+# By hand, it films any deck that is on the web: give the page's address, and settings such as steps=light.2-4 width=640.
+# The films are kept as the run's "films" artifact.
+on:
+  push:
+    branches: [main, 'claude/dev/**']
+    paths: ['tools/html/**', 'tools/texcast', 'tex/**', 'tests/film.sh', 'tests/film.test.js', 'tests/film/**', '.github/workflows/film.yml']
+  workflow_dispatch:
+    inputs:
+      page:
+        description: "Address of an HTML deck made with TeXCast (empty: run the tests)"
+      settings:
+        description: "steps=light+scatter.2-4 hold=1 width=640 fps=25 dark=on each"
+concurrency:
+  group: film-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: TeX Live 2023, Poppler and librsvg (see VERSIONS.md)
+        if: ${{ !inputs.page }}
+        run: |
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin python3-pypdf
+      - name: Run the tests
+        if: ${{ !inputs.page }}
+        run: |
+          node tests/film.test.js
+          sh tests/film.sh build/films
+      - name: Film the page
+        if: ${{ inputs.page }}
+        env:
+          PAGE: ${{ inputs.page }}
+          SETTINGS: ${{ inputs.settings }}
+        run: |
+          mkdir -p build/films
+          set -f
+          node tools/html/film.js "$PAGE" build/films/film.gif build/films/film.mp4 $SETTINGS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: films
+          path: build/films
+          retention-days: 7
+      - name: Films, in the log for a reader without the artifact
+        if: always()
+        run: |
+          for f in build/films/*; do echo "FILM $(basename "$f") $(sha256sum <"$f" | cut -c1-64)"; base64 -w 100000 "$f" | sed "s/^/PART $(basename "$f") /"; done

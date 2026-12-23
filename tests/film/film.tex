@@ -1,0 +1,20 @@
+% The deck that tests/film.sh films. Each thing in it moves by a rule that the test knows: a push from a red to a
+% blue slide, a box that a tween moves, and three bars, one drawn by requestAnimationFrame, one by a CSS animation
+% and one by a timer, each across its track in 2 s.
+% Part of TeXCast. LPPL 1.3c or later (see LICENSE).
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\definecolor{filmred}{HTML}{CC0000}
+\definecolor{filmblue}{HTML}{0000CC}
+\begin{document}
+\begin{tcslide}[layout=plain,name=red]{Red}
+  \Put[in=page,align=center]{\tikz[x=1mm,y=1mm]\fill[filmred] (0,0) rectangle (160,90);}
+\end{tcslide}
+\begin{tcslide}[steps=2,layout=plain,name=blue,transition=push]{Blue}
+  \Put[in=page,align=center]{\tikz[x=1mm,y=1mm]\fill[filmblue] (0,0) rectangle (160,90);}
+  \Put[in=page,align=west,at={2}{x=120,duration=1,ease=linear}]{\tikz[x=1mm,y=1mm]\fill[white] (0,0) rectangle (20,20);}
+\end{tcslide}
+\begin{tcslide}[layout=plain,name=bars,transition=none]{Bars}
+  \Component[in=page,align=center,script=bars.js,width=160,height=90]{bars}
+\end{tcslide}
+\end{document}

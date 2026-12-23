@@ -23,6 +23,10 @@ usage: texcast [options] FILE.tex
             to read on screen, with the PDF beside it, contents, View settings (theme, text
             size, figure size, layout) and each \tcSlide figure live in its place, from the
             figure deck (tools/web/edition.py). Needs latexml-oxide or LaTeXML, and Poppler
+  -A LIST   also a film of the deck as it plays, with its transitions and animations: gif, mp4 or
+            both (implies -H). Settings may follow, as in  -A gif,mp4,steps=light+scatter.2-4,hold=1,width=640
+            (tools/html/film.js lists them). For a paper or thesis, one film of each figure.
+            Needs Chrome or Chromium, Node.js and ffmpeg
   -o DIR    output folder (default: build/ beside FILE)
   -f NAMES  only these slides (comma list of slide names): a fast partial build
   -e ENGINE lualatex (default) | pdflatex
@@ -36,10 +40,10 @@ U
 }
 set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-mode= html= out= only= engine=lualatex strict= samples=0 present= notes= loop= web= guide= bar=
-while getopts m:HPNLGC:Wo:f:e:ST:h o; do case $o in
+mode= html= out= only= engine=lualatex strict= samples=0 present= notes= loop= web= guide= bar= film=
+while getopts m:HPNLGC:WA:o:f:e:ST:h o; do case $o in
   C) bar=$OPTARG;;
-  m) mode=$OPTARG;; W) web=1;; H) html=1;; G) html=1 guide=1;; L) html=1 loop=1;; P) html=1 present=1;; N) html=1 present=1 notes=1;; S) strict=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
+  m) mode=$OPTARG;; W) web=1;; H) html=1;; G) html=1 guide=1;; L) html=1 loop=1;; A) html=1 film=$OPTARG;; P) html=1 present=1;; N) html=1 present=1 notes=1;; S) strict=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
   T) samples=$OPTARG;;
   h) usage; exit 0;; *) usage >&2; exit 2;; esac; done
 shift $((OPTIND - 1))
@@ -77,6 +81,14 @@ if [ -z "$beamer" ]; then
   [ -n "$html" ] && echo "note    $base is not a beamer document: its HTML is made from its figure deck, the figures it takes with \\tcSlide as a beamer deck (see docs/COMPATIBILITY.md)"
   html= present= notes= guide=
 fi
+case ,$film, in ,,|*,gif,*|*,mp4,*) ;; *) echo "FAILED  -A takes gif, mp4 or both, then any settings, not $film" >&2; exit 2;; esac
+filmdeck() { # DECK (a path without its ending): film DECK.html as -A asks
+  _d=$1; shift; _ifs=$IFS; IFS=,; set -f
+  for _w in $film; do case $_w in gif|mp4) set -- "$@" "$_d.$_w";; ?*) set -- "$@" "$_w";; esac; done
+  set +f; IFS=$_ifs
+  command -v node >/dev/null || { echo "FAILED  -A needs Node.js"; return 1; }
+  node "$here/html/film.js" "$_d.html" "$@"
+}
 texfile="$base.tex"
 stills="$out/aux/stills"
 latex() { # job pretex: one LaTeX build into $out/aux/<job>; extra latexmk options follow
@@ -151,7 +163,8 @@ one() { # mode
     [ -n "$loop" ] && set -- "$@" --loop
     [ -n "$guide" ] && set -- "$@" --guide
     [ -n "$bar" ] && set -- "$@" --controls "$bar"
-    python3 -I "$here/html/steps2html.py" "$@"
+    python3 -I "$here/html/steps2html.py" "$@" || return 1
+    [ -z "$film" ] || filmdeck "$out/$job" ${figdeck:+each} || return 1
   fi
 }
 status=0
@@ -175,7 +188,7 @@ if [ -n "$web" ] && [ "$status" = 0 ]; then
   deck="$out/aux/$name/$name.texcast-deck.tex"
   set --
   if [ -f "$deck" ] && grep -q '^\\tcSlide{' "$deck"; then
-    ( out=$wdir texfile=$deck base=$name-figures html=1 loop= present= notes= guide= strict= beamer=1; one slides ) >"$wdir/deck.txt" 2>&1 ||
+    ( out=$wdir texfile=$deck base=$name-figures html=1 loop= present= notes= guide= strict= film= beamer=1; one slides ) >"$wdir/deck.txt" 2>&1 ||
       { cat "$wdir/deck.txt"; echo "FAILED  $name: its figure deck, for the web edition"; exit 1; }
     set -- --deck "$wdir/$name-figures.html" --deck-pdf "$wdir/$name-figures.pdf" \
       --deck-manifest "$wdir/aux/$name-figures/$name-figures.texcast.jsonl"
