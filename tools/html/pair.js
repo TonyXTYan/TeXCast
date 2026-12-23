@@ -23,14 +23,19 @@
   const to = /^https?:$/.test(location.protocol) && self.origin !== 'null' ? location.origin : '*';
   // peer(): the window this one is paired with, if it is known; on(message, its window or null); build: messages of another build of the
   // deck, whose slides may differ, are not heard. Answers the function that sends.
+  // Slides that were reloaded know their presenter window only from its messages, and a browser may not say which window sent one (Chrome,
+  // for a file). So until it is answered, the presenter window sends a line of its own along, a message port, and the slides answer on that.
   function link(build, peer, on) {
     const chan = `texcast-pair ${id} ${build}`, ours = d => !!d && d.chan === chan && d.from !== role;
-    const heard = (d, w) => { used = true; on(d, w); };
+    let line = null, answered = false;
+    const heard = (d, w) => { used = answered = true; on(d, w); };
     let bc = null;   // for when the browser keeps the two windows from knowing each other; its name holds the id
-    if (id) try { bc = new BroadcastChannel(chan); bc.onmessage = e => { if (ours(e.data)) heard(e.data, null); }; } catch (e) { bc = null; }
-    if (id) addEventListener('message', e => { if (!ours(e.data)) return; const w = peer(); if (w ? e.source === w : e.source !== window) heard(e.data, e.source); });
+    if (id) try { bc = new BroadcastChannel(chan); bc.onmessage = e => { if (ours(e.data)) { line = null; heard(e.data, null); } }; } catch (e) { bc = null; }
+    if (id) addEventListener('message', e => { if (!ours(e.data)) return; const w = peer(); if (w && e.source ? e.source !== w : e.source === window) return;
+      if (role === 'deck' && e.ports && e.ports[0]) line = e.ports[0]; heard(e.data, e.source); });
+    const port = () => { if (role !== 'presenter' || answered) return []; const c = new MessageChannel(); c.port1.onmessage = e => { if (ours(e.data)) heard(e.data, null); }; return [c.port2]; };
     return m => { if (!id) return; const w = peer(), d = Object.assign({}, m, {chan, from: role});
-      try { if (w) w.postMessage(d, to); else if (bc) bc.postMessage(d); } catch (e) {} };
+      try { if (line) line.postMessage(d); else if (w) { w.postMessage(d, to, port()); answered = false; } else if (bc) bc.postMessage(d); } catch (e) {} };
   }
   TC.pair = {role, id, to, link};
 })();

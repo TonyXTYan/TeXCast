@@ -1027,7 +1027,8 @@ keep the two apart. One way at a time also means that no message arrives twice.
 
 A speaker may reload the slides in the middle of a talk, and the presenter window has to go on. The slides therefore leave their id in `sessionStorage` when the
 page goes and take it out when it comes back. Leaving it there all the time would be simpler, but a browser copies that store when a tab is duplicated, and
-both tabs would then have one id. A presenter window opened by hand at `?presenter` has no id and stays unconnected; P is the way to open one.
+both tabs would then have one id. After a reload the slides may not learn which window speaks to them (Chrome does not say so for a file), so the presenter window sends
+a message port along until it is answered, and the slides answer on that. A presenter window opened by hand at `?presenter` has no id and stays unconnected; P is the way to open one.
 
 A plugin's frame passes on the keys that move the slides (decision 55). A page cannot see
 what happens inside the frame, so the player does its own checking: the key is in the list, the frame has the keyboard, and the key is

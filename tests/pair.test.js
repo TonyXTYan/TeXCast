@@ -12,12 +12,13 @@ function page(net, {site = 'https:', search = '', store = new Map()} = {}) {
   const g = {location: {protocol: site, pathname: '/talk/deck.html', search, origin: site === 'file:' ? 'file://' : origin}, URLSearchParams, Uint8Array, Array, Object,
     crypto: {getRandomValues: a => require('crypto').randomFillSync(a)}, addEventListener: (t, f) => { (L[t] = L[t] || []).push(f); },
     sessionStorage: {getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k)},
+    MessageChannel: class { constructor() { const end = other => ({postMessage: d => this[other].onmessage && this[other].onmessage({data: JSON.parse(JSON.stringify(d))})}); this.port1 = end('port2'); this.port2 = end('port1'); }},
     BroadcastChannel: class { constructor(name) { this.name = name; this.site = site; net.push(this); }
       postMessage(d) { net.filter(c => c !== this && c.name === this.name && site !== 'file:' && c.site === site).forEach(c => c.onmessage({data: JSON.parse(JSON.stringify(d))})); }}};
   g.window = g.self = w; vm.runInNewContext(PAIR, g); w.pair = w.TeXCast.pair;
-  w.take = (d, to, from) => { if (to === '*' || to === origin) w.fire('message', {data: JSON.parse(JSON.stringify(d)), source: from}); };
+  w.take = (d, to, from, ports = []) => { if (to === '*' || to === origin) w.fire('message', {data: JSON.parse(JSON.stringify(d)), source: from, ports}); };
   // pairs it with another window (null: not known); a browser tells who sends, so here the sender is put in for each message
-  w.join = (peer, build = 3) => { w.peer = peer; w.send = w.pair.link(build, () => w.peer && Object.assign(w.peer, {postMessage: (d, to) => w.peer.take(d, to, w)}), d => w.heard.push(d.type)); return w; };
+  w.join = (peer, build = 3) => { w.peer = peer; w.send = w.pair.link(build, () => w.peer && Object.assign(w.peer, {postMessage: (d, to, ports) => w.peer.take(d, to, w.unnamed ? null : w, ports)}), d => w.heard.push(d.type)); return w; };
   return w;
 }
 const pair = (net, o = {}) => { const s = page(net, o), p = page(net, {...o, search: '?presenter=' + s.pair.id}); s.join(p); p.join(s); return [s, p]; };
@@ -46,6 +47,11 @@ for (const site of ['https:', 'file:']) {
     p.join(twice); p.send({type: 'hello'}); assert.strictEqual(flush(twice), 'hello'); assert.strictEqual(s.store.size, 0, 'the id is stored only while the page is away');
   });
 }
+test('reloaded slides answer a presenter window that the browser does not name', () => {
+  const [s, p] = pair([], {site: 'file:'}), old = s.pair.id; p.send({type: 'hello'}); s.fire('pagehide'); const again = page([], {site: 'file:', store: s.store}).join(null);
+  p.join(again); p.unnamed = true; p.send({type: 'hello'}); again.send({type: 'state'}); assert.deepStrictEqual([again.pair.id, flush(again), flush(p)], [old, 'hello', 'state']);
+  p.send({type: 'hello'}); again.send({type: 'state'}); again.send({type: 'drag'}); assert.strictEqual(flush(p), 'state drag');
+});
 test('where the windows do not know each other, the site\'s channel joins them', () => {
   const net = [], [s, p] = pair(net), [t, q] = pair(net); s.peer = p.peer = null; p.send({type: 'cmd'}); s.send({type: 'state'});
   assert.deepStrictEqual([flush(s), flush(p), flush(t), flush(q)], ['cmd', 'state', '', '']);
