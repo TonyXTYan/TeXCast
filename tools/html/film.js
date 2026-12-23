@@ -84,6 +84,8 @@ function clock() {
       const el = D.slides[D.pos.slide], st = el._tc, mo = el._tcm;
       return !!(document.querySelector('.tc-leaving,.tc-ghosts') || st && (st.raf || st.graf) || mo && mo.raf || T.play && T.play.busy && T.play.busy()
         || [...F.anims.values()].some(m => m && isFinite(m.end))); };
+    // the page fades its first step in as it opens; a film starts with that step there
+    F.begin = () => { F.adopt(); for (const [a, m] of F.anims) if (m && a.transitionProperty) { a.finish(); F.anims.delete(a); } };
     F.slides = () => window.TeXCast && TeXCast.deck ? TeXCast.deck.slides.map((el, i) => ({id: el.id, number: el.dataset.number || String(i + 1), steps: TeXCast.deck.steps(i)})) : null;
     F.show = (i, k) => { TeXCast.deck.show(i, k); F.adopt(); F.shown = 1; };
     window.__film = F;
@@ -155,7 +157,7 @@ async function shoot(browser, url, slides, steps, s, scale, dir) {
     if (last === null || did) { last = file(n); fs.writeFileSync(last, Buffer.from((await page.send('Page.captureScreenshot', {format: 'png', optimizeForSpeed: true})).data, 'base64')); }
     else fs.linkSync(last, file(n));   // nothing happened: the same picture again
     n++; };
-  await frame(0);
+  await page.ask('__film.begin()'); await frame(0);
   for (let j = 0; j < steps.length; j++) {
     if (j) await page.ask(`__film.show(${steps[j]})`);
     for (let k = 0; k < MOVES_AT_MOST * s.fps; k++) { await frame(dt); if (!await page.ask('__film.busy()')) break; }

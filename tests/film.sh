@@ -25,7 +25,10 @@ if python3 -I "$root/tests/film/measure.py" "$tmp/gif.rgb" "$tmp/mp4.rgb"; then 
 
 # the same film each time
 node "$root/tools/html/film.js" "$tmp/a/film.html" "$tmp/again.gif" width=640 hold=0.4 >/dev/null
-if cmp -s "$tmp/a/film.gif" "$tmp/again.gif"; then ok "filmed again, the film is the same to the byte"; else bad "filmed again, the film is the same to the byte"; fi
+if cmp -s "$tmp/a/film.gif" "$tmp/again.gif"; then ok "filmed again, the film is the same to the byte"; else bad "filmed again, the film is the same to the byte"
+  ffmpeg -v error -i "$tmp/again.gif" -f rawvideo -pix_fmt rgb24 "$tmp/again.rgb"
+  python3 -I -c 'import sys; a,b=(open(p,"rb").read() for p in sys.argv[1:]); n=640*360*3
+print("      bytes", len(a), len(b)); [print("      picture", i//n, "largest difference", max(abs(x-y) for x,y in zip(a[i:i+n],b[i:i+n]))) for i in range(0,len(a),n) if a[i:i+n]!=b[i:i+n]]' "$tmp/gif.rgb" "$tmp/again.rgb" | head -20; fi
 
 # some steps only, in dark mode, at another speed; one film for each slide
 node "$root/tools/html/film.js" "$tmp/a/film.html" "$tmp/part.gif" steps=blue.2+red width=320 fps=10 hold=0.5 dark=on >/dev/null
@@ -35,7 +38,7 @@ assert p[2]>150 and min(p)>60 and max(q)<30, (p,q)'; then ok "it starts at blue.
 node "$root/tools/html/film.js" "$tmp/a/film.html" "$tmp/each.gif" each steps=red+blue.1 width=320 hold=0.1 >/dev/null
 if [ -s "$tmp/each-red.gif" ] && [ -s "$tmp/each-blue.gif" ] && [ ! -e "$tmp/each.gif" ]; then ok "each: one film for each slide"; else bad "each: one film for each slide"; fi
 
-# TeXCast's own animations and symbol morphs, and a talk with the presenting add-on
+# TeXCast's own animations and symbol morphs, two slides of a longer deck, and the presenting add-on left out of the picture
 sh "$root/tools/texcast" -P -f square,transform -A gif,hold=0.8 -o "$tmp/b" "$root/examples/animations/animations.tex" >"$tmp/b.txt" 2>&1 || { cat "$tmp/b.txt"; exit 1; }
 grep '\.gif' "$tmp/b.txt" | sed 's/^/      /'; cp "$tmp/b/animations-part.gif" "$films/animations.gif"
 if python3 -I - "$tmp/b/animations-part.gif" <<'PY'

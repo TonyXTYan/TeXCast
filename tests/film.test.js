@@ -49,6 +49,10 @@ test("the browser's animations move with the frames and end on time", () => {
   const {F, anim} = page(), a = anim(100), forever = anim(Infinity); F.tick(0); assert.strictEqual(a.currentTime, 0); assert.strictEqual(a.playState, 'paused');
   F.tick(40); assert.strictEqual(a.currentTime, 40); F.tick(40); F.tick(40); assert.strictEqual(a.playState, 'finished'); assert.strictEqual(forever.currentTime, 120); assert(F.tick(40) > 0);
 });
+test('a film starts with the first step there: its fade is over, its other animations are at their start', () => {
+  const {F, anim} = page(), fade = Object.assign(anim(450), {transitionProperty: 'opacity'}), a = anim(100); F.begin(); F.tick(0);
+  assert.strictEqual(fade.playState, 'finished'); assert.strictEqual(a.currentTime, 0); assert.strictEqual(F.busy(), false);
+});
 test('chance is the same every time', () => {
   const a = page().w, b = page().w, x = [a.Math.random(), a.Math.random()]; assert.deepStrictEqual(x, [b.Math.random(), b.Math.random()]); assert(x[0] !== x[1] && x.every(v => v >= 0 && v < 1));
 });

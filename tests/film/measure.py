@@ -36,9 +36,10 @@ def bezier(x, x1=.45, y1=0, x2=.2, y2=1):     # the player's curve for slide cha
 
 
 red = [sum(r > 150 and b < 60 for r, g, b in row(gif, n, 30)) for n in range(N)]
-start = next(n for n in range(N) if red[n] < W)          # the first picture of the push
-check('the red slide stands still first', start >= 10 and all(r == W for r in red[:start]), red[:start])
-want = [W * (1 - bezier(min(1, k * DT / .7))) for k in range(1, 19)]
+edge = W - red[0]                                        # a pixel or two: LaTeX's rounding at the slide's border
+start = next(n for n in range(N) if red[n] < red[0])     # the first picture of the push
+check('the red slide stands still first', edge < 5 and start >= 10, red[:start + 1])
+want = [max(0, W * (1 - bezier(min(1, k * DT / .7))) - edge) for k in range(1, 19)]
 check('the push is where it should be on each picture', all(abs(a - b) <= 2 for a, b in zip(red[start:start + 18], want)),
       [(a, round(b, 1)) for a, b in zip(red[start:start + 18], want)])
 
