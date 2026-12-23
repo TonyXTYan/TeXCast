@@ -71,6 +71,24 @@ inst=c.mount(el,${JSON.stringify(params)},{width:${rec.w},height:${rec.h}});}
 catch(e){el.style.cssText+=';color:#b00;font:16px sans-serif';el.textContent='TeXCast still: '+e.message;}
 ${tail || ''}</script></body></html>`;
 }
+// Chrome on one page, with a time limit. Its virtual clock gives a page three seconds to settle without waiting for them, but
+// while a page keeps asking for frames that clock can all but stop, and an animation timed by performance.now() then takes many
+// minutes. So a still asks for reduced motion (it shows a step as it ends), and a page that is not done in time is
+// drawn once more on the real clock.
+const LIMIT = +process.env.TEXCAST_CHROME_TIMEOUT || 60;   // seconds for one try
+let stuck = false;
+function runChrome(chrome, html, W, H, args) {
+  if (stuck) throw new Error('not drawn, because Chrome did not finish an earlier still');
+  const run = clock => cp.execFileSync(chrome, ['--headless=new', '--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+    '--hide-scrollbars', '--force-device-scale-factor=1', '--force-prefers-reduced-motion', `--window-size=${W},${H}`, clock,
+    ...args, 'file://' + html], {stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20, timeout: LIMIT * 1000, killSignal: 'SIGKILL'});
+  try { return run('--virtual-time-budget=3000'); } catch (e) { if (e.code !== 'ETIMEDOUT') throw e; }
+  console.error(`stills: Chrome did not finish a still in ${LIMIT} s; trying once more on the real clock`);
+  try { return run('--timeout=3000'); } catch (e) {
+    if (e.code !== 'ETIMEDOUT') throw e;
+    stuck = true; throw new Error(`Chrome did not finish in ${LIMIT} s, twice (TEXCAST_CHROME_TIMEOUT sets the seconds)`);
+  }
+}
 // the points a component mounted in Chrome reports, once it has settled (for \tcLabel)
 function chromePoints(chrome, rec, params, srcdir) {
   const W = Math.round(rec.w * PX_PER_MM), H = Math.round(rec.h * PX_PER_MM);
@@ -80,10 +98,8 @@ put();setInterval(put,50);`;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'texcast-points-'));
   const html = path.join(tmp, 'points.html');
   fs.writeFileSync(html, chromePage(rec, params, srcdir, W, H, tail));
-  const dom = cp.execFileSync(chrome, ['--headless=new', '--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-    '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${W},${H}`, '--virtual-time-budget=3000',
-    '--dump-dom', 'file://' + html], {stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20}).toString();
-  fs.rmSync(tmp, {recursive: true, force: true});
+  let dom;
+  try { dom = runChrome(chrome, html, W, H, ['--dump-dom']).toString(); } finally { fs.rmSync(tmp, {recursive: true, force: true}); }
   const m = dom.match(/<pre id="tc-points">([^<]*)<\/pre>/);
   const txt = m ? m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') : '{}';
   return JSON.parse(txt || '{}');
@@ -100,10 +116,7 @@ function chromeStill(chrome, rec, params, srcdir, outPng) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'texcast-still-'));
   const html = path.join(tmp, 'still.html');
   fs.writeFileSync(html, page);
-  cp.execFileSync(chrome, ['--headless=new', '--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-    '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${W},${H}`, '--virtual-time-budget=3000',
-    `--screenshot=${outPng}`, 'file://' + html], {stdio: 'pipe'});
-  fs.rmSync(tmp, {recursive: true, force: true});
+  try { runChrome(chrome, html, W, H, [`--screenshot=${outPng}`]); } finally { fs.rmSync(tmp, {recursive: true, force: true}); }
   const b64 = fs.readFileSync(outPng).toString('base64');
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${rec.w}mm" height="${rec.h}mm" viewBox="0 0 ${W} ${H}"><image width="${W}" height="${H}" xlink:href="data:image/png;base64,${b64}"/></svg>`;
 }
@@ -119,7 +132,7 @@ function main() {
   for (const rec of tweens.filter(r => r.kind === 'component')) {
     const wantPoints = pinned.has(rec.tween);
     const {comps, browserOnly} = loadComponents(scriptsOf(rec), srcdir);
-    const comp = comps[rec.component] || (browserOnly ? {mount: true} : null);
+    const comp = comps[rec.component] || (browserOnly ? {mount() {}} : null);
     if (!comp) { console.error(`stills: ${rec.tween}: no component called "${rec.component}" in ${rec.script}`); failed++; continue; }
     // the change into each step lasts as long as its longest key on the whole slide
     const D = Tween.durations(tweens.filter(t => t.slide === rec.slide).flatMap(t => Object.values(t.tracks || {})));

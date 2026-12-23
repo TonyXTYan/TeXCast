@@ -10,6 +10,9 @@ New features and fixes; existing documents build and look the same.
   be combined on one item, what films need, and how to give two values different times on one step. Corrected: `mode=handout`, `script=`, `-T`
   and `\SlideRef` did not do what the guides said. The roadmap separates what is built from what is left, and decisions that a later one
   changed say so.
+- Fixed: a build could wait up to 40 minutes for the still of a component that opens with an animation. Chrome is now asked for reduced motion, gets
+  a minute for each still (`TEXCAST_CHROME_TIMEOUT`) and one more try, and then the build fails with a message. New `tests/stills.test.js`. Decision 70.
+- Fixed: a component whose script cannot run outside a browser was refused ("has neither svg() nor mount()") instead of being drawn in Chrome.
 - GIFs and videos: `tools/texcast -A gif,mp4,mov,webm` films a deck as it plays, with its slide changes, morphs, played animations and live figures, and
   makes a film of each figure of a paper. Settings choose the steps, size, speed and theme. New `tools/html/film.js`, which also films
   a deck that is already built or on the web, and a Film workflow that does so on GitHub. Decision 69.

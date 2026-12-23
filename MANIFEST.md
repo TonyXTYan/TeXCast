@@ -54,6 +54,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
   `tests/docs_test.py` (the guides and the command list), `tests/credits_test.py` (credits and notices),
   `tests/plugins.test.js`, `tests/plugins.sh`, `tests/plugins/live.mjs` (plugins), `tests/browsers/check.mjs` (the browser check),
   `tests/stress.test.js`, `tests/browsers/stress.mjs` (the stress test),
+  `tests/stills.test.js` (stills drawn in Chrome),
   `tests/film.test.js`, `tests/film.sh`, `tests/film/` (films),
   `tests/web.sh` (web editions), `tests/compat/` (class tests)
 
