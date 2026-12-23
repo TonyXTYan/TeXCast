@@ -2,8 +2,7 @@ Third-party notices for TeXCast
 ===============================
 
 TeXCast is distributed under the LaTeX Project Public License 1.3c or later (LICENSE). The parts below come from
-other people and keep their own licences. Who else TeXCast owes thanks to is in docs/CREDITS.md. Nobody named in
-either file endorses TeXCast.
+other people and keep their own licences. Who else TeXCast owes thanks to is in docs/CREDITS.md.
 
 
 1. Manim, in tools/html/play.js and in the HTML of every deck that plays an animation

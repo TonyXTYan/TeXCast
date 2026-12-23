@@ -2,8 +2,8 @@
 
 We would like to acknowledge and thank everyone on this page. TeXCast is built on their work.
 
-The page says whose work is part of TeXCast, what TeXCast runs on, and where its ideas come from. None of the people
-here is involved in TeXCast or endorses it, and mistakes in TeXCast are ours.
+The page says whose work is part of TeXCast, what TeXCast runs on, and where its ideas come from. Mistakes in
+TeXCast are ours.
 
 - [Adapted in TeXCast's own files](#adapted-in-texcasts-own-files)
 - [Other people's work on this site](#other-peoples-work-on-this-site)
