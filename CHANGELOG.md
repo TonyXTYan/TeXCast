@@ -6,6 +6,8 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features and fixes; existing documents build and look the same.
 
+- Fixed: of two development branches whose names look alike in an address, such as `a/b` and `a-b`, the site kept the preview of only one. Each branch now has
+  an address of its own. Ordinary names keep theirs. New `tests/previews.sh`. Decision 73.
 - New: `\tcUseScript{<files>}` loads the scripts that `script=` on `\tcAnim` and `\tcPut` names. Before, only the file of a component could define one. Decision 71.
 - Fixed: a number such as `.5`, `5.`, `+5` or `05` (in `at=`, `duration=`, `params=`, `\tcLabel`, `\tcControl`, captions and morphs) stopped the HTML and the
   stills of components. Decision 72.
