@@ -51,6 +51,19 @@ python3 -I tools/pages/docs.py /tmp/site && python3 -m http.server -d /tmp/site 
 - Use LaTeX's hooks (`\AddToHook`) and key handling (`\DeclareKeys`), not patches.
 - Every new file gets the LPPL header and a line in [MANIFEST.md](MANIFEST.md).
 
+## Other people's work
+
+When a change brings in something by someone else (code, a package, a program, a font, a picture, data, or an idea that
+is clearly theirs), credit it in the same change:
+
+1. Read the licence at its source, and check that it can go with the LPPL. Ask in the pull request when unsure.
+2. Name the work, its authors, its licence and how TeXCast uses it in [`docs/CREDITS.md`](docs/CREDITS.md).
+3. If part of it is stored here, or ends up in the pages and PDFs that TeXCast makes, add its notice to
+   [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt). For code that goes into a deck's HTML, put the notice in the
+   file itself, so that it travels with every deck.
+
+`python3 -I tests/credits_test.py` finds what is missing. A new picture, PDF or font goes in its list, with whose it is.
+
 ## Examples and tests
 
 Keep examples generic and made up. Do not add content from real talks, papers or

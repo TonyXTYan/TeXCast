@@ -56,6 +56,7 @@ PAGES = [
     ('docs/COMPATIBILITY.md', 'compatibility', 'Journal and thesis classes'),
     ('docs/BROWSER-CHECK.md', 'browser-check', 'Browser check'),
     (None, 'examples', 'Examples'),
+    ('docs/CREDITS.md', 'credits', 'Credits'),
 ]
 GUIDES = {md: name for md, name, _ in PAGES if md}
 PROJECT = [('CHANGELOG.md', 'Changes'), ('ROADMAP.md', 'Roadmap'), ('docs/DECISIONS.md', 'Design decisions'),

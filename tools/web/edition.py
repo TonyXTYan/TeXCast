@@ -52,6 +52,7 @@ PLATE = '''<span class="plate" data-index="{index}" style="--width:{w}mm;--ratio
 HEAD = '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="{generator}">
 <title>{title}</title><style>{css}</style></head>
 <body class="{kind}" data-style="{style}">
 <header><div class="bar">
@@ -317,6 +318,7 @@ def main():
     ap.add_argument('--label', help='what the header calls the document (Article, Book, Thesis, ...)')
     ap.add_argument('--style', help="the class's name in the header")
     ap.add_argument('--title')
+    ap.add_argument('--converter', help='the program that turned the text into HTML, named in the page as its generator')
     a = ap.parse_args()
 
     cls, options = documentclass(Path(a.tex).read_text(encoding='utf-8', errors='replace'))
@@ -337,7 +339,8 @@ def main():
         css += (HERE / 'kaobook.css').read_text(encoding='utf-8')
     if not book:
         body = journal(body, 'twocolumn' in options or ('reprint' in options and cls.startswith('revtex')))
-    page = (HEAD.format(title=html.escape(title, quote=False), css=css, kind=kind, style=html.escape(style),
+    page = (HEAD.format(generator=html.escape('TeXCast' + (f' with {a.converter}' if a.converter else ''), quote=True),
+                        title=html.escape(title, quote=False), css=css, kind=kind, style=html.escape(style),
                         label=html.escape(label), outline=outline(found), pdf=html.escape(a.pdf, quote=True),
                         layouts=LAYOUTS[kind])
             + body + '\n'

@@ -69,14 +69,17 @@ tools/texcast -W paper.tex
 also writes `paper.html`: the whole paper as a page to read on a screen, with the PDF beside it. It has contents, settings for
 theme, text size, figure size and layout, and each `\tcSlide` figure live in its place, which plays its
 steps and enlarges on a click. Journal classes read as an article, in two columns where the paper prints in two. `book`,
-`report` and kaobook read as a book, kaobook with its margin notes and margin figures.
+`report` and kaobook read as a book, kaobook with its margin notes and margin figures, after the layout of
+Federico Marotta's [kaobook](https://github.com/fmarotta/kaobook).
 
 Seven examples, built from the sources in this repository, are on the front page: four
 [documents](https://tonyxtyan.github.io/TeXCast/#documents), and [one thesis in three more classes](https://tonyxtyan.github.io/TeXCast/#theses).
 
 ## Choosing the converter
 
-A web edition's text goes through a converter from LaTeX to HTML. TeXCast works with two, and uses latexml-oxide when it is installed:
+A web edition's text goes through a converter from LaTeX to HTML, and it does the hardest part of the work. TeXCast works with
+two: LaTeXML, written by Bruce Miller and Deyan Ginev at NIST, and latexml-oxide, Deyan Ginev's version in Rust. It uses
+latexml-oxide when it is installed:
 
 | | [latexml-oxide](https://github.com/dginev/latexml-oxide) | [LaTeXML](https://math.nist.gov/~BMiller/LaTeXML/) |
 |---|---|---|

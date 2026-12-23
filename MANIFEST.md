@@ -50,12 +50,13 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 
 - `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`, `tests/play.test.js`,
   `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/html.sh`, `tests/gallery_test.py`,
-  `tests/docs_test.py` (the guides and the command list),
+  `tests/docs_test.py` (the guides and the command list), `tests/credits_test.py` (credits and notices),
   `tests/plugins.test.js`, `tests/plugins.sh`, `tests/plugins/live.mjs` (plugins), `tests/browsers/check.mjs` (the browser check),
   `tests/stress.test.js`, `tests/browsers/stress.mjs` (the stress test),
   `tests/web.sh` (web editions), `tests/compat/` (class tests)
 
 ## Examples and documentation
 
+- `docs/CREDITS.md` and `THIRD-PARTY-NOTICES.txt`: whose work TeXCast uses, and the licences of what is in it
 - `examples/`, `docs/`, `README.md`, `ROADMAP.md`, `CHANGELOG.md`, `CONTRIBUTING.md`,
   `MANIFEST.md`, `VERSIONS.md`, `LICENSE`

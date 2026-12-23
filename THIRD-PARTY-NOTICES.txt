@@ -1,0 +1,67 @@
+Third-party notices for TeXCast
+===============================
+
+TeXCast is distributed under the LaTeX Project Public License 1.3c or later (LICENSE). The parts below come from
+other people and keep their own licences. Who else TeXCast owes thanks to is in docs/CREDITS.md. Nobody named in
+either file endorses TeXCast.
+
+
+1. Manim, in tools/html/play.js and in the HTML of every deck that plays an animation
+   https://github.com/ManimCommunity/manim
+
+   The speed curves, the timing rules and the wave of ApplyWave are adapted from Manim's code (version 0.22),
+   rewritten in JavaScript.
+
+Copyright (c) 2018 3Blue1Brown LLC
+Copyright (c) 2024, the Manim Community Developers
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+2. Easing equations by Robert Penner, in tools/html/play.js and in the HTML of every deck that plays an animation
+   https://robertpenner.com/easing/
+
+   The back, elastic and bounce curves. Offered under the MIT License or the 3-Clause BSD License; TeXCast uses
+   them under the MIT License, whose text is in section 1.
+
+Copyright (c) 2001 Robert Penner
+
+
+3. OKLab by Björn Ottosson, in tools/html/tween.js
+   https://bottosson.github.io/posts/oklab/
+
+   The matrices between sRGB and OKLab. In the public domain.
+
+
+4. The kaobook manual, on the gallery site and in docs/gallery/examples/manual (not part of the TeXCast package)
+   https://github.com/fmarotta/kaobook, commit 22225a174f1b667a50c0a80afb48c498e8126dc1
+
+   Text and PDF by Federico Marotta, dedicated to the public domain under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/). The PDF and the LaTeX source are the author's, unchanged; TeXCast made
+   the web page from them.
+
+   The photograph of a boat, in the manual and in docs/gallery/thumbs/manual.jpg, is
+   "Turtle Beach Karachi 2018" by Bushra Feroz, https://commons.wikimedia.org/wiki/File:Turtle_Beach_Karachi_2018.jpg,
+   licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). It is made smaller here, and cropped on
+   some pages.
+
+   The picture of the Mona Lisa is in the public domain:
+   https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg

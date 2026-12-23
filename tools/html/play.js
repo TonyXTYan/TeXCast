@@ -1,8 +1,9 @@
 /* play.js: TeXCast's played animations (\tcPlay) and symbol morphs.
    Part of TeXCast. LPPL 1.3c or later (see LICENSE).
-   The names, defaults and speed curves of the animations follow Manim Community (MIT licence,
-   https://www.manim.community), so a talk written for one reads like the other; the code is
-   TeXCast's own. Decisions 59 to 62.
+   The names, defaults and speed curves of the animations are those of Manim Community
+   (https://www.manim.community), so a talk written for one reads like the other. The speed curves,
+   the timing rules and ApplyWave's wave are adapted from Manim's code, and the back, elastic and bounce
+   curves are Robert Penner's equations; their notice is below. The rest is TeXCast's own. Decisions 59 to 62, docs/CREDITS.md.
 
    Shared by the HTML player (in the browser) and tools/html/plays.js (in Node, for the PDF's
    stills), so both show the same picture. The first part is pure: from an object's parts
@@ -17,6 +18,26 @@
    scene.state(step)               each object after a step's plays: {id: {vis, items}}
    An item is one glyph or line: its shape (geometry), a matrix, its colours. Positions are in
    the page's points, y down; lengths and positions given in \tcPlay are in mm, y up. */
+/*! Parts of this file: Manim, copyright (c) 2018 3Blue1Brown LLC and copyright (c) 2024, the Manim Community
+   Developers. Easing equations, copyright (c) 2001 Robert Penner. Both under the MIT License:
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULARobert PennerURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE. */
 (function (root) {
   'use strict';
   const Tween = typeof require === 'function' && typeof module === 'object' ? require('./tween.js') : root.TeXCastTween;
@@ -24,7 +45,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, u) => a + (b - a) * u;
 
-  // ---------------------------------------------------------------- speed curves (Manim's rate functions)
+  // ---------------------------------------------------------------- speed curves (Manim's rate functions; back, elastic and bounce: Robert Penner)
   const sigmoid = x => 1 / (1 + Math.exp(-x));
   const smooth = (t, k = 10) => { const e = sigmoid(-k / 2); return clamp((sigmoid(k * (t - .5)) - e) / (1 - 2 * e), 0, 1); };
   const back1 = 1.70158, back2 = back1 * 1.525;
@@ -439,7 +460,7 @@
     return out; }
   const line = (x, g, c, w, more) => Object.assign({i: 2e6, n: [], o: 1, m: ID, g, f: null, fo: 0, s: c, so: 1, sw: w * x.S, r: 0, cap: 'round'}, more);
   const accent = x => x.o.color || x.accent;
-  function waveOf(x, t) { // Manim's wave: a hill (and valleys) that runs through
+  function waveOf(x, t) { // the wave of Manim's ApplyWave: a hill (and valleys) that runs through
     const r = Math.max(1, Math.round(x.num('ripples', 1))), ph = 2 * r; t = 1 - t; if (t >= 1 || t <= 0) return 0;
     let p = Math.floor(t * ph); if (p === 0) return smooth(t * ph);
     if (p === ph - 1) return (1 - smooth((t - p / ph) * ph)) * (2 * (r % 2) - 1);

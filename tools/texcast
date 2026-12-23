@@ -185,7 +185,7 @@ if [ -n "$web" ] && [ "$status" = 0 ]; then
     tail -20 "$wdir/latexml.txt"; echo "FAILED  $name: $converter (log: $wdir/latexml.txt)"; exit 1
   fi
   grep -h '^\(Error\|Fatal\):' "$wdir/latexml.txt" | sort | uniq -c | sed 's/^ */  latexml: /' | head -10 || true
-  python3 -I "$here/web/edition.py" "$wdir/$name.latexml.html" "$out/$name.html" --tex "$src" --pdf "$name.pdf" \
+  python3 -I "$here/web/edition.py" "$wdir/$name.latexml.html" "$out/$name.html" --tex "$src" --pdf "$name.pdf" --converter "$converter" \
     ${TEXCAST_WEB_LABEL:+--label "$TEXCAST_WEB_LABEL"} "$@" || status=1
 fi
 exit $status

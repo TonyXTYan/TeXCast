@@ -168,6 +168,7 @@ features listed above began as gaps it found. The demo's site is
 
 ```sh
 l3build check          # unit tests in testfiles/
+python3 -I tests/credits_test.py  # everything TeXCast uses is credited (--site DIR: also a built site)
 python3 -I tests/docs_test.py  # the guides against the code (--site: also build them and their examples)
 sh tests/examples.sh   # builds every example in every mode and checks the results
 sh tests/html.sh       # the HTML player with and without the presenting add-on
@@ -185,6 +186,26 @@ If you are building something similar, or want TeXCast to work with a class or t
 use, please open an issue or start a discussion. Ideas, bug reports and pull requests
 are all welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Acknowledgements
+
+TeXCast is built on other people's work. We would like to acknowledge them, and we thank
+
+- the [LaTeX](https://www.latex-project.org/) Project, and Till Tantau and those who carry on [Beamer](https://ctan.org/pkg/beamer) and
+  [TikZ](https://ctan.org/pkg/pgf), which set and draw every slide;
+- 3Blue1Brown and the Manim Community, for [Manim](https://www.manim.community/), whose animations `\tcPlay` follows, by the same
+  names and with some of the same code;
+- Robert Penner, for the [easing equations](https://robertpenner.com/easing/), which give some animations their speed curves;
+- Deyan Ginev and Bruce Miller, for [latexml-oxide](https://github.com/dginev/latexml-oxide) and
+  [LaTeXML](https://math.nist.gov/~BMiller/LaTeXML/), which turn papers and books into HTML;
+- Federico Marotta, for [kaobook](https://github.com/fmarotta/kaobook), the model for the margin layout of web editions, and the
+  authors of the other thesis and journal classes in the examples;
+- the developers of [Poppler](https://poppler.freedesktop.org/), [latexmk](https://ctan.org/pkg/latexmk),
+  [librsvg](https://gitlab.gnome.org/GNOME/librsvg) and [Pandoc](https://pandoc.org/), which the build scripts run.
+
+**[Credits](docs/CREDITS.md)** thanks everyone by name, with licences and what is used, adapted or only an inspiration. None of them
+endorses TeXCast.
+
 ## Licence
 
-[LaTeX Project Public License 1.3c](LICENSE). Maintainer: TonyXTYan.
+[LaTeX Project Public License 1.3c](LICENSE). Maintainer: TonyXTYan. A few parts come from other people under their own licences:
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
