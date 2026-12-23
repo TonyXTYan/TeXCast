@@ -23,8 +23,9 @@
   const to = /^https?:$/.test(location.protocol) && self.origin !== 'null' ? location.origin : '*';
   // peer(): the window this one is paired with, if it is known; on(message, its window or null); build: messages of another build of the
   // deck, whose slides may differ, are not heard. Answers the function that sends.
-  // Slides that were reloaded know their presenter window only from its messages, and a browser may not say which window sent one (Chrome,
-  // for a file). So until it is answered, the presenter window sends a line of its own along, a message port, and the slides answer on that.
+  // Slides that were reloaded know their presenter window only from its messages, and what they send to the window that a message came from
+  // may not arrive (seen in Chromium, for a file). So until it is answered, the presenter window sends a line of its own along, a message
+  // port, and the slides answer on that.
   function link(build, peer, on) {
     const chan = `texcast-pair ${id} ${build}`, ours = d => !!d && d.chan === chan && d.from !== role;
     let line = null, answered = false;
