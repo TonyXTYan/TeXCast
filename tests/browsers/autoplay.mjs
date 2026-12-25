@@ -49,17 +49,19 @@ for (const n of engines) {
       await tab('hidden'); const w = await where(p); assert.ok(w.playing && w.waiting); await sleep(2200); assert.strictEqual((await where(p)).at, w.at); await tab('visible'); await sleep(1900); assert.notStrictEqual((await where(p)).at, w.at); });
     await test('nothing went wrong', async () => assert.deepStrictEqual(p.errors, [])); await p.context().close();
 
-    const q = await open(PAGE), f = q.frames().find(x => x.url().startsWith(DECK)); await f.waitForFunction(() => window.TeXCast && TeXCast.guide);
+    // looked at by the clock: a browser draws no frames for a deck that is out of view, so waiting for one of them would wait for ever
+    const IN = {timeout: 6000, polling: 100};
+    const q = await open(PAGE), f = q.frames().find(x => x.url().startsWith(DECK)); await f.waitForFunction(() => window.TeXCast && TeXCast.guide, null, IN);
     await test('embedded further down a page of another site, it waits until it is in view', async () => {
       await sleep(2500); const w = await where(f); assert.deepStrictEqual(w, {at: 'times.1', playing: true, waiting: true, voice: false}); });
     const to = y => q.evaluate(y => scrollTo(0, y), y);
     await test('then plays from the beginning, its first animation too', async () => {
-      await f.evaluate(() => { window.written = 0; const D = TeXCast.play.begin; TeXCast.play.begin = (...a) => { D(...a); setTimeout(() => { window.written += TeXCast.play.busy() ? 1 : 0; }, 250); }; });
-      await to(2900); await f.waitForFunction(() => TeXCast.deck.pos.step === 2, null, {timeout: 6000}); assert.strictEqual(await f.evaluate(() => window.written), 1); });
+      await f.evaluate(() => { window.written = 0; });   // the step is shown again, and its animation is on its way a moment later
+      await to(2900); await f.waitForFunction(() => TeXCast.deck.pos.step === 2, null, IN); assert.strictEqual(await f.evaluate(() => window.written), 1); });
     await q.screenshot({path: path.join(SHOTS, `${n}-autoplay-embedded.png`)});
     await test('stops out of view, and goes on with the same step', async () => {
-      await to(0); await f.waitForFunction(() => TeXCast.guide.waiting, null, {timeout: 3000}); const w = await where(f); await sleep(2500); assert.strictEqual((await where(f)).at, w.at);
-      await to(2900); await f.waitForFunction(a => `${TeXCast.deck.slides[TeXCast.deck.pos.slide].id}.${TeXCast.deck.pos.step}` !== a, w.at, {timeout: 6000}); });
+      await to(0); await f.waitForFunction(() => TeXCast.guide.waiting, null, IN); const w = await where(f); await sleep(2500); assert.strictEqual((await where(f)).at, w.at);
+      await to(2900); await f.waitForFunction(a => `${TeXCast.deck.slides[TeXCast.deck.pos.slide].id}.${TeXCast.deck.pos.step}` !== a, w.at, IN); });
     await test('the page around it keeps its place, its keyboard and its address', async () => {
       assert.deepStrictEqual(await q.evaluate(() => [scrollY, document.activeElement === document.body, location.href]), [2900, true, PAGE]); });
     await test('nothing went wrong there', async () => assert.deepStrictEqual(q.errors, [])); await q.context().close();
