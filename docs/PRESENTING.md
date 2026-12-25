@@ -115,6 +115,46 @@ caption is heard when it first shows and the deck waits for it: its recording wh
 (`audio=`, put in the page), else the browser's own voice reading `say=`, or the caption's text
 as it is drawn on the slide. Speaker notes are never read out.
 
+## A deck that plays by itself
+
+For a web page, a kiosk or a front page: the deck starts when it is opened, keeps its own time on each step and, if you like,
+starts again at the end. It is guided mode that nobody has to start.
+
+<!-- live -->
+```latex
+\tcSetGuided{autoplay,repeat}
+\begin{tcslide}[steps=3,layout=full,wait={2,1,3}]{Three steps, three times}
+  \Put[in=body,align=west]{two seconds}
+  \Put[in=body,align=center,from=2]{one second}
+  \Put[in=body,align=east,from=3]{three seconds}
+\end{tcslide}
+```
+
+The list may hold `autoplay`, `repeat` and `wait=<seconds>`. Three places can give it, each over the one before: the deck
+(`\tcSetGuided`), one build (`tools/texcast -K autoplay,repeat deck.tex`), and the page's address (`?guided=autoplay,repeat`, or
+`?guided=none`), for a deck built with guided mode. The address is not remembered for other decks.
+
+**How long a step stays**, the first of these that it has: its caption's `wait=`, its slide's `wait=` (one number, or one for each
+step), the time to read its caption, the time its animations take and a moment more, `wait=` in the list, 4 seconds. It never moves on before its animations are over.
+
+To put it in another page:
+
+```html
+<iframe src="intro.html" title="What the deck shows" loading="lazy" allow="fullscreen"
+        style="display:block;width:100%;aspect-ratio:16/9;border:0"></iframe>
+```
+
+- **Out of sight it waits**: in a hidden tab, or while less than a quarter of it is in view. Then it goes on with the step it was on, and a deck that
+  comes into view for the first time starts from the beginning.
+- **Reduced motion**: for a viewer who asks for it in the system settings, or with `?motion=off`, the deck stays on its first step. K still plays it.
+- **By hand**: a click, a tap or a key steps as always, and the deck plays on from there. K pauses it, once the deck has been clicked. To give viewers a
+  button for that, add `\tcSetControls{play}`: it shows while the pointer moves over the deck, or just after a tap.
+- **Silent**: the voiceover stays off until the viewer turns it on.
+- **The end** is the last main slide. Backup slides are left out.
+- `-L` is something else: it repeats each slide's steps at one pace and never leaves the slide. With both, `-L` counts.
+
+A page on the same site can also use `iframe.contentWindow.TeXCast.guide`, with `play()`, `pause()`, `toggle()`, `playing` and `waiting` (playing, but out of sight).
+
 ## The morph transition
 
 Objects given the same `morph=` name on two slides in a row glide from one to the other when
@@ -183,6 +223,8 @@ links. Other addresses (`javascript:`, `file:`, absolute paths) are dropped.
   answer, and can also read `window.TeXCast.motion.reduced`.
 - `?controls=prev,next,dark` (any of prev, next, play, voice, dark, motion, explore, or `none`):
   the on-screen buttons; `?controls=default` goes back to the deck's choice.
+- `?guided=autoplay,repeat,wait=3`, or `none`: whether the deck [plays by itself](#a-deck-that-plays-by-itself), in a build with
+  guided mode. For this address only.
 - `?dark=on`, `?dark=off`, `?dark=auto`: dark mode on, off, or following the device again;
   kept in the browser like `?motion`.
 - `?invert=on` (older): dark mode for this visit only; `?invert=dark` only does so when

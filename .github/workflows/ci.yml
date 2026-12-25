@@ -44,6 +44,8 @@ jobs:
         run: sh tests/ids.sh
       - name: Numbers, handouts, scripts and embeds
         run: sh tests/options.sh
+      - name: Decks that play by themselves
+        run: sh tests/autoplay.sh
       - name: Plugin builds
         run: sh tests/plugins.sh
       - name: Addresses of branch previews

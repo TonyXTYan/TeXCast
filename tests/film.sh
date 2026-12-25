@@ -36,6 +36,10 @@ if cmp -s "$tmp/a/film.gif" "$tmp/again.gif"; then ok "filmed again, the film is
   python3 -I -c 'import sys; a,b=(open(p,"rb").read() for p in sys.argv[1:]); n=640*360*3
 print("      bytes", len(a), len(b)); [print("      picture", i//n, "largest difference", max(abs(x-y) for x,y in zip(a[i:i+n],b[i:i+n]))) for i in range(0,len(a),n) if a[i:i+n]!=b[i:i+n]]' "$tmp/gif.rgb" "$tmp/again.rgb" | head -20; fi
 
+# a deck that would play by itself is stepped by the film all the same
+sh "$root/tools/texcast" -K autoplay,repeat,wait=0.2 -A gif,width=640,hold=0.4 -o "$tmp/k" "$root/tests/film/film.tex" >"$tmp/k.txt" 2>&1 || { cat "$tmp/k.txt"; exit 1; }
+if cmp -s "$tmp/a/film.gif" "$tmp/k/film.gif"; then ok "a deck that plays by itself gives the same film"; else bad "a deck that plays by itself gives the same film"; fi
+
 # some steps only, in dark mode, at another speed; one film for each slide
 node "$root/tools/html/film.js" "$tmp/a/film.html" "$tmp/part.gif" steps=blue.2+red width=320 fps=10 hold=0.5 dark=on >/dev/null
 if [ "$(shape "$tmp/part.gif")" = "gif,320,180,10/1" ]; then ok "steps, size and speed can be chosen"; else bad "steps, size and speed can be chosen: $(shape "$tmp/part.gif")"; fi

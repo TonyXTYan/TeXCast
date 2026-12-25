@@ -35,6 +35,7 @@ python3 -I tests/gallery_test.py --site   # the gallery
 sh tests/html.sh                   # the HTML player, with and without the presenting add-on
 sh tests/ids.sh                    # slides whose objects share an id
 sh tests/options.sh                # numbers, mode=handout, scripts and embeds
+sh tests/autoplay.sh               # decks that play by themselves
 sh tests/plugins.sh                # decks with plugins
 sh tests/previews.sh               # the addresses of branch previews on the site
 sh tests/web.sh                    # web editions (TEXCAST_CONVERTER chooses the converter)
@@ -45,7 +46,7 @@ These run in workflows of their own, when something they test has changed:
 
 | Workflow | Runs | Needs |
 |---|---|---|
-| Browsers | `tests/browsers/check.mjs`, `stress.mjs`, `ids.mjs`, `options.mjs` and `present.mjs`: Chromium, Firefox and WebKit ([Browser check](docs/BROWSER-CHECK.md#in-automatic-tests)) | Playwright |
+| Browsers | `tests/browsers/check.mjs`, `stress.mjs`, `ids.mjs`, `options.mjs`, `present.mjs` and `autoplay.mjs`: Chromium, Firefox and WebKit ([Browser check](docs/BROWSER-CHECK.md#in-automatic-tests)) | Playwright |
 | Film | `sh tests/film.sh`: films a deck and measures its pictures | Chrome, ffmpeg |
 | Plugins | `tests/plugins/live.mjs`: the CHSH Game plugin with a game on the test machine | Chrome |
 | Compatibility | `sh tests/compat/run.sh`: figures in each class, with both engines ([Compatibility](docs/COMPATIBILITY.md)) | the classes |

@@ -95,6 +95,8 @@ with `latexmk -lualatex`.
   (handouts show the last one, or all of them with `\tcSetCaptions{handout=all}`);
   `tools/texcast -G` lets the HTML deck play by itself, with a voiceover the viewer can turn on
   that reads the captions or plays their recordings. See [`examples/guided`](examples/guided).
+  `\tcSetGuided{autoplay,repeat}` starts it with the page and round again, to sit in
+  [another web page](docs/PRESENTING.md#a-deck-that-plays-by-itself).
 - **Dark mode**: the HTML player draws the slides light on dark when the device is in dark
   mode; I overrides it, and `dark=keep` leaves a slide as drawn.
 - **On-screen buttons**: none by default; `\tcSetControls{prev,next}` (or `-C`, or the

@@ -6,6 +6,11 @@ All notable changes. Dates are the LaTeX release dates used for rollback.
 
 New features and fixes; existing documents build and look the same.
 
+- Decks that play by themselves: `\tcSetGuided{autoplay,repeat}`, `tools/texcast -K autoplay,repeat` or `?guided=autoplay,repeat` starts guided mode when the
+  page opens and goes round at the end, to sit in another web page. Out of sight it waits, and with reduced motion it does not start. New `wait=` on
+  `tcslide`, the seconds for each step, with or without captions. New `tests/autoplay.sh`, `tests/browsers/autoplay.mjs`. Decision 75.
+- Fixed: in guided mode, a step on which a caption goes on from the step before moved on after 2.5 s even when its animations took longer.
+- Fixed: a word in Manim's licence notice in `tools/html/play.js`, and so in every deck that plays an animation, was garbled.
 - The slides window and its presenter window are now a pair: two open copies of a deck each have their own and no longer move each other, and either window
   can be reloaded. New `tools/html/pair.js`, `tests/pair.test.js`, `tests/browsers/present.mjs`. Decision 74.
 - The keys that a plugin passes on are checked by the player and act only as moves (and Escape as closing what is open). A black or white screen takes the

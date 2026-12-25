@@ -17,6 +17,7 @@ tools/texcast [options] FILE.tex
 | a deck to present from | `tools/texcast -P talk.tex` |
 | your own copy, with speaker notes | `tools/texcast -N talk.tex` |
 | a deck that plays by itself, with captions | `tools/texcast -P -G talk.tex` |
+| a deck that starts by itself and repeats, to put in a web page | `tools/texcast -K autoplay,repeat talk.tex` |
 | a GIF or a video of the deck | `tools/texcast -A gif,mp4 talk.tex` |
 | one slide, quickly | `tools/texcast -f rayleigh talk.tex` |
 | a paper, and its figures as a looping deck | `tools/texcast -H paper.tex` |
@@ -31,6 +32,7 @@ tools/texcast [options] FILE.tex
 | `-P` | HTML with the presenting add-on: remotes, overview, filmstrip, presenter window, menu ([Presenting](PRESENTING.md)) |
 | `-N` | the same with your speaker notes in it. Leave this off for copies that others will see |
 | `-G` | guided mode: the deck can play itself, a step for as long as its caption takes to read, with an optional voiceover |
+| `-K LIST` | guided mode that [starts by itself](PRESENTING.md#a-deck-that-plays-by-itself), over what the deck sets: a comma list of `autoplay`, `repeat` and `wait=N` (seconds), or `none` |
 | `-L` | loop: each slide's steps play over and over, with a button and the L key to stop and start them |
 | `-C LIST` | the on-screen buttons, over what the deck sets: a comma list of `prev`, `next`, `play`, `voice`, `dark`, `motion`, `explore`, or `none` |
 | `-W` | web edition of a paper, thesis or book ([Web editions](PAPERS.md#web-editions)) |
@@ -42,7 +44,7 @@ tools/texcast [options] FILE.tex
 | `-T N` | N pages in between every two steps of the slides PDF, on which whatever moves with `at=` is part of the way |
 | `-h` | the short help |
 
-`-P`, `-N`, `-G`, `-L` and `-A` include `-H`.
+`-P`, `-N`, `-G`, `-K`, `-L` and `-A` include `-H`.
 
 ## What it writes
 

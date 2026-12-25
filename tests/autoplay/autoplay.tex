@@ -1,0 +1,25 @@
+% A deck that starts by itself, keeps its own time on each step and starts again at the end (tests/autoplay.sh, tests/browsers/autoplay.mjs).
+\documentclass[aspectratio=169]{beamer}
+\usepackage[short]{texcast}
+\tcSetGuided{autoplay, repeat, wait=.8}
+\begin{document}
+% each step with a time of its own, one with the usual time, and an animation that its time waits for
+\begin{tcslide}[steps=3,name=times,wait={1,,.5}]{Times}
+  \Put[in=body,align=west,id=word]{Written}
+  \Put[in=body,align=east,from=2]{two}
+  \Put[in=body,align=south,from=3]{three}
+  \tcPlay[step=1,time=.6]{Write}{word}
+\end{tcslide}
+% no time: the deck's
+\begin{tcslide}[steps=1,name=plain]{Plain}
+  \Put[in=body]{plain}
+\end{tcslide}
+% a caption's own time goes before the slide's
+\begin{tcslide}[steps=2,name=said,wait=.6]{Said}
+  \Caption[wait=1.2]{A caption with a time}
+\end{tcslide}
+\tcBackup
+\begin{tcslide}[name=more]{A backup slide}
+  \Put[in=body]{never shown by itself}
+\end{tcslide}
+\end{document}

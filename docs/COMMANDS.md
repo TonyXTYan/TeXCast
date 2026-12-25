@@ -74,6 +74,7 @@ With `short`, these work too. One that is already taken (by the class or another
 | `status-text=` | the same in words, beside the mark |
 | `transition=` | how HTML moves onto it: `fade` (default), `push`, `zoom`, `morph` or `none` |
 | `dark=` | `invert` (default) or `keep` its colours in the HTML deck's dark mode |
+| `wait=` | seconds that [a deck that plays by itself](PRESENTING.md#a-deck-that-plays-by-itself) stays on each step: `wait=3` for all of them, `wait={2,5,3}` for one after the other (the last also for those after it, an empty one the usual time). A caption's own `wait=` goes first |
 | `size={<w>}{<h>}` | a figure of this size, not a slide: no title or footer, printed at that size. The regions `body`, `figure` and `page` are all of it, `column` its right 40%. [Guide](PAPERS.md#figures-at-their-printed-size) |
 | `deck-size=` | with `size=`, on a deck page: `true` (default) at its own size, or `fit` the page |
 
@@ -398,6 +399,17 @@ HTML. Short: `\DeckLink`.
 
 `\tcSetControls{<list>}`: the [on-screen buttons](PRESENTING.md#on-screen-buttons) of the HTML deck, from `prev`, `next`, `play`, `voice`,
 `dark`, `motion` and `explore`.
+
+### `\tcSetGuided`
+
+`\tcSetGuided{<list>}`: what guided mode does without being asked. A deck with this has guided mode in its HTML, with or without `-G`.
+[Guide](PRESENTING.md#a-deck-that-plays-by-itself)
+
+| In the list | |
+|---|---|
+| `autoplay` | the deck starts when its page opens, and waits while it is out of sight |
+| `repeat` | it goes on from the first step again instead of stopping at the end |
+| `wait=<seconds>` | the time for a step with no caption, no animation and no time of its own (default 4) |
 
 ## Colours
 

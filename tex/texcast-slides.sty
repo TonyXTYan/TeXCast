@@ -64,6 +64,9 @@
 %   dark=invert|keep   in the HTML player's dark mode the slide is drawn inverted (invert,
 %                      the default, or what \tcSetDark gave) or as it is (keep: a photo, or a
 %                      slide already drawn light on dark). PDFs are unchanged.
+%   wait=<s> | {<s>,<s>,..}  how long the HTML player's guided mode stays on each step, in seconds: one
+%                      number for all of them, or one for each (the last also for those after
+%                      it; an empty one leaves the usual time). A caption's own wait= goes first
 %   size={W}{H}        a figure, not a slide: the canvas is W x H mm (the page, body and
 %                      figure regions are all of it; column is its right 40%), with no
 %                      title, footer or top strip. In print it is drawn at that size, so a
@@ -78,7 +81,7 @@
   steps/.store in=\texcast@s@steps, layout/.store in=\texcast@s@layout,
   credit/.store in=\texcast@s@credit, status/.store in=\texcast@s@status,
   status-text/.store in=\texcast@s@statustext, name/.store in=\texcast@s@name,
-  transition/.store in=\texcast@s@transition, dark/.store in=\texcast@s@dark,
+  transition/.store in=\texcast@s@transition, dark/.store in=\texcast@s@dark, wait/.store in=\texcast@s@wait,
   size/.code 2 args={\def\texcast@s@fw{#1}\def\texcast@s@fh{#2}},
   deck-size/.store in=\texcast@s@decksize}
 % the deck's slide transition in HTML: \tcSetTransition{fade|push|zoom|none}
@@ -91,7 +94,7 @@
   \def\texcast@s@steps{1}\def\texcast@s@layout{split}\def\texcast@s@credit{}%
   \def\texcast@s@status{none}\def\texcast@s@statustext{}\let\texcast@s@name\texcast@pendingname
   \let\texcast@s@transition\texcast@deftransition\let\texcast@s@dark\texcast@defdark
-  \def\texcast@s@fw{}\def\texcast@s@fh{}\def\texcast@s@decksize{true}%
+  \def\texcast@s@fw{}\def\texcast@s@fh{}\def\texcast@s@decksize{true}\def\texcast@s@wait{}%
   \pgfkeys{/texcast/slide/.cd,#1}%
   \ifx\texcast@s@fw\@empty\else\texcast@figsetup\fi
   \texcast@slidestart\texcast@slidebg\texcast@ids@slide
@@ -119,7 +122,7 @@
   \def\texcast@tmpa{keep}\ifx\texcast@s@dark\texcast@tmpa\def\texcast@jdark{"dark":"keep",}\else\let\texcast@jdark\@empty\fi
   \texcast@writenow{{"slide":"\texcast@str\tcSlideName","number":"\tcSlideNumber","steps":\texcast@s@steps,%
     "layout":"\texcast@s@layout","status":"\texcast@s@status","transition":"\texcast@str\texcast@s@transition",\texcast@jdark%
-    "part":"\texcast@str\texcast@nowpartname"\ifx\texcast@s@fw\@empty\else,"figure":[\texcast@num\texcast@s@fw,\texcast@num\texcast@s@fh]\fi}}}
+    \ifx\texcast@s@wait\@empty\else"wait":"\texcast@str\texcast@s@wait",\fi"part":"\texcast@str\texcast@nowpartname"\ifx\texcast@s@fw\@empty\else,"figure":[\texcast@num\texcast@s@fw,\texcast@num\texcast@s@fh]\fi}}}
 % a slide with size={W}{H}: a figure-sized canvas (drawn by tccanvas, texcast-layout.sty).
 % On a deck page the figure is scaled by \texcast@figscale and centred; positions in the
 % manifest stay in the figure's mm, offset to the page's corner, on a page of
@@ -223,6 +226,19 @@
 \newcommand\tcSetControls[1]{\gdef\texcast@bar{#1}\gdef\texcast@barset{}%
   \iftexcast@manifestopen\texcast@writebar\fi\texcast@deckrecord{\string\tcSetControls{#1}}}
 \AddToHook{begindocument/end}{\ifdefined\texcast@barset\texcast@writebar\fi}
+%
+% ---------------------------------------------------------------- a deck that plays by itself (decision 75)
+% \tcSetGuided{list}: what the HTML player's guided mode (tools/texcast -G) does without being asked, from
+%   autoplay   the deck starts when its page opens; it waits while it is out of sight
+%   repeat     it goes on from the first step again instead of stopping at the end
+%   wait=<s>   seconds on a step with no caption, no animation and no time of its own (default 4)
+% With anything in the list the HTML has guided mode, with or without -G. tools/texcast -K and the page's
+% address (?guided=..) change it. Written to the manifest as {"guided":"list"}. A paper's figure deck
+% loops each figure instead, so it does not take this over.
+\newcommand\texcast@writeguided{\texcast@writenow{{"guided":"\texcast@str\texcast@guided"}}}
+\newcommand\tcSetGuided[1]{\gdef\texcast@guided{#1}\gdef\texcast@guidedset{}%
+  \iftexcast@manifestopen\texcast@writeguided\fi}
+\AddToHook{begindocument/end}{\ifdefined\texcast@guidedset\texcast@writeguided\fi}
 %
 % ---------------------------------------------------------------- captions (decision 49)
 % \tcCaption[keys]{text}: what is said on a step, drawn along the bottom of the slide like a

@@ -12,6 +12,10 @@ usage: texcast [options] FILE.tex
   -G        guided mode in the HTML (implies -H): a Play button (and K) plays the deck by itself,
             each step as long as its caption (\tcCaption) takes to read; a voiceover, off until
             the viewer turns it on (V), reads the captions or plays their recordings (audio=)
+  -K LIST   guided mode (implies -G) as LIST says, over what the deck sets (\tcSetGuided): a comma list
+            of autoplay (the deck starts when its page opens, and waits while it is out of sight),
+            repeat (from the start again, for ever) and wait=N (seconds for a step with no caption
+            and no time of its own; else 4), or none
   -C LIST   the on-screen buttons of the HTML player, over what the deck sets (\tcSetControls):
             a comma list of prev, next, play, voice, dark, motion, explore, or none
   -L        loop: in the HTML, each slide's steps play over and over by themselves, with a
@@ -40,10 +44,10 @@ U
 }
 set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-mode= html= out= only= engine=lualatex strict= samples=0 present= notes= loop= web= guide= bar= film=
-while getopts m:HPNLGC:WA:o:f:e:ST:h o; do case $o in
+mode= html= out= only= engine=lualatex strict= samples=0 present= notes= loop= web= guide= guided= bar= film=
+while getopts m:HPNLGK:C:WA:o:f:e:ST:h o; do case $o in
   C) bar=$OPTARG;;
-  m) mode=$OPTARG;; W) web=1;; H) html=1;; G) html=1 guide=1;; L) html=1 loop=1;; A) html=1 film=$OPTARG;; P) html=1 present=1;; N) html=1 present=1 notes=1;; S) strict=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
+  m) mode=$OPTARG;; W) web=1;; H) html=1;; G) html=1 guide=1;; K) html=1 guide=1 guided=${OPTARG:-none};; L) html=1 loop=1;; A) html=1 film=$OPTARG;; P) html=1 present=1;; N) html=1 present=1 notes=1;; S) strict=1;; o) out=$OPTARG;; f) only=$OPTARG;; e) engine=$OPTARG;;
   T) samples=$OPTARG;;
   h) usage; exit 0;; *) usage >&2; exit 2;; esac; done
 shift $((OPTIND - 1))
@@ -79,7 +83,7 @@ if [ -z "$beamer" ]; then
   modes=print
   figdeck=$html figpresent=$present
   [ -n "$html" ] && echo "note    $base is not a beamer document: its HTML is made from its figure deck, the figures it takes with \\tcSlide as a beamer deck (see docs/COMPATIBILITY.md)"
-  html= present= notes= guide=
+  html= present= notes= guide= guided=
 fi
 case ,$film, in ,,|*,gif,*|*,mp4,*|*,mov,*|*,webm,*) ;; *) echo "FAILED  -A takes any of gif, mp4, mov, webm, then settings, not $film" >&2; exit 2;; esac
 filmdeck() { # DECK (a path without its ending): film DECK.html as -A asks
@@ -162,6 +166,7 @@ one() { # mode
     [ -n "$notes" ] && set -- "$@" --notes "$aux/$job.texcast-notes.jsonl"
     [ -n "$loop" ] && set -- "$@" --loop
     [ -n "$guide" ] && set -- "$@" --guide
+    [ -n "$guided" ] && set -- "$@" --guided "$guided"
     [ -n "$bar" ] && set -- "$@" --controls "$bar"
     python3 -I "$here/html/steps2html.py" "$@" || return 1
     [ -z "$film" ] || filmdeck "$out/$job" ${figdeck:+each} || return 1
@@ -188,7 +193,7 @@ if [ -n "$web" ] && [ "$status" = 0 ]; then
   deck="$out/aux/$name/$name.texcast-deck.tex"
   set --
   if [ -f "$deck" ] && grep -q '^\\tcSlide{' "$deck"; then
-    ( out=$wdir texfile=$deck base=$name-figures html=1 loop= present= notes= guide= strict= film= beamer=1; one slides ) >"$wdir/deck.txt" 2>&1 ||
+    ( out=$wdir texfile=$deck base=$name-figures html=1 loop= present= notes= guide= guided= strict= film= beamer=1; one slides ) >"$wdir/deck.txt" 2>&1 ||
       { cat "$wdir/deck.txt"; echo "FAILED  $name: its figure deck, for the web edition"; exit 1; }
     set -- --deck "$wdir/$name-figures.html" --deck-pdf "$wdir/$name-figures.pdf" \
       --deck-manifest "$wdir/aux/$name-figures/$name-figures.texcast.jsonl"

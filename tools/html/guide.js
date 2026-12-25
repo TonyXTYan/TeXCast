@@ -10,9 +10,18 @@
    Play / Pause: the K key, and the Play button where the deck or the viewer shows it (play in
    \tcSetControls or ?controls=). Voiceover on / off: the V key, and the Voice button (voice).
    Stepping by hand while it plays goes on playing from the new step;
-   pausing stops the voice at once. A step with no caption stays 4 s (window.TeXCast.guideWait).
+   pausing stops the voice at once. A step with no caption stays 4 s (window.TeXCast.guideWait), and
+   wait= on its slide sets it for each step (data-waits).
+   By itself (decision 75): the deck (\tcSetGuided, or -K, given to the page as TeXCast.guided) or the
+   page's address (?guided=) can ask for autoplay, repeat and wait=<seconds>. With autoplay the deck
+   starts when it is opened and moves only while it can be seen: in a hidden tab, or scrolled out of
+   view in the page that it is embedded in, it waits, and goes on when it is back. It does not
+   start by itself for a viewer who asks for reduced motion (K still plays it), nor in the frames of the
+   presenter window. With repeat it goes on from the first step again instead of stopping. A deck
+   that plays by itself ends at its last main slide, before the backups.
    Events: 'texcast:guide' on window, detail {playing, voice}. window.TeXCast.guide: {play(),
-   pause(), toggle(), voice(on), get playing, get voiceOn}. */
+   pause(), toggle(), voice(on), get playing, get voiceOn, get waiting (playing, but out of sight),
+   settings: {autoplay, repeat, wait}}. */
 (function(){
   'use strict';
   const T = window.TeXCast, d = T && T.deck;
@@ -20,9 +29,20 @@
   const S = d.slides;
   const caps = S.map(el => { try { return JSON.parse(el.dataset.captions || '[]'); } catch (e) { return []; } });
   const speech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  const waits = S.map(el => { try { return JSON.parse(el.dataset.waits || '[]'); } catch (e) { return []; } });
   let playing = false, voice = false, timer = 0, audio = null, utter = null, mine = false, token = 0;
-  const GAP = 0.6, MIN = 2.5;
-  const lastStep = () => { const p = d.pos; return p.slide === S.length - 1 && p.step === d.steps(p.slide); };
+  const GAP = 0.6, MIN = 2.5, BRIEF = 0.4;
+  // ---- what the deck asks for, and the page's address over it (a wait= holds until another is given)
+  const read = v => { const out = {autoplay: false, repeat: false, wait: null};
+    for (const x of String(v).toLowerCase().replace(/\s*=\s*/g, '=').split(/[\s,]+/)) { const m = /^wait=(\d+\.?\d*|\.\d+)$/.exec(x);
+      if (m) out.wait = +m[1]; else if (x === 'autoplay' || x === 'repeat') out[x] = true; }
+    return out; };
+  const Q = new URLSearchParams(location.search), deckSays = read(T.guided || ''), asked = Q.get('guided');
+  const set = asked == null ? deckSays : read(asked); if (set.wait == null) set.wait = deckSays.wait;
+  if (Q.has('presenter') || Q.has('mirror')) set.autoplay = false;
+  // the end: the last step, or for a deck that plays by itself or repeats that of the last main slide
+  const lastMain = (() => { let i = S.length - 1; while (i > 0 && /^B/i.test(S[i].dataset.number || '')) i--; return /^B/i.test(S[i].dataset.number || '') ? S.length - 1 : i; })();
+  const lastStep = () => { const p = d.pos; return p.step === d.steps(p.slide) && (p.slide === S.length - 1 || ((set.autoplay || set.repeat) && p.slide === lastMain)); };
   // the caption shown on step k of slide i, and whether it starts there
   function captionAt(i, k) {
     let c = null; for (const x of caps[i]) if (k >= (x.from || 1) && (x.until == null || k <= x.until)) c = x;
@@ -31,7 +51,14 @@
   const words = t => String(t || '').trim().split(/\s+/).filter(Boolean).length;
   // never less than the step's own animations take (\tcPlay), and a moment to look at the result
   const plays = () => { const p = d.pos; return T.play && T.play.time ? T.play.time(p.slide, p.step) : 0; };
-  const reading = c => { const t = plays(); return Math.max(t ? t + 0.8 : 0, c && c.wait != null ? +c.wait : c ? Math.max(MIN, 0.9 + words(c.say) / 2.9) : t ? 0 : +(T.guideWait || 4)); };
+  // the slide's own time for this step (wait= on tcslide: one for each step, the last one for those after it)
+  function own() { const p = d.pos, w = waits[p.slide]; return w.length ? w[Math.min(p.step, w.length) - 1] : null; }
+  // how long to stay on this step, silent: goesOn when its caption was there on the step before
+  function reading(c, goesOn) {
+    const t = plays(), w = own();
+    return Math.max(t ? t + 0.8 : 0, set.repeat ? BRIEF : 0, c && !goesOn && c.wait != null ? +c.wait : w != null ? +w : c ? (goesOn ? MIN : Math.max(MIN, 0.9 + words(c.say) / 2.9))
+      : t ? 0 : set.wait != null ? set.wait : +(T.guideWait || 4));
+  }
   function hush() {
     clearTimeout(timer); timer = 0; token++;
     if (audio) { try { audio.pause(); } catch (e) {} audio = null; }
@@ -40,14 +67,19 @@
   function after(s) { const t = token; clearTimeout(timer); timer = setTimeout(() => { if (t === token) advance(); }, Math.max(0, s) * 1000); }
   function advance() {
     if (!playing) return;
-    if (lastStep()) { pause(); return; }
+    if (lastStep()) { if (set.repeat) again(0, 1); else pause(); return; }
     mine = true; try { d.next(); } finally { mine = false; }
+  }
+  // show a step from its beginning, with the animations that belong to it
+  function again(i, step) {
+    mine = true; try { d.show(i, step); } finally { mine = false; }
+    if (T.play && T.play.begin) T.play.begin(i, step);
   }
   // on every step while playing: speak or wait, then move on
   function plan(fresh) {
-    hush(); if (!playing) return;
+    hush(); if (!playing || held) return;
     const p = d.pos, c = captionAt(p.slide, p.step), starts = c && (c.from || 1) === p.step;
-    if (!voice || !c || !(starts || fresh)) { after(c && !(starts || fresh) ? MIN : reading(c)); return; }
+    if (!voice || !c || !(starts || fresh)) { after(reading(c, !!c && !(starts || fresh))); return; }
     const t = token, done = () => { if (t === token) after(GAP); };
     if (c.audio) {
       audio = new Audio(c.audio);
@@ -81,15 +113,15 @@
     voiceB.setAttribute('aria-pressed', voice); voiceB.classList.toggle('on', voice);
     dispatchEvent(new CustomEvent('texcast:guide', {detail: {playing, voice}}));
   }
-  function play() {
+  function play(here) {   // at the end it starts again, unless the page has just been opened there
     if (playing) return;
-    if (lastStep()) { mine = true; try { d.show(0, 1); } finally { mine = false; } }
+    if (lastStep() && here !== true) again(0, 1);
     playing = true; label(); plan(true);
   }
   function pause() { if (!playing) return; playing = false; hush(); label(); }
   function setVoice(on) {
     voice = !!on; label();
-    if (!voice) { if (playing) { const p = d.pos, c = captionAt(p.slide, p.step); hush(); after(c ? Math.min(reading(c), MIN) : reading(c)); } }
+    if (!voice) { if (playing && !held) { const p = d.pos, c = captionAt(p.slide, p.step); hush(); after(c ? Math.min(reading(c), MIN) : reading(c)); } }
     else if (playing) plan(true);
   }
   playB.addEventListener('click', ev => { ev.stopPropagation(); playing ? pause() : play(); });
@@ -99,9 +131,27 @@
     if (e.key === 'k' || e.key === 'K') { e.preventDefault(); playing ? pause() : play(); }
     else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); setVoice(!voice); }
   });
-  // a page that is hidden (another tab) pauses
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pause(); });
+  // ---- a page that is hidden (another tab) pauses. One that plays by itself waits instead until it is back, also
+  // while it is out of view where it is embedded: what is seen of the deck, through the frames around it
+  let held = false, seen = true, late = false;
+  function look() {
+    const h = document.visibilityState === 'hidden' || !seen; if (h === held) return;
+    held = h; if (h) { hush(); return; }
+    const first = late; late = false; if (!playing) return;
+    if (first) { const p = d.pos; again(p.slide, p.step); } else plan(true);   // seen for the first time: from the step's beginning
+  }
+  document.addEventListener('visibilitychange', () => { if (set.autoplay) look(); else if (document.visibilityState === 'hidden') pause(); });
+  function autoplay() {
+    late = document.visibilityState === 'hidden';
+    if (window.IntersectionObserver) {   // it answers once the page is drawn, and until then the deck waits
+      seen = false; let first = true;
+      new IntersectionObserver(es => { seen = es[es.length - 1].intersectionRatio >= 0.24; if (first && !seen) late = true; first = false; look(); }, {threshold: [0, 0.25]}).observe(S[0].parentNode);
+    }
+    held = late || !seen;
+    if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) play(true);
+  }
   label(); shown();
-  T.guide = {play, pause, toggle: () => playing ? pause() : play(), voice: setVoice,
-    get playing() { return playing; }, get voiceOn() { return voice; }};
+  T.guide = {play: () => play(), pause, toggle: () => playing ? pause() : play(), voice: setVoice,
+    get playing() { return playing; }, get voiceOn() { return voice; }, get waiting() { return playing && held; }, settings: Object.assign({}, set)};
+  if (set.autoplay) autoplay();
 })();
