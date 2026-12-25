@@ -26,7 +26,7 @@
     url.search = rest.length ? '?' + rest.join('&') : '';
     try { history.replaceState(history.state, '', url.href); } catch (e) {}
   }
-  const saved = store.get(), choice = ok(saved) ? saved : 'auto';
+  const saved = store.get(), choice = ok(q) ? q : ok(saved) ? saved : 'auto';   // the address first: a page in a frame may not be able to store it
   const native = window.matchMedia ? window.matchMedia.bind(window) : null;
   const system = !!(native && native('(prefers-reduced-motion: reduce)').matches);
   const reduced = choice === 'auto' ? system : choice === 'off';

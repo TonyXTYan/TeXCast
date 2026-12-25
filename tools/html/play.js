@@ -33,7 +33,7 @@
 
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-   FITNESS FOR A PARTICULARobert PennerURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
@@ -836,6 +836,8 @@
   api.morph = morph;
   /* For add-ons: how long the plays of a step take, and whether one is playing. */
   api.time = (i, step) => { const S = stage(slides()[i]); return S ? S.sc.duration(step) : 0; };
+  /* and a step from its beginning again, for a deck that starts over (guide.js) */
+  api.begin = (i, step) => { const S = stage(slides()[i]); if (!S) return; S.begun = true; S.since = {}; start(S, step, quiet() ? 0 : 1); };
   api.busy = () => slides().some(q => q._tcp && q._tcp.busy);
   TC.play = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -24,6 +24,12 @@ const pos = p => p.evaluate(() => { const {slide, step} = TeXCast.deck.pos; retu
 const at = async (p, want) => { await until(async () => await pos(p) === want, 3000); assert.strictEqual(await pos(p), want); };
 const loaded = p => p.waitForFunction(() => window.TeXCast && TeXCast.present);
 const shows = (pw, text) => until(async () => (await pw.locator('#tc-pv .pos').textContent()).includes(text) && /^connected/.test(await pw.locator('#tc-pv .conn').textContent()));
+// what the two windows say to each other, kept in each page and printed when a check fails
+const listen = () => { const L = window.heardLog = [], t0 = performance.timeOrigin, note = (how, d, more = '') => { if (d && /^texcast-pair/.test(d.chan)) L.push(`${((t0 + performance.now()) % 1e5 / 1e3).toFixed(2)} ${how} ${d.type} ${d.cmd || ''}${d.i == null ? '' : `${d.i + 1}.${d.k}`} ${more}`); };
+  addEventListener('message', e => note('hears', e.data, `${e.ports.length ? 'with a port ' : ''}from ${!e.source ? 'nobody' : e.source === window.opener ? 'its opener' : 'a window'}`), true);
+  const C = window.MessageChannel; window.MessageChannel = function () { const c = new C(); c.port1.addEventListener('message', e => note('hears by port', e.data)); return c; };
+  for (const [K, how] of [[MessagePort, 'answers by port'], [BroadcastChannel, 'says to all']]) { const say = K.prototype.postMessage; K.prototype.postMessage = function (d, ...x) { note(how, d); return say.call(this, d, ...x); }; } };
+const talk = async pages => { for (const [who, p] of Object.entries(pages)) try { const s = await p.evaluate(() => [`opener ${window.opener ? window.opener.closed ? 'closed' : 'there' : 'none'}, motion ${TeXCast.motion.choice}, ${location.search}`, ...window.heardLog.slice(-24)]); for (const x of s) console.log(`      ${who}: ${x}`); } catch (e) { console.log(`      ${who}: ${String(e).split('\n')[0]}`); } };
 let bad = 0;
 for (const n of engines) {
   const b = await PW[n].launch();
@@ -31,9 +37,10 @@ for (const n of engines) {
   try {
     for (const [where, base] of [['site', SITE], ['file', pathToFileURL(path.resolve(DIR)).href + '/']]) {
       const c = await b.newContext({viewport: {width: 1280, height: 720}}), errors = []; c.on('page', p => p.on('pageerror', e => errors.push(String(e))));
+      await c.addInitScript(listen);
       const open = async () => { const p = await c.newPage(); await p.goto(base + 'present.html' + OPTS); await loaded(p); return p; };
       const present = async p => { const [pw] = await Promise.all([c.waitForEvent('page'), p.keyboard.press('p')]); await loaded(pw); return pw; };
-      const T = (name, f) => test(`${where}: ${name}`, f), A = await open(), B = await open(); let pa, pb;
+      const T = async (name, f) => { const was = bad; await test(`${where}: ${name}`, f); if (bad > was && pa) await talk({slides: A, presenter: pa}); }, A = await open(), B = await open(); let pa, pb;
       await T('P opens a presenter window that shows the slide and the notes', async () => { pa = await present(A); assert.ok(await shows(pa, 'step 1 of 2')); assert.match(await pa.locator('#tc-pv .notes').textContent(), /A note for the speaker/); });
       await T('its keys move its slides, one step a press', async () => { await pa.keyboard.press('PageDown'); await at(A, '1.2'); await sleep(200); assert.deepStrictEqual([await pos(A), await pos(B)], ['1.2', '1.1']); });
       await T('it follows the slides, and so does its live picture', async () => { await A.keyboard.press('PageDown'); assert.ok(await shows(pa, 'slide 2'));

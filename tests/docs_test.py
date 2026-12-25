@@ -81,7 +81,7 @@ flags = set(re.search(r'getopts (\S+)', script)[1].replace(':', ''))
 check('the options of tools/texcast are listed', {'-' + f for f in flags if not re.search(rf'^\| `-{f}[ `]', building_md, re.M)})
 check('the options listed exist', {'-' + f for f in re.findall(r'^\| `-(\w)', building_md, re.M)} - {'-' + f for f in flags})
 check("the build script's variables are listed", {v for v in re.findall(r'TEXCAST_\w+', script) if f'`{v}`' not in building_md})
-player = ''.join((root / 'tools/html' / f).read_text(encoding='utf-8') for f in ('player.js', 'present.js', 'theme.js', 'motion.js'))
+player = ''.join((root / 'tools/html' / f).read_text(encoding='utf-8') for f in ('player.js', 'present.js', 'theme.js', 'motion.js', 'guide.js'))
 asked = set(re.findall(r"(?:Q|params|searchParams)\.(?:get|has)\('(\w+)'\)", player)) - {'presenter', 'mirror'}   # its own windows
 check('the address options are listed', {q for q in asked if f'`?{q}' not in presenting_md})
 

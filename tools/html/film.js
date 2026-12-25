@@ -153,7 +153,7 @@ async function openPage(browser, url, scale, dark) {
     const s=document.createElement('style');s.textContent=${JSON.stringify(HIDE)};document.head.appendChild(s);if(window.TeXCast&&TeXCast.loop)TeXCast.loop.set(false);})()`);
   return {send, ask, errors, close: () => browser.send('Target.closeTarget', {targetId})};
 }
-const address = (url, s, at) => { const u = new URL(url); u.searchParams.set('dark', s.dark ? 'on' : 'off'); u.searchParams.set('controls', 'none'); if (at) u.hash = at; return u.href; };
+const address = (url, s, at) => { const u = new URL(url); u.searchParams.set('dark', s.dark ? 'on' : 'off'); u.searchParams.set('controls', 'none'); u.searchParams.set('guided', 'none'); if (at) u.hash = at; return u.href; };
 
 // play the steps and take the pictures: 000000.png, 000001.png, .. in dir; how many
 async function shoot(browser, url, slides, steps, s, scale, dir) {

@@ -1035,3 +1035,21 @@ what happens inside the frame, so the player does its own checking: the key is i
 carried out as a move, not as a key press that every other part of the player would hear as well. Escape closes what lies over the slides. A
 black screen is the speaker's, so a plugin's key does not end it. For that the keyboard has to leave the plugin when the screen turns black, or a clicker would do
 nothing; it also leaves when the plugin's slide does.
+
+## 75. A deck that plays by itself is guided mode, and it waits when nobody looks
+
+A deck on a web page should be able to start alone and go round, as a GIF does. Two add-ons were near. `-L` starts by itself, but keeps one pace and stays on
+one slide, which is right for a figure in a paper. Guided mode has a time for each step and goes through the deck, but waited for K. So guided mode learned
+to start and to repeat, and `-L` is as it was. The words are those of HTML's `<video>`, but for `repeat`, since `loop` already names what `-L` does.
+
+The deck says it (`\tcSetGuided`), `-K` changes it for a build and `?guided=` for an address, as with the on-screen buttons (decision 53). Unlike that one, the address's
+choice is not kept in the browser: it belongs to the page that embeds the deck, and all decks of a site share that store. A deck that asks for autoplay gets guided mode without
+`-G`, because the wish would otherwise do nothing and say nothing.
+
+Guided mode that a viewer starts pauses for good when its tab is hidden (decision 50), since the viewer is there to start it again. A deck that started alone has nobody to do so. It
+waits and goes on. In a page it also waits while less than a quarter of it is in view, which `IntersectionObserver` tells through frames of other sites too; so a
+reader who scrolls down to a deck finds it at its beginning, and nothing runs below. Reduced motion keeps it from starting, as it does `-L`: movement that starts by itself is what that setting is
+about, and K remains. Steps by hand play on from there, as before; a rule of its own for embedded decks would be one more to learn.
+
+A step's time could only be given on a caption. A caption is drawn on the slide, so a deck without any had 4 s for everything. `wait=` on `tcslide` takes one number or a list. An
+option on a command of its own for each step was the other way, but the times of a slide are easier to tune side by side.

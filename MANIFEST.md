@@ -27,7 +27,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 - `pages/gallery.py`: install the example gallery, render print views and format source downloads
 - `html/loop.js`: looping add-on for the HTML player (figures that play by themselves)
 - `html/film.js`: films an HTML deck as a GIF, MP4, MOV or WebM (`texcast -A`)
-- `html/guide.js`: guided mode for the HTML player (the deck plays itself, with a voiceover)
+- `html/guide.js`: guided mode for the HTML player (the deck plays itself, when asked or when its page opens, with a voiceover)
 - `html/plugins.py`, `html/plugins.js`, `html/plugins.css`, `html/plugin-frame.js`,
   `html/plugin-frame.css`: plugins: putting them in the page, running them, and the inside of their frame
 - `web/edition.py`, `web/reader.css`, `web/kaobook.css`, `web/reader.js`: web editions of papers,
@@ -50,7 +50,7 @@ This list names the files that make up the Work for the LaTeX Project Public Lic
 ## Tests
 
 - `build.lua`, `testfiles/*.lvt`, `testfiles/*.tlg`, `tests/examples.sh`, `tests/expected.txt`, `tests/play.test.js`,
-  `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/pair.test.js`, `tests/present/`, `tests/browsers/present.mjs` (the presenter window), `tests/html.sh`, `tests/ids.sh`, `tests/browsers/ids.mjs`, `tests/options.sh`, `tests/browsers/options.mjs`, `tests/gallery_test.py`,
+  `tests/tween.test.js`, `tests/motion.test.js`, `tests/player.test.js`, `tests/pair.test.js`, `tests/present/`, `tests/browsers/present.mjs` (the presenter window), `tests/html.sh`, `tests/ids.sh`, `tests/browsers/ids.mjs`, `tests/options.sh`, `tests/browsers/options.mjs`, `tests/autoplay.sh`, `tests/autoplay/`, `tests/browsers/autoplay.mjs` (decks that play by themselves), `tests/gallery_test.py`,
   `tests/docs_test.py` (the guides and the command list), `tests/credits_test.py` (credits and notices),
   `tests/previews.sh`, `tests/plugins.test.js`, `tests/plugins.sh`, `tests/plugins/live.mjs` (plugins), `tests/browsers/check.mjs` (the browser check),
   `tests/stress.test.js`, `tests/browsers/stress.mjs` (the stress test),

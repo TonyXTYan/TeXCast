@@ -29,7 +29,8 @@ player shows the version of each step and glides one into the next.
 overview grid, a filmstrip, black and white screens, full screen, a presenter window with the
 next step, a clock and a timer, a menu, touch gestures and a help overlay. --loop adds the
 looping add-on (loop.js): each slide's steps play over and over by themselves, with a button
-and the L key to stop and start them. Without --present
+and the L key to stop and start them. --guide adds guided mode (guide.js), and --guided says whether the
+deck then starts by itself and repeats. Without --present
 the output is the plain player. Either way the PDF's links stay clickable (read with pypdf
 when it is installed): web and mail links, links inside the deck, and relative links to other
 files, so one deck can link to the next; a link made with \\tcDeckLink goes to the other
@@ -124,6 +125,36 @@ def read_bar(path):
             if line.startswith('{"bar"'):
                 bar = json.loads(line)['bar']
     return bar
+
+
+def read_guided(path):
+    """What the deck asks of guided mode (\\tcSetGuided: {"guided": "autoplay,repeat"}), or None."""
+    asked = None
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            if line.startswith('{"guided"'):
+                asked = json.loads(line)['guided']
+    return asked
+
+
+def guided_words(text, where):
+    """The settings of guided mode in a list such as "autoplay, repeat, wait=3", or 'none'."""
+    words = [w for w in re.split(r'[\s,]+', re.sub(r'\s*=\s*', '=', text.lower())) if w and w != 'none']
+    for w in words:
+        if w not in ('autoplay', 'repeat') and not re.fullmatch(r'wait=(\d+\.?\d*|\.\d+)', w):
+            sys.exit(f'steps2html: {where} takes autoplay, repeat and wait=<seconds>, or none, not "{w}"')
+    return words
+
+
+def slide_waits(text, name):
+    """The seconds that guided mode stays on each step of a slide (wait= on tcslide); None: the usual time."""
+    out = []
+    for w in str(text).split(','):
+        w = w.strip()
+        if w and not re.fullmatch(r'\+?(\d+\.?\d*|\.\d+)', w):
+            sys.exit(f'steps2html: wait= on slide {name} takes seconds, one number for all its steps or one for each, not "{w}"')
+        out.append(float(w) if w else None)
+    return out
 
 
 def read_scripts(path):
@@ -449,6 +480,9 @@ def main():
     ap.add_argument('--loop', action='store_true', help="loop each slide's steps by themselves, with a button and the L key to stop them (loop.js)")
     ap.add_argument('--guide', action='store_true', help='guided mode (guide.js): the deck plays by itself, with the '
                     'captions (\\tcCaption) read out by a voiceover the viewer can turn on')
+    ap.add_argument('--guided', metavar='LIST', help='guided mode, over what the deck sets (\\tcSetGuided): a comma list of '
+                    'autoplay (start when the page opens), repeat (start again at the end) and wait=<seconds> (steps with no '
+                    'caption and no time of their own), or none')
     ap.add_argument('--controls', metavar='LIST', help='the on-screen buttons, over what the deck sets (\\tcSetControls): '
                     'a comma list of prev, next, play, voice, dark, motion, explore, or none')
     ap.add_argument('--notes', metavar='FILE', help='with --present: speaker notes from \\tcNote (<job>.texcast-notes.jsonl)')
@@ -463,6 +497,17 @@ def main():
     if not pages:
         sys.exit('steps2html: the manifest lists no pages; build in slides mode first')
     n = len(pages)
+    # guided mode: asked for here (--guide, --guided) or by the deck (decision 75)
+    asked = guided_words(read_guided(manifest) or '', '\\tcSetGuided')
+    if a.guided is not None:
+        mine = guided_words(a.guided, '--guided (tools/texcast -K)')
+        asked = mine + [w for w in asked if w.startswith('wait=') and not any(m.startswith('wait=') for m in mine)]
+        a.guide = True
+    if a.loop and 'autoplay' in asked:
+        print('steps2html: --loop keeps each slide going by itself, so the deck does not play on by itself (autoplay)', file=sys.stderr)
+        asked = [w for w in asked if w != 'autoplay']
+    elif asked:
+        a.guide = True
     thumbs = {}
     plays, glides = read_plays(manifest, a.parts)
     layers = {p: r for p, r in layers.items()   # played objects are drawn from their parts, not as images
@@ -518,6 +563,7 @@ def main():
                      + (f' data-morphs="{html.escape(json.dumps(morphs[name]))}"' if name in morphs else '')
                      + (f' data-controls="{html.escape(json.dumps(controls[name]))}"' if name in controls else '')
                      + (f' data-captions="{html.escape(json.dumps(guided[name], ensure_ascii=False))}"' if guided.get(name) else '')
+                     + (f' data-waits="{html.escape(json.dumps(slide_waits(meta["wait"], name)))}"' if a.guide and meta.get('wait') else '')
                      + (f' data-plugins="{html.escape(json.dumps(plugged[1][name], ensure_ascii=False))}"' if plugged and name in plugged[1] else '')
                      + (f' data-thumb="{thumbs[name]}"' if name in thumbs else '')
                      + f' role="group" aria-roledescription="slide" aria-label="Slide {html.escape(str(meta.get("number", "") or name))}"'
@@ -576,6 +622,8 @@ def main():
     bar = a.controls if a.controls is not None else read_bar(manifest)
     if bar is not None:   # the deck's on-screen buttons (player.js, decision 53)
         opts.append('barDefault:' + json.dumps(bar or 'none'))
+    if a.guide and asked:   # guide.js, decision 75
+        opts.append('guided:' + json.dumps(','.join(asked)))
     if opts:
         head = script('window.TeXCast=Object.assign(window.TeXCast||{},{' + ','.join(opts) + '});') + head
     if a.loop:
@@ -604,7 +652,7 @@ def main():
     if a.loop:
         extra = ', looping' + extra
     if a.guide:
-        extra = f', guided ({sum(len(v) for v in guided.values())} captions)' + extra
+        extra = f', guided ({sum(len(v) for v in guided.values())} captions{"".join(w for k, w in (("autoplay", ", starts by itself"), ("repeat", ", repeats")) if k in asked)})' + extra
     if plugged:
         extra = ', plugins: ' + ', '.join(
             n + (f' (can connect to {p["reach"][0]})' if p['reach'] else ' (connects nowhere)') for n, p in plugged[0]['plugins'].items()) + extra

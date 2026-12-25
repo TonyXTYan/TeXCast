@@ -5,7 +5,7 @@ name: Browsers
 on:
   push:
     branches: [main, 'claude/dev/**']
-    paths: ['tools/check/**', 'tools/stress/**', 'tools/html/**', 'tools/web/**', 'tools/texcast', 'tools/pages/latexml-oxide.sh', 'tex/**', 'tests/browsers/**', 'tests/ids.sh', 'tests/ids/**', 'tests/options.sh', 'tests/options/**', 'tests/present/**', '.github/workflows/browsers.yml']
+    paths: ['tools/check/**', 'tools/stress/**', 'tools/html/**', 'tools/web/**', 'tools/texcast', 'tools/pages/latexml-oxide.sh', 'tex/**', 'tests/browsers/**', 'tests/ids.sh', 'tests/ids/**', 'tests/options.sh', 'tests/options/**', 'tests/present/**', 'tests/autoplay.sh', 'tests/autoplay/**', '.github/workflows/browsers.yml']
   workflow_dispatch:
 concurrency:
   group: browsers-${{ github.ref }}
@@ -44,6 +44,10 @@ jobs:
           tools/texcast -N -o build/present tests/present/present.tex
           tools/texcast -H -o build/plain tests/present/present.tex
           mkdir -p build/site/present && cp build/present/present.html build/site/present/ && cp build/plain/present.html build/site/present/plain.html
+      - name: Build the deck that plays by itself
+        run: |
+          sh tests/autoplay.sh build/autoplay
+          mkdir -p build/site/autoplay && cp build/autoplay/autoplay.html build/site/autoplay/
       - uses: actions/upload-artifact@v4
         with:
           name: browser-check
@@ -97,6 +101,8 @@ jobs:
         run: node tests/browsers/options.mjs build/site/options build/shots ${{ matrix.engine }}
       - name: The presenter window, from a site and from a file, and the keys a plugin passes on
         run: node tests/browsers/present.mjs build/site/present build/shots ${{ matrix.engine }}
+      - name: A deck that plays by itself, alone and in another page
+        run: node tests/browsers/autoplay.mjs build/site/autoplay build/shots ${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
