@@ -39,7 +39,7 @@
     return out; };
   const Q = new URLSearchParams(location.search), deckSays = read(T.guided || ''), asked = Q.get('guided');
   const set = asked == null ? deckSays : read(asked); if (set.wait == null) set.wait = deckSays.wait;
-  if (Q.has('presenter') || Q.has('mirror')) set.autoplay = false;
+  if (Q.has('presenter') || Q.has('mirror') || (T.addons || []).includes('loop')) set.autoplay = false;   // (a looping build stays on its slide, loop.js)
   // the end: the last step, or for a deck that plays by itself or repeats that of the last main slide
   const lastMain = (() => { let i = S.length - 1; while (i > 0 && /^B/i.test(S[i].dataset.number || '')) i--; return /^B/i.test(S[i].dataset.number || '') ? S.length - 1 : i; })();
   const lastStep = () => { const p = d.pos; return p.step === d.steps(p.slide) && (p.slide === S.length - 1 || ((set.autoplay || set.repeat) && p.slide === lastMain)); };

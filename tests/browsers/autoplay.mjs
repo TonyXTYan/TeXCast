@@ -71,6 +71,8 @@ for (const n of engines) {
       await sleep(2500); let w = await where(still); assert.ok(w.at === 'times.1' && !w.playing, JSON.stringify(w)); await still.keyboard.press('k'); await sleep(2600); w = await where(still); assert.ok(w.playing && w.at !== 'times.1', JSON.stringify(w)); }); await still.context().close();
     const none = await open(DECK + '?guided=none');
     await test('?guided=none: it waits for K', async () => { await sleep(2500); const w = await where(none); assert.ok(w.at === 'times.1' && !w.playing, JSON.stringify(w)); }); await none.context().close();
+    const off = await open(DECK + '?motion=off');
+    await test('?motion=off: it does not start, though the system asks for nothing', async () => { await sleep(2500); const w = await where(off); assert.ok(w.at === 'times.1' && !w.playing, JSON.stringify(w)); }); await off.context().close();
     const once = await open(DECK + '?guided=autoplay');
     await test('?guided=autoplay: once, to the end, before the backup slide', async () => { await once.waitForFunction(() => window.trail.length > 1 && !TeXCast.guide.playing, null, {timeout: 4000 * ALL});
       assert.strictEqual((await where(once)).at, 'said.2'); assert.ok((await once.evaluate(() => location.search)) === '?guided=autoplay'); }); await once.context().close();

@@ -82,7 +82,7 @@ test('a page marked texcast-dark off (a figure in a web edition) is never dark',
 // ---------------------------------------------------------------- guided mode
 // numbers: the slides' numbers; waits: wait= of each slide; guided: what the deck asks for; search: the address;
 // sight: what an IntersectionObserver would say, when the page has one; play: how long each step's animations take
-function guidePage({caps = [], steps, speech = true, numbers = [], waits = [], guided, search = '', reduced = false, sight = null, hidden = false, play = null}) {
+function guidePage({caps = [], steps, speech = true, numbers = [], waits = [], guided, search = '', reduced = false, sight = null, hidden = false, play = null, addons = [], motion = null}) {
   const win = events(), doc = events(), timers = [], spoken = [], played = [];
   let now = 0, pos = {slide: 0, step: 1};
   const deckBox = {}, watched = [], begun = [], shows = [];
@@ -107,6 +107,7 @@ function guidePage({caps = [], steps, speech = true, numbers = [], waits = [], g
   if (sight != null) w.IntersectionObserver = class { constructor(f) { this.f = f; } observe(el) { assert.strictEqual(el, deckBox); watched.push(this); } };
   if (speech) Object.assign(w, {speechSynthesis: synth, SpeechSynthesisUtterance: Utter});
   w.window = w;
+  if (motion) motion(w); w.TeXCast.addons = addons;
   vm.runInNewContext(GUIDE, w);
   const run = ms => { const end = now + ms; for (;;) { const t = timers.filter(x => x.f && x.at <= end).sort((a, b) => a.at - b.at)[0];
     if (!t) break; now = t.at; const f = t.f; t.f = null; f(); } now = end; };
@@ -154,8 +155,19 @@ test('without the browser voice, captions are read for their time', () => {
 });
 // ---- a deck that plays by itself (decision 75)
 const at = p => `${p.pos.slide}.${p.pos.step}`;
+// every page has motion.js in its head, which answers matchMedia for the page's own setting
+const MOTION = read('motion.js');
+test('?motion=off keeps it from starting, and ?motion=on lets it, whatever the system says, also where nothing can be stored', () => {
+  for (const system of [false, true]) for (const stores of [true, false]) for (const [q, plays] of [['off', false], ['on', true], ['auto', !system]]) {
+    const href = 'https://example.org/deck.html?guided=autoplay&motion=' + q, kept = new Map(), no = () => { throw new Error('SecurityError'); };
+    const motion = w => { Object.assign(w, {URL, location: new URL(href), history: {replaceState() {}}, matchMedia: m => ({matches: m === '(min-width: 0px)' || (m === '(prefers-reduced-motion: reduce)' && system)}),
+      localStorage: stores ? {getItem: k => kept.get(k), setItem: (k, v) => kept.set(k, v), removeItem: k => kept.delete(k)} : {getItem: no, setItem: no, removeItem: no}});
+      w.document.styleSheets = []; w.document.documentElement.classList = {toggle() {}}; vm.runInNewContext(MOTION, w); };
+    const p = guidePage({steps: [2, 1], motion}), what = `motion=${q}, system ${system}, storage ${stores}`; assert.strictEqual(p.G.playing, plays, what); p.run(4100); assert.strictEqual(at(p), plays ? '0.2' : '0.1', what);
+  }
+});
 test('nothing starts by itself unless it is asked for, and then nothing is watched either', () => {
-  for (const o of [{}, {guided: 'repeat'}, {guided: 'wait=1'}, {guided: 'autoplay', search: '?guided=none'}, {guided: 'autoplay', reduced: true}, {guided: 'autoplay', search: '?mirror=1'}, {guided: 'autoplay', search: '?presenter=1'}]) {
+  for (const o of [{}, {guided: 'repeat'}, {guided: 'wait=1'}, {guided: 'autoplay', search: '?guided=none'}, {guided: 'autoplay', reduced: true}, {addons: ['loop', 'guide'], search: '?guided=autoplay'}, {guided: 'autoplay', search: '?mirror=1'}, {guided: 'autoplay', search: '?presenter=1'}]) {
     const p = guidePage({steps: [2, 1], sight: 1, ...o}); p.run(60000); assert.ok(!p.G.playing, JSON.stringify(o)); assert.strictEqual(at(p), '0.1');
     assert.strictEqual(p.watched.length, o.reduced ? 1 : 0); p.key('k'); assert.ok(p.G.playing, 'K plays it all the same');
   }
